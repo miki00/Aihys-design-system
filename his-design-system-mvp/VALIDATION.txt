@@ -1,0 +1,26 @@
+HIS list template validation - 2026-11-30
+
+Original catalog validator: PASS
+5 families; 31 assets; 2805 variants
+331 variables; 77 styles; 623 binding profiles
+5 supported and 6 unsupported lookup cases
+
+Template validator: PASS
+Definition/index/config JSON Schema Draft 2020-12: PASS
+Source evidence, hashes, identities, nesting, layout and parameter semantics: PASS
+606 nodes; 181 instances; 37 main IDs (36 unique keys)
+21 bound variable IDs; 17 style IDs; 4 alias variables; 5 collections
+31 original catalog asset keys/counts compared with live Figma: PASS
+144 text layer names redacted; 90 contentText values redacted
+Supplied synthetic example configuration: PASS
+11 negative cases rejected: PASS
+
+Production readiness: REVIEW-REQUIRED
+--require-ready exit code: 2 (expected, tested)
+0 exact catalog component matches; 37 catalog-missing main IDs
+0 exact catalog token/style matches; 38 catalog-missing IDs
+Unresolved reviews: R01-R11
+Source warnings: same-key multiple main IDs; two same-key variable value conflicts
+
+See .agents/skills/his-ui/references/templates/validation-report.json.
+No Figma design writes or external repository uploads.
