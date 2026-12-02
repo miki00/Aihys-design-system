@@ -4,7 +4,7 @@
   "private": true,
   "description": "HIS React 组件试点，包含多变体按钮和单日期选择器",
   "type": "module",
-  "files": ["components.js", "components.d.ts", "styles.css", "tokens.js", "button-design.js", "catalog.json", "README.md"],
+  "files": ["components.js", "components.d.ts", "styles.css", "tokens.js", "UI-PC/Components/通用组件/HysButton", "catalog.json", "README.md"],
   "exports": {
     ".": { "types": "./components.d.ts", "import": "./components.js" },
     "./styles.css": "./styles.css",

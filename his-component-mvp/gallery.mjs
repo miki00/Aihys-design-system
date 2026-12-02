@@ -1,4 +1,7 @@
 const { components, figma } = HIS_CATALOG;
+const documented = new Map(components.map((component) => [component.directoryName, component]));
+const directoryEntries = new Map(HIS_DIRECTORY.flatMap(({ group, components: names }) =>
+  names.map((name) => [name, { name, group }])));
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -8,7 +11,7 @@ const sections = { states: '状态演示', usage: '使用规范', code: '代码�
 const settings = { label: '保存', locale: 'zh-CN', state: 'default', button: getButtonConfig() };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
-const componentLink = (component) => '#' + component.id + '/states';
+const componentLink = (name) => '#' + name + (documented.has(name) ? '/states' : '');
 const table = (columns, rows) => '<div class="table-wrap"><table><thead><tr>' +
   columns.map((column) => '<th scope="col">' + escapeHtml(column) + '</th>').join('') +
   '</tr></thead><tbody>' + rows.map((row) => '<tr>' + row.map((cell) =>
@@ -22,26 +25,36 @@ function announce(message) { $('#announcement').textContent = message; }
 
 function renderNavigation() {
   const query = $('#search').value.trim().toLowerCase();
-  const visible = components.filter((item) => (item.export + ' ' + item.name + ' ' + item.group).toLowerCase().includes(query));
   const entry = (name, id, href, extra = '') => '<a class="nav-link" href="' + href + '"' +
-    (page === id ? ' aria-current="page"' : '') + '>' + name + extra + '</a>';
+    (page === id ? ' aria-current="page"' : '') + '>' + escapeHtml(name) + extra + '</a>';
   const links = [];
   if (!query) {
     links.push('<p class="nav-group">开始使用</p>', entry('快速开始', 'start', '#start'), entry('设计变量', 'tokens', '#tokens'));
   }
-  for (const group of new Set(visible.map((item) => item.group))) {
-    links.push('<p class="nav-group">' + group + '</p>');
-    for (const item of visible.filter((component) => component.group === group)) {
-      links.push(entry(item.name, item.id, componentLink(item), '<small>' + item.export + '</small>'));
-    }
+  const activeGroup = directoryEntries.get(page)?.group ?? HIS_DIRECTORY[0].group;
+  const groups = HIS_DIRECTORY.map(({ group, components: names }) => {
+    const visible = names.filter((name) =>
+      [name, group, documented.get(name)?.name].join(' ').toLowerCase().includes(query));
+    if (!visible.length) return '';
+    const children = visible.map((name) => {
+      const label = documented.get(name)?.name;
+      return entry(name, name, componentLink(name), label ? '<small>' + escapeHtml(label) + '</small>' : '');
+    }).join('');
+    return '<details class="nav-category"' + (query || group === activeGroup ? ' open' : '') + '>' +
+      '<summary>' + escapeHtml(group) + ' <span>(' + names.length + ')</span></summary>' + children + '</details>';
+  }).join('');
+  if (groups) {
+    links.push('<div class="nav-directory"><p class="nav-platform">UI-PC</p><div class="nav-components">' +
+      '<p>Components</p>' + groups + '</div></div>');
+  } else {
+    links.push('<p class="intro">没有匹配的组件</p>');
   }
-  if (!links.length) links.push('<p class="intro">没有匹配的组件</p>');
   mount($('#navigation'), links.join(''));
 }
 
 function renderStart() {
-  const entries = components.map((item) => '<a class="tile" href="' + componentLink(item) +
-    '"><strong>' + item.name + ' · ' + item.export + '</strong><p>' + item.summary + '</p></a>').join('');
+  const entries = components.map((item) => '<a class="tile" href="' + componentLink(item.directoryName) +
+    '"><strong>' + item.name + ' · ' + item.directoryName + '</strong><p>' + item.summary + '</p></a>').join('');
   return '<p class="breadcrumb">文档 / 开始使用</p><h1>HIS 组件展厅</h1>' +
     '<p class="intro">查看组件状态、业务使用条件与 React 接入代码。</p>' +
     '<section class="section"><h2>试点组件</h2><div class="tile-list">' + entries + '</div></section>' +
@@ -166,10 +179,14 @@ function previewPanel(component) {
     '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
 }
 
-function renderComponent(component, tab) {
-  const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + component.id + '/' + key +
+function componentBreadcrumb(entry) {
+  return '<p class="breadcrumb">UI-PC / Components / ' + escapeHtml(entry.group) + '</p>';
+}
+
+function renderComponent(component, entry, tab) {
+  const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + entry.name + '/' + key +
     '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
-  const heading = '<p class="breadcrumb">组件 / ' + component.group + '</p><h1>' + component.name + ' <span>' + component.export +
+  const heading = componentBreadcrumb(entry) + '<h1>' + component.name + ' <span>' + entry.name +
     '</span></h1><p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
     '</p><a class="source" href="' + figmaLink(component.figmaNode) + '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>' +
     '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
@@ -178,6 +195,11 @@ function renderComponent(component, tab) {
   if (tab === 'code') return heading + '<h2>React 示例</h2>' + codeBlock(getCode(component)) +
     '<section class="section"><h2>组件 API</h2>' + table(['属性','类型','默认值','说明'], component.props) + '</section>';
   return heading + previewPanel(component);
+}
+
+function renderPlaceholder(entry) {
+  return componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.name) +
+    '</h1><p class="intro">组件内容待补充。</p>';
 }
 
 function buttonControls() {
@@ -371,16 +393,22 @@ function route() {
   unmountLive?.();
   unmountLive = undefined;
   const [requested, active] = location.hash.slice(1).split('/');
-  const component = components.find((item) => item.id === requested);
+  const entry = directoryEntries.get(requested) ??
+    directoryEntries.get(components.find((item) => item.id === requested)?.directoryName);
+  const component = documented.get(entry?.name);
   const tab = Object.hasOwn(sections, active) ? active : 'states';
-  const next = component?.id || (requested === 'tokens' ? 'tokens' : 'start');
+  const next = entry?.name ?? (requested === 'tokens' ? 'tokens' : 'start');
   if (next !== page) settings.state = 'default';
   page = next;
   renderNavigation();
-  const title = component ? component.name + ' · HIS 组件展厅' : 'HIS 组件展厅';
+  const title = entry ? entry.name + ' · HIS 组件展厅' : 'HIS 组件展厅';
   document.title = title;
   const content = $('#content');
-  mount(content, component ? renderComponent(component, tab) : page === 'tokens' ? renderTokens() : renderStart());
+  if (entry) {
+    mount(content, component ? renderComponent(component, entry, tab) : renderPlaceholder(entry));
+  } else {
+    mount(content, page === 'tokens' ? renderTokens() : renderStart());
+  }
   if (!component || tab !== 'states') return;
   const locale = $('#control-locale');
   if (locale) locale.value = settings.locale;

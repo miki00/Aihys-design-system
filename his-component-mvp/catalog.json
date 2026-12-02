@@ -5,10 +5,11 @@
   "components": [
     {
       "id": "button", "export": "Button", "name": "按钮", "group": "通用",
+      "directoryName": "HysButton",
       "summary": "用清晰的文字或图标触发保存、确认、搜索等操作。",
       "figmaNode": "22709:32356",
       "scope": "浅色设计库 · 5 种样式 · 16 组样式与主题 · 1,920 个 Figma 变体",
-      "designMatrix": "button-design.js",
+      "designMatrix": "UI-PC/Components/通用组件/HysButton/button-design.js",
       "states": [
         {"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},
         {"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},
@@ -39,6 +40,7 @@
     },
     {
       "id": "date-picker", "export": "DatePicker", "name": "日期选择器", "group": "输入",
+      "directoryName": "HysDatePicker",
       "summary": "选择一个自然日，适用于日期筛选、排班和日期信息录入。",
       "figmaNode": "30345:106262",
       "scope": "浅色 · 单日期 · 中尺寸 · 无页脚",

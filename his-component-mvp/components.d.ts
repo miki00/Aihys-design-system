@@ -1,25 +1,9 @@
-import type { ComponentRef, ForwardRefExoticComponent, MouseEventHandler, ReactNode, RefAttributes } from 'react';
+import type { ComponentRef, ForwardRefExoticComponent, RefAttributes } from 'react';
 import type { DatePicker as AntDatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 
-type ButtonTheme = 'primary' | 'default' | 'danger';
-
-type ButtonAppearance =
-  | { variant?: 'base' | 'outline' | 'dash' | 'text'; theme?: ButtonTheme }
-  | { variant: 'ghost'; theme?: ButtonTheme | 'text' };
-
-type ButtonContent =
-  | { children: ReactNode; shape?: 'rectangle' | 'round'; icon?: ReactNode; iconPosition?: 'prefix' | 'suffix' }
-  | { children: ReactNode; shape: 'square' | 'circle'; icon?: never; iconPosition?: never }
-  | { children?: never; shape?: 'square' | 'circle'; icon: ReactNode; iconPosition: 'only'; 'aria-label': string };
-
-export type ButtonProps = ButtonAppearance & ButtonContent & {
-  size?: 'small' | 'medium' | 'large';
-  'aria-label'?: string;
-  disabled?: boolean;
-  htmlType?: 'button' | 'submit' | 'reset';
-  onClick?: MouseEventHandler<HTMLButtonElement>;
-};
+export { Button } from './UI-PC/Components/通用组件/HysButton/index.js';
+export type { ButtonProps } from './UI-PC/Components/通用组件/HysButton/index.js';
 
 export interface DatePickerProps {
   id?: string;
@@ -37,5 +21,4 @@ export interface DatePickerProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export declare const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>>;
 export declare const DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<ComponentRef<typeof AntDatePicker>>>;

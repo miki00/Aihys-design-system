@@ -1,18 +1,20 @@
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
 import { tokens } from './tokens.js';
-import { buttonDesign, getButtonConfig, getButtonNode, getButtonStyle } from './button-design.js';
+import { buttonDesign, getButtonConfig, getButtonNode, getButtonStyle } from './UI-PC/Components/通用组件/HysButton/button-design.js';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const json = (file) => JSON.parse(read(file));
 const catalog = json('catalog.json');
 const registry = json('package.json');
+const componentRoot = 'UI-PC/Components';
+const buttonRoot = componentRoot + '/通用组件/HysButton';
 
 test('catalog entries have code exports, Figma evidence, rules and unique state IDs', () => {
-  const modules = read('components.js');
-  const types = read('components.d.ts');
+  const modules = read('components.js') + read(buttonRoot + '/index.js');
+  const types = read('components.d.ts') + read(buttonRoot + '/index.d.ts');
   assert.equal(catalog.package, registry.name);
   assert.equal(catalog.components.length, new Set(catalog.components.map(({ id }) => id)).size);
   for (const { id, export: name, states, props, rules, figmaNode } of catalog.components) {
@@ -57,11 +59,12 @@ test('Button covers each sourced variant with tokens and a unique Figma node', (
   assert.equal(getButtonNode(getButtonConfig(), 'focus'), null);
   assert.equal(getButtonStyle(getButtonConfig())['--his-btn-bg-default'], tokens.brand);
   assert.equal(getButtonStyle(getButtonConfig({ shape: 'circle', size: 'small', iconPosition: 'only' }))['--his-btn-radius'], '12px');
-  assert.ok(registry.files.includes('button-design.js'));
+  assert.ok(registry.files.includes(buttonRoot));
+  assert.equal(catalog.components.find(({ id }) => id === 'button').designMatrix, buttonRoot + '/button-design.js');
 });
 
 test('all three Button glyphs have a Figma source and the expected native size', () => {
-  const icons = json('button-icons.json');
+  const icons = json(buttonRoot + '/button-icons.json');
   assert.equal(Object.keys(icons).length, 9);
   for (const [size, geometry] of Object.entries(buttonDesign.geometry)) {
     for (const placement of ['prefix', 'suffix', 'only']) {
@@ -92,8 +95,56 @@ test('offline review file has a browser script, catalog and tokens, with no exte
   assert.doesNotThrow(() => new Script(match[1]));
   assert.ok(artifact.includes('--his-brand:' + tokens.brand));
   assert.ok(artifact.includes('HIS_CATALOG = '));
+  assert.ok(artifact.includes('HIS_DIRECTORY = '));
   assert.ok(artifact.includes('HIS_COLOR_DESIGN = '));
-  assert.doesNotMatch(artifact, /<script[^>]+src=|<link[^>]+stylesheet/);
+  assert.doesNotMatch(artifact, /<script[^>]+src=|<link[^>]+stylesheet|@import/);
+});
+
+test('the directory matches disk and the gallery opens documented and empty entries', () => {
+  const directory = json(componentRoot + '/directory.json');
+  assert.deepEqual(directory.map(({ group, components }) => [group, components.length]), [
+    ['通用组件', 6], ['布局控制', 6], ['导航组件', 6], ['数据录入', 26],
+    ['数据展示', 21], ['交互反馈', 19], ['其他', 2],
+  ]);
+  const names = directory.flatMap(({ components }) => components);
+  assert.equal(new Set(names).size, 86);
+  for (const { group, components } of directory) {
+    const folders = readdirSync(new URL(componentRoot + '/' + group, import.meta.url), { withFileTypes: true });
+    assert.deepEqual(folders.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort(), components.toSorted());
+  }
+  for (const { directoryName } of catalog.components) assert.ok(names.includes(directoryName));
+
+  const [, code] = read('HIS-Gallery.html').match(/<script>\n([\s\S]*?)<\/script>/);
+  const nodes = new Map();
+  const listeners = new Map();
+  const searchListeners = new Map();
+  const document = {
+    querySelector(selector) {
+      if (!nodes.has(selector)) {
+        nodes.set(selector, { value: '', addEventListener(event, handler) { searchListeners.set(event, handler); } });
+      }
+      return nodes.get(selector);
+    },
+    addEventListener() {},
+  };
+  const location = { hash: '#HysButtonGroup' };
+  new Script(code).runInNewContext({
+    document, location, window: { addEventListener(event, handler) { listeners.set(event, handler); } },
+  });
+  const navigation = nodes.get('#navigation');
+  const content = nodes.get('#content');
+  assert.equal([...navigation.innerHTML.matchAll(/href="#Hys/g)].length, 86);
+  assert.match(content.innerHTML, /<h1>HysButtonGroup<\/h1>.*组件内容待补充/);
+  nodes.get('#search').value = 'HysBarChart';
+  searchListeners.get('input')();
+  assert.match(navigation.innerHTML, /<details class="nav-category" open>.*交互反馈.*href="#HysBarChart"/);
+  assert.doesNotMatch(navigation.innerHTML, /href="#HysButton/);
+  for (const route of ['#HysButton/code', '#button/code', '#HysDatePicker/code', '#date-picker/code']) {
+    location.hash = route;
+    listeners.get('hashchange')();
+    assert.match(content.innerHTML, /React 示例/);
+    assert.doesNotMatch(content.innerHTML, /组件内容待补充/);
+  }
 });
 
 test('the color reference keeps Figma aliases and runtime color tokens consistent', () => {
