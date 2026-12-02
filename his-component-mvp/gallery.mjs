@@ -5,7 +5,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const settings = { label: '保存', locale: 'zh-CN', state: 'default' };
+const settings = { label: '保存', locale: 'zh-CN', state: 'default', button: getButtonConfig() };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
 const componentLink = (component) => '#' + component.id + '/states';
@@ -55,25 +55,55 @@ function renderTokens() {
     brand:'品牌主色', brandHover:'品牌悬停', brandActive:'品牌按下', brandDisabled:'品牌禁用',
     brandLight:'品牌浅色', ink:'主要文字', secondary:'次要文字', placeholder:'占位文字',
     inkDisabled:'禁用文字', inkInverse:'反色文字', border:'边框', disabledSurface:'禁用背景',
+    buttonNeutral:'按钮中性填充', buttonSurfaceHover:'浅色悬停填充', buttonNeutralActive:'中性按下填充',
+    buttonDanger:'危险默认', buttonDangerHover:'危险悬停', buttonDangerActive:'危险按下',
+    buttonDangerDisabled:'危险禁用', buttonGhostHover:'反白悬停填充', buttonGhostActive:'反白按下填充',
+    buttonInverseDisabled:'反白禁用文字与描边',
   };
   const palette = Object.entries(names).map(([key, label]) =>
     '<div class="swatch"><i aria-hidden="true" style="background:' + HIS_TOKENS[key] + '"></i><span>' +
     label + '<code>' + HIS_TOKENS[key] + '</code></span></div>').join('');
   return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
     '<p class="intro">HIS 浅色模式中，本次试点用到的视觉变量。</p><h2>颜色</h2><div class="swatches">' + palette + '</div>' +
+    '<section class="section"><h2>按钮尺寸</h2>' +
+    table(['尺寸','高度','字号 / 行高','图标尺寸','图标间距','横向内距'],
+      Object.entries(buttonDesign.geometry).map(([key, value]) => [buttonDesign.options.size[key], value.height + ' px',
+        value.fontSize + ' / ' + value.lineHeight + ' px', value.iconSize + ' px', value.iconGap + ' px', value.padding + ' px'])) + '</section>' +
     '<section class="section"><h2>尺寸与排版</h2>' +
     table(['用途','变量值'], [['控件圆角','6 px'],['面板圆角','8 px'],['中尺寸控件高度','32 px'],
       ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
 }
 
-function getCode(component) {
-  if (component.id === 'button') {
-    const label = settings.label || '保存';
-    const jsxText = /^[^<>{}&]+$/.test(label) ? label : '{' + JSON.stringify(label) + '}';
-    const disabled = settings.state === 'disabled' ? ' disabled' : '';
-    return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
-      'export function Example() {\n  return <Button' + disabled + '>' + jsxText + '</Button>;\n}';
+function demoGlyph() {
+  const { size, iconPosition } = settings.button;
+  return HIS_BUTTON_ICONS[size + '/' + iconPosition]?.svg;
+}
+
+function buttonCode() {
+  const { variant, theme, size, shape, iconPosition } = settings.button;
+  const iconOnly = iconPosition === 'only';
+  const compact = shape === 'square' || shape === 'circle';
+  const label = compact ? '查' : settings.label.trim() || '保存';
+  const attributes = [];
+  for (const [name, value, initial] of [
+    ['variant', variant, 'base'], ['theme', theme, 'primary'], ['size', size, 'medium'],
+    ['shape', shape, 'rectangle'], ['iconPosition', iconPosition, 'none'],
+  ]) {
+    if (value !== initial) attributes.push(name + '=' + JSON.stringify(value));
   }
+  if (iconOnly) attributes.push('aria-label="搜索"');
+  if (settings.state === 'disabled') attributes.push('disabled');
+  const svg = demoGlyph();
+  if (svg) attributes.push('icon={' + svg.trim().replace(/>\s+</g, '><')
+    .replace('xmlns="http://www.w3.org/2000/svg"', 'aria-hidden="true"')
+    .replace('fill="white"', 'fill="currentColor"').replace(/ fill-opacity="[^"]+"/g, '') + '}');
+  const tag = '<Button' + (attributes.length ? ' ' + attributes.join(' ') : '');
+  return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+    'export function Example() {\n  return ' + (iconOnly ? tag + ' />' : tag + '>{' + JSON.stringify(label) + '}</Button>') + ';\n}';
+}
+
+function getCode(component) {
+  if (component.id === 'button') return buttonCode();
   const state = settings.state === 'disabled' ? '\n      disabled' :
     settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
     settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
@@ -92,9 +122,10 @@ function previewPanel(component) {
     stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
     '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
     '<div class="controls">' + (component.id === 'button' ?
-      '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' + escapeHtml(settings.label) + '"></label>' :
+      buttonControls() :
       '<label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label>') +
-    '</div><section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
+    '</div>' + (component.id === 'button' ? '<dl id="preview-tokens" class="preview-token-list" aria-label="当前按钮变量"></dl>' : '') +
+    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
 }
 
 function renderComponent(component, tab) {
@@ -111,12 +142,66 @@ function renderComponent(component, tab) {
   return heading + previewPanel(component);
 }
 
-function renderButton(container) {
-  mount(container, '<button type="button" class="his-button-sample" data-state="' + settings.state + '"' +
-    (settings.state === 'disabled' ? ' disabled' : '') + '>' + escapeHtml(settings.label || '保存') +
-    '</button><p class="result" role="status">可点击或通过键盘激活</p>');
+function buttonControls() {
+  const labels = { variant: '样式', theme: '主题', size: '尺寸', shape: '形状', iconPosition: '图标位置' };
+  const selectors = Object.keys(labels).map((key) => '<label class="control">' + labels[key] +
+    '<select data-button-option="' + key + '"></select></label>').join('');
+  return selectors + '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' +
+    escapeHtml(settings.label) + '"></label>';
+}
+
+function syncButtonControls() {
+  const config = settings.button;
+  for (const select of document.querySelectorAll('[data-button-option]')) {
+    const key = select.dataset.buttonOption;
+    const entries = Object.entries(buttonDesign.options[key]).filter(([value]) => {
+      if (key === 'theme') return Object.hasOwn(buttonDesign.appearances, config.variant + '/' + value);
+      if (key === 'iconPosition') return buttonDesign.layouts.includes([config.size, config.shape, value].join('/'));
+      return true;
+    });
+    const previous = select.value;
+    const options = entries.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join('');
+    if (Array.from(select.options, (option) => option.value).join() !== entries.map(([value]) => value).join()) {
+      mount(select, options);
+    }
+    if (previous !== config[key] || select.value !== config[key]) select.value = config[key];
+  }
+  $('#control-label').disabled = config.shape === 'square' || config.shape === 'circle';
+}
+
+function buttonDemoSettings() {
+  const svg = demoGlyph();
+  const { shape, iconPosition } = settings.button;
+  const glyphUrl = svg && 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/ fill-opacity="[^"]+"/g, ''));
+  const label = shape === 'square' || shape === 'circle' ? '查' : settings.label.trim() || '保存';
+  return { ...settings, label, glyphUrl, iconOnly: iconPosition === 'only' };
+}
+
+function renderButton(container, { state, button, label, glyphUrl, iconOnly }) {
+  const { variant, theme, shape, size, iconPosition } = button;
+  const glyph = glyphUrl ? '<span class="his-button-icon" aria-hidden="true"><span class="demo-glyph" style="mask-image:url(&quot;' +
+    escapeHtml(glyphUrl) + '&quot;)"></span></span>' : '';
+  const content = iconOnly ? '' : '<span class="his-button-label">' + escapeHtml(label) + '</span>';
+  const style = Object.entries(getButtonStyle(button)).map(([name, value]) => name + ':' + value).join(';');
+  mount(container, '<div class="button-demo" data-button-preview="' + state + '"><button type="button" class="his-button"' +
+    ' data-his-variant="' + variant + '" data-his-theme="' + theme + '" data-his-shape="' + shape + '" data-his-size="' + size +
+    '" style="' + escapeHtml(style) + '"' + (iconOnly ? ' aria-label="搜索"' : '') +
+    (state === 'disabled' ? ' disabled' : '') + '>' + (iconPosition === 'suffix' ? content + glyph : glyph + content) +
+    '</button></div><p class="result" role="status">' + (state === 'disabled' ? '当前操作不可用' : '可点击或通过键盘激活') + '</p>');
   let count = 0;
   $('button', container).onclick = () => { $('.result', container).textContent = '已触发 ' + (++count) + ' 次'; };
+}
+
+function renderButtonTokens(state) {
+  const css = getButtonStyle(settings.button);
+  const surfaceState = state === 'focus' ? 'default' : state;
+  const items = [
+    ['背景', css['--his-btn-bg-' + surfaceState]], ['边框', css['--his-btn-border-' + surfaceState]],
+    ['文字', css['--his-btn-text-' + surfaceState]], ['高度', css['--his-btn-height']], ['圆角', css['--his-btn-radius']],
+  ];
+  if (state === 'focus') items.push(['焦点环', css['--his-btn-focus']]);
+  mount($('#preview-tokens'), items.map(([name, value]) => '<div><dt>' + name + '</dt><dd><code>' +
+    escapeHtml(value) + '</code></dd></div>').join(''));
 }
 
 function renderDate(container) {
@@ -217,16 +302,27 @@ function renderDemo(component) {
   unmountLive?.();
   unmountLive = undefined;
   const state = component.states.find((entry) => entry.id === settings.state);
+  const isButton = component.id === 'button';
+  const node = isButton ? getButtonNode(settings.button, state.id) : state.node;
+  const stateSource = $('#state-source');
   $('#state-description').textContent = state.description;
-  $('#state-source').href = figmaLink(state.node);
-  $('#canvas').dataset.tall = component.id === 'date-picker' && state.id !== 'disabled';
+  stateSource.hidden = !node;
+  if (node) stateSource.href = figmaLink(node);
+  else stateSource.removeAttribute('href');
+  $('#canvas').dataset.tall = !isButton && state.id !== 'disabled';
+  $('#canvas').dataset.ghost = isButton && settings.button.variant === 'ghost';
+  const effectiveSettings = isButton ? buttonDemoSettings() : { ...settings };
+  if (isButton) {
+    syncButtonControls();
+    renderButtonTokens(state.id);
+  }
   for (const control of document.querySelectorAll('[data-state-id]')) {
     control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
   }
   if (runtime()) {
-    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
-  } else if (component.id === 'button') {
-    renderButton($('#demo'));
+    unmountLive = window.HISLiveDemo($('#demo'), component.id, effectiveSettings);
+  } else if (isButton) {
+    renderButton($('#demo'), effectiveSettings);
   } else {
     renderDate($('#demo'));
   }
@@ -255,6 +351,12 @@ function route() {
     if (button) { settings.state = button.dataset.stateId; renderDemo(component); }
   };
   $('#control-label')?.addEventListener('input', (event) => { settings.label = event.target.value; renderDemo(component); });
+  for (const select of content.querySelectorAll('[data-button-option]')) {
+    select.onchange = () => {
+      settings.button = getButtonConfig({ ...settings.button, [select.dataset.buttonOption]: select.value });
+      renderDemo(component);
+    };
+  }
   locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDemo(component); });
   renderDemo(component);
 }

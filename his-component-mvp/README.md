@@ -1,12 +1,12 @@
 # HIS 组件展厅 MVP
 
-试点版本 **0.1.0**。覆盖主按钮和单日期选择器，可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量。
+试点版本 **0.1.0**。包含多变体按钮和单日期选择器，可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量。
 
 ## 打开和验收
 
 | 方式 | 操作 | 展示内容 |
 | --- | --- | --- |
-| 设计评审 | 下载并双击 `HIS-Gallery.html` | 离线交互预览。可切换状态、选择日期、切换日历语言和复制代码 |
+| 设计评审 | 下载并双击 `HIS-Gallery.html` | 离线交互预览。可组合按钮变体、切换状态、查看设计变量并复制代码 |
 | 研发验收 | 在本目录运行 `npm install`，再执行 `npm run dev` | 访问终端显示的本地地址，展厅使用包内真实 React 组件 |
 | 共享部署 | 执行 `npm run build` | 将 `dist/` 交给有访问控制的静态站点。部署到子路径时可用 `npm run build -- --base=./` |
 | 重新生成离线版 | 执行 `npm run gallery:offline` | 生成可直接双击的 `HIS-Gallery.html`，无联网依赖 |
@@ -38,7 +38,26 @@ export function AppointmentFilters() {
 }
 ```
 
-日期值可使用 Day.js 受控模式，清空时收到 `null` 和空字符串。按钮文案由业务的国际化方案传入，日期组件支持 `zh-CN` 和 `en-US`。日期区间、日期时间、单独时间选择器、按钮其他变体和暗色模式留作后续批次。
+日期值可使用 Day.js 受控模式，清空时收到 `null` 和空字符串。按钮文案由业务的国际化方案传入，日期组件支持 `zh-CN` 和 `en-US`。日期区间、日期时间、单独时间选择器和暗色模式留作后续批次。
+
+## Button 按钮
+
+[Figma 按钮组件集](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22709-32356) 包含 1,920 个变体。展厅用样式、主题、尺寸、形状和图标位置筛选，经由「Figma 状态」打开当前组合的精确节点。
+
+| 维度 | 支持范围 |
+| --- | --- |
+| 样式 | `base` 基础填充、`outline` 描边、`ghost` 幽灵、`dash` 虚线边框、`text` 文字 |
+| 主题 | `primary` 主要、`default` 默认、`danger` 危险。`ghost` 额外支持 `text` 反白文字 |
+| 尺寸 | `small` 24 px、`medium` 32 px、`large` 40 px。图标尺寸分别为 14、16、18 px |
+| 形状 | `rectangle` 矩形、`round` 圆角矩形、`square` 方形、`circle` 圆形 |
+| 图标 | 矩形与圆角矩形支持 `prefix` 和 `suffix`。方形与圆形支持短字符或 `only` 独立图标。独立图标需要 `aria-label` |
+| 状态 | 默认、悬停、按下、禁用来自 Figma。键盘聚焦由浏览器 `:focus-visible` 驱动，可用 Tab 验证 |
+
+```tsx
+<Button variant="outline" theme="danger" size="small">删除</Button>
+```
+
+沿用 `import '@aihys/his-ui/styles.css'` 引入完整按钮主题。`button-design.js` 记录颜色变量来源、尺寸、Figma 节点映射和同组填充差异。虚线边框使用浏览器的 `dashed` 描边，节距随浏览器渲染而变化。
 
 ## Figma 核查
 
@@ -52,7 +71,7 @@ export function AppointmentFilters() {
 | DatePicker | 单日期面板约 280 × 278 px，周一开头，星期简称「一 二 三 四 五 六 日」 | 默认/展开/已选/禁用/限制日期，含中英切换 |
 | TimePicker | 单独页面含 6 个组件集，覆盖 12/24 小时、有无秒、输入和面板状态 | 已盘点，留待后续封装 |
 
-设计稿反色保留。主按钮默认和悬停的浅色文字对比度较低，生产审批需由设计和研发复核方案。按钮键盘焦点遵循 Ant Design 的可见焦点。
+设计稿反色保留。主按钮默认和悬停的浅色文字对比度较低，生产审批需由设计和研发复核方案。
 
 ## 三个参考的取舍
 
@@ -76,7 +95,8 @@ export function AppointmentFilters() {
 | --- | --- |
 | `figma-inventory.json` | Figma 页面与组件集数量的只读盘点 |
 | `catalog.json` | 组件、状态、使用条件、API 与 Figma 节点的结构化索引 |
-| `tokens.js`、`styles.css` | HIS 主题和日期面板局部样式 |
+| `tokens.js`、`styles.css` | HIS 主题、按钮状态样式和日期面板局部样式 |
+| `button-design.js`、`button-icons.json` | 按钮变体映射、变量来源和展厅示例图标 |
 | `components.js`、`components.d.ts` | 可安装的 React 导出及类型 |
 | `gallery.*`、`live.jsx` | 展厅界面与 React 演示入口 |
 | `HIS-Gallery.html` | 可双击打开的离线评审版 |

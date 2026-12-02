@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
 import { tokens } from './tokens.js';
+import { buttonDesign, getButtonConfig, getButtonNode, getButtonStyle } from './button-design.js';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const json = (file) => JSON.parse(read(file));
@@ -21,9 +22,52 @@ test('catalog entries have code exports, Figma evidence, rules and unique state 
     assert.ok(rules.length && props.length, id);
     assert.equal(states.length, new Set(states.map(({ id: stateId }) => stateId)).size);
     assert.equal(states[0].id, 'default');
-    for (const { node, label, description } of states) {
-      assert.match(node, /^\d+:\d+$/);
+    for (const { node, label, description, source } of states) {
+      if (source === 'browser') assert.equal(node, undefined);
+      else assert.match(node, /^\d+:\d+$/);
       assert.ok(label && description);
+    }
+  }
+});
+
+test('Button covers each sourced variant with tokens and a unique Figma node', () => {
+  const { appearances, layouts, nodes, states, fillOverrides } = buttonDesign;
+  const seen = new Set();
+  for (const [key, palette] of Object.entries(appearances)) {
+    const [variant, theme] = key.split('/');
+    assert.equal(nodes[key].length, layouts.length * states.length);
+    assert.equal(palette.length, states.length);
+    for (const color of palette.flat()) assert.ok(color === 'transparent' || Object.hasOwn(tokens, color), color);
+    for (const layout of layouts) {
+      const [size, shape, iconPosition] = layout.split('/');
+      const config = getButtonConfig({ variant, theme, size, shape, iconPosition });
+      assert.deepEqual(config, { variant, theme, size, shape, iconPosition });
+      for (const state of states) {
+        const node = getButtonNode(config, state);
+        assert.match(node, /^\d+:\d+$/);
+        assert.ok(!seen.has(node), node);
+        seen.add(node);
+      }
+      assert.ok(getButtonStyle(config)['--his-btn-text-disabled']);
+    }
+  }
+  assert.equal(seen.size, 1920);
+  for (const node of Object.keys(fillOverrides)) assert.ok(seen.has(node), node);
+  assert.equal(getButtonNode(getButtonConfig(), 'default'), '22709:33461');
+  assert.equal(getButtonNode(getButtonConfig(), 'focus'), null);
+  assert.equal(getButtonStyle(getButtonConfig())['--his-btn-bg-default'], tokens.brand);
+  assert.equal(getButtonStyle(getButtonConfig({ shape: 'circle', size: 'small', iconPosition: 'only' }))['--his-btn-radius'], '12px');
+  assert.ok(registry.files.includes('button-design.js'));
+});
+
+test('all three Button glyphs have a Figma source and the expected native size', () => {
+  const icons = json('button-icons.json');
+  assert.equal(Object.keys(icons).length, 9);
+  for (const [size, geometry] of Object.entries(buttonDesign.geometry)) {
+    for (const placement of ['prefix', 'suffix', 'only']) {
+      const { source, svg } = icons[size + '/' + placement];
+      assert.match(source, /^\d+:\d+$/);
+      assert.ok(svg.startsWith('<svg width="' + geometry.iconSize + '" height="' + geometry.iconSize + '"'));
     }
   }
 });

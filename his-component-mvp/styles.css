@@ -16,3 +16,70 @@
 .his-date-popup .ant-picker-date-panel .ant-picker-cell-in-view:not(.ant-picker-cell-selected):not(.ant-picker-cell-disabled):hover .ant-picker-cell-inner {
   box-shadow: inset 0 0 0 1px #1c8da0;
 }
+
+button.his-button[data-his-variant][data-his-theme][data-his-shape][data-his-size] {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--his-btn-gap);
+  min-block-size: var(--his-btn-height);
+  block-size: var(--his-btn-height);
+  max-inline-size: 100%;
+  padding: 0 var(--his-btn-inline-padding, calc(var(--his-btn-padding) - 1px));
+  border: 1px var(--his-btn-border-style, solid) var(--his-btn-border, var(--his-btn-border-default));
+  border-radius: var(--his-btn-radius);
+  background: var(--his-btn-bg, var(--his-btn-bg-default));
+  color: var(--his-btn-text, var(--his-btn-text-default));
+  box-shadow: none;
+  font: 400 var(--his-btn-font) / var(--his-btn-leading) var(--his-btn-family);
+  white-space: nowrap;
+}
+button.his-button[data-his-variant="dash"] { --his-btn-border-style: dashed; }
+button.his-button[data-his-shape="circle"],
+button.his-button[data-his-shape="square"] {
+  inline-size: var(--his-btn-height);
+  --his-btn-inline-padding: 0;
+}
+button.his-button:not(:disabled):hover,
+[data-button-preview="hover"] > button.his-button:not(:disabled) {
+  --his-btn-bg: var(--his-btn-bg-hover);
+  --his-btn-border: var(--his-btn-border-hover);
+  --his-btn-text: var(--his-btn-text-hover);
+}
+button.his-button:not(:disabled):active,
+[data-button-preview="active"] > button.his-button:not(:disabled) {
+  --his-btn-bg: var(--his-btn-bg-active);
+  --his-btn-border: var(--his-btn-border-active);
+  --his-btn-text: var(--his-btn-text-active);
+}
+button.his-button:disabled {
+  --his-btn-bg: var(--his-btn-bg-disabled);
+  --his-btn-border: var(--his-btn-border-disabled);
+  --his-btn-text: var(--his-btn-text-disabled);
+  cursor: not-allowed;
+}
+button.his-button[data-his-variant][data-his-theme][data-his-shape]:focus-visible,
+[data-button-preview="focus"] > button.his-button:not(:disabled) {
+  outline: 2px solid var(--his-btn-focus);
+  outline-offset: 2px;
+}
+.his-button-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.his-button-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--his-btn-icon);
+  block-size: var(--his-btn-icon);
+  line-height: 1;
+}
+.his-button-icon > svg,
+.his-button-icon > img {
+  inline-size: var(--his-btn-icon);
+  block-size: var(--his-btn-icon);
+}

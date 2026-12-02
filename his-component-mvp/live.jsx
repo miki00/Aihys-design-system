@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import dayjs from 'dayjs';
 import { Button, DatePicker } from './components.js';
-import './styles.css';
 
-function LiveButton({ state, label }) {
+function LiveButton({ state, label, button, glyphUrl, iconOnly }) {
   const [count, setCount] = useState(0);
+  const icon = glyphUrl ? <span className="demo-glyph" style={{ maskImage: 'url("' + glyphUrl + '")' }} /> : undefined;
   return <>
-    <div className="runtime-button" data-visual={state}>
-      <Button disabled={state === 'disabled'} onClick={() => setCount(count + 1)}>{label || '保存'}</Button>
+    <div className="button-demo" data-button-preview={state}>
+      <Button {...button} icon={icon} aria-label={iconOnly ? '搜索' : undefined}
+        disabled={state === 'disabled'} onClick={() => setCount((value) => value + 1)}>
+        {iconOnly ? undefined : label}
+      </Button>
     </div>
     <p role="status" className="result">{state === 'disabled' ? '当前操作不可用' : count ? '已触发 ' + count + ' 次' : '可点击或通过键盘激活'}</p>
   </>;

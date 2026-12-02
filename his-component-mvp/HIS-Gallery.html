@@ -5,7 +5,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="HIS 组件展厅，查看组件状态、使用规范、React 代码和设计变量。">
   <title>HIS 组件展厅</title>
-  <style>:root{--his-brand:#1C8DA0;--his-brandHover:#3AA5B3;--his-brandActive:#12758B;--his-brandDisabled:#5DBDC6;--his-brandLight:#E8FFFF;--his-ink:rgba(21, 24, 25, 0.90);--his-secondary:rgba(21, 24, 25, 0.60);--his-placeholder:rgba(21, 24, 25, 0.40);--his-inkDisabled:rgba(21, 24, 25, 0.26);--his-inkInverse:rgba(255, 255, 255, 0.90);--his-border:#DFE2E8;--his-disabledSurface:#EAEFF0;--his-surface:#FFFFFF;--his-radius:6px;--his-popupRadius:8px;--his-controlHeight:32px;--his-inputWidth:240px;--his-popupWidth:280px;--his-daySize:24px;--his-fontSize:14px;--his-lineHeight:22px;--his-buttonPaddingInline:16px;--his-popupShadow:0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);--his-fontFamily:"PingFang SC", "Microsoft YaHei", system-ui, sans-serif;}
+  <style>:root{--his-brand:#1C8DA0;--his-brandHover:#3AA5B3;--his-brandActive:#12758B;--his-brandDisabled:#5DBDC6;--his-brandLight:#E8FFFF;--his-ink:rgba(21, 24, 25, 0.90);--his-secondary:rgba(21, 24, 25, 0.60);--his-placeholder:rgba(21, 24, 25, 0.40);--his-inkDisabled:rgba(21, 24, 25, 0.26);--his-inkInverse:rgba(255, 255, 255, 0.90);--his-buttonInverseDisabled:rgba(255, 255, 255, 0.22);--his-border:#DFE2E8;--his-disabledSurface:#EAEFF0;--his-surface:#FFFFFF;--his-buttonNeutral:#E7EBF2;--his-buttonSurfaceHover:#F0F4F4;--his-buttonNeutralActive:#9CA8AA;--his-buttonDanger:#F5222D;--his-buttonDangerHover:#F9726F;--his-buttonDangerActive:#A10B1D;--his-buttonDangerDisabled:#FB9C97;--his-buttonGhostHover:#272D2E;--his-buttonGhostActive:#424C4E;--his-radius:6px;--his-popupRadius:8px;--his-controlHeight:32px;--his-inputWidth:240px;--his-popupWidth:280px;--his-daySize:24px;--his-fontSize:14px;--his-lineHeight:22px;--his-buttonPaddingInline:16px;--his-popupShadow:0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);--his-fontFamily:"PingFang SC", "Microsoft YaHei", system-ui, sans-serif;}
+.his-date-input { inline-size: 240px; max-inline-size: 100%; }
+.his-date-popup .ant-picker-panel-container {
+  border-radius: 8px;
+  border: .5px solid #dfe2e8;
+  box-shadow: 0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);
+}
+.his-date-popup .ant-picker-date-panel { inline-size: 279px; }
+.his-date-popup .ant-picker-date-panel .ant-picker-header { border-block-end: 0; }
+.his-date-popup .ant-picker-date-panel .ant-picker-content th { color: rgba(21,24,25,.40); }
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-inner { border-radius: 6px; }
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner {
+  background: #e8ffff;
+  color: #1c8da0;
+}
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-today .ant-picker-cell-inner::before { border: 0; }
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-in-view:not(.ant-picker-cell-selected):not(.ant-picker-cell-disabled):hover .ant-picker-cell-inner {
+  box-shadow: inset 0 0 0 1px #1c8da0;
+}
+
+button.his-button[data-his-variant][data-his-theme][data-his-shape][data-his-size] {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--his-btn-gap);
+  min-block-size: var(--his-btn-height);
+  block-size: var(--his-btn-height);
+  max-inline-size: 100%;
+  padding: 0 var(--his-btn-inline-padding, calc(var(--his-btn-padding) - 1px));
+  border: 1px var(--his-btn-border-style, solid) var(--his-btn-border, var(--his-btn-border-default));
+  border-radius: var(--his-btn-radius);
+  background: var(--his-btn-bg, var(--his-btn-bg-default));
+  color: var(--his-btn-text, var(--his-btn-text-default));
+  box-shadow: none;
+  font: 400 var(--his-btn-font) / var(--his-btn-leading) var(--his-btn-family);
+  white-space: nowrap;
+}
+button.his-button[data-his-variant="dash"] { --his-btn-border-style: dashed; }
+button.his-button[data-his-shape="circle"],
+button.his-button[data-his-shape="square"] {
+  inline-size: var(--his-btn-height);
+  --his-btn-inline-padding: 0;
+}
+button.his-button:not(:disabled):hover,
+[data-button-preview="hover"] > button.his-button:not(:disabled) {
+  --his-btn-bg: var(--his-btn-bg-hover);
+  --his-btn-border: var(--his-btn-border-hover);
+  --his-btn-text: var(--his-btn-text-hover);
+}
+button.his-button:not(:disabled):active,
+[data-button-preview="active"] > button.his-button:not(:disabled) {
+  --his-btn-bg: var(--his-btn-bg-active);
+  --his-btn-border: var(--his-btn-border-active);
+  --his-btn-text: var(--his-btn-text-active);
+}
+button.his-button:disabled {
+  --his-btn-bg: var(--his-btn-bg-disabled);
+  --his-btn-border: var(--his-btn-border-disabled);
+  --his-btn-text: var(--his-btn-text-disabled);
+  cursor: not-allowed;
+}
+button.his-button[data-his-variant][data-his-theme][data-his-shape]:focus-visible,
+[data-button-preview="focus"] > button.his-button:not(:disabled) {
+  outline: 2px solid var(--his-btn-focus);
+  outline-offset: 2px;
+}
+.his-button-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.his-button-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--his-btn-icon);
+  block-size: var(--his-btn-icon);
+  line-height: 1;
+}
+.his-button-icon > svg,
+.his-button-icon > img {
+  inline-size: var(--his-btn-icon);
+  block-size: var(--his-btn-icon);
+}
+
 :root{font-family:var(--his-fontFamily);color:#17282d;background:#f7f9fa;font-synthesis:none;--line:#e2eaed;--muted:#567078;--action:#176b78}
 *{box-sizing:border-box}
 body{margin:0}
@@ -79,10 +165,14 @@ pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size
 .swatch i{width:34px;height:34px;flex-shrink:0;border:1px solid #dce8ea;border-radius:7px}
 .swatch code{display:block;margin-top:5px;color:var(--muted)}
 .sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.his-button-sample{min-height:var(--his-controlHeight);padding:5px var(--his-buttonPaddingInline);border:0;border-radius:var(--his-radius);background:var(--his-brand);color:var(--his-inkInverse);font:400 var(--his-fontSize)/var(--his-lineHeight) var(--his-fontFamily);cursor:pointer}
-.his-button-sample:not(:disabled):hover,.his-button-sample[data-state=hover]{background:var(--his-brandHover)}
-.his-button-sample:not(:disabled):active,.his-button-sample[data-state=active]{background:var(--his-brandActive)}
-.his-button-sample:disabled{background:var(--his-brandDisabled);cursor:not-allowed}
+.his-button:not(:disabled){cursor:pointer}
+.button-demo{display:grid;max-inline-size:100%;justify-items:center}
+.canvas[data-ghost=true]{background-color:#151819;background-image:radial-gradient(#374244 1px,transparent 1px)}
+.canvas[data-ghost=true] .result{color:#c1d1d3}
+.demo-glyph{display:block;inline-size:var(--his-btn-icon);block-size:var(--his-btn-icon);background:currentColor;mask-position:center;mask-repeat:no-repeat}
+.preview-token-list{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;color:var(--muted);font-size:12px}
+.preview-token-list div{display:flex;gap:6px;align-items:baseline}
+.preview-token-list dd{margin:0;color:#24434b}
 .his-date-field{position:relative;width:min(100%,var(--his-inputWidth))}
 .his-date-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;height:var(--his-controlHeight);padding:0 10px;border:1px solid var(--his-border);border-radius:var(--his-radius);background:#fff;color:var(--his-ink);font-size:var(--his-fontSize);text-align:left;cursor:pointer}
 .his-date-trigger[data-empty=true]{color:var(--his-placeholder)}
@@ -107,8 +197,6 @@ pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size
 .date-clear{padding:4px 6px;border:0;color:var(--action);background:transparent;cursor:pointer;font-size:12px}
 #live-root .ant-picker{min-width:0}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{padding:14px 20px;border-right:0;border-bottom:1px solid var(--line)}#navigation{display:flex;gap:4px 8px;flex-wrap:wrap;margin:8px 0 0}.nav-group,.nav-link small{display:none}.nav-link{font-size:13px;padding:7px 9px}.search{max-width:280px}main{padding-top:25px}.tabs{gap:16px;overflow:auto}.tiles,.tile-list,.rules{grid-template-columns:1fr}.topbar{height:54px}.top-actions{gap:12px}.panel-toolbar,.preview-footer{padding-inline:13px}.canvas{padding-inline:10px}}
-.runtime-button[data-visual=hover] .ant-btn-primary:not(:disabled){background:var(--his-brandHover);border-color:var(--his-brandHover)}
-.runtime-button[data-visual=active] .ant-btn-primary:not(:disabled){background:var(--his-brandActive);border-color:var(--his-brandActive)}
 .calendar td[aria-selected=true] .calendar-day{background:var(--his-brand);color:var(--his-inkInverse)}
 </style>
 </head>
@@ -126,8 +214,487 @@ pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size
   </div>
   <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
   <script>
-const HIS_TOKENS = {"brand":"#1C8DA0","brandHover":"#3AA5B3","brandActive":"#12758B","brandDisabled":"#5DBDC6","brandLight":"#E8FFFF","ink":"rgba(21, 24, 25, 0.90)","secondary":"rgba(21, 24, 25, 0.60)","placeholder":"rgba(21, 24, 25, 0.40)","inkDisabled":"rgba(21, 24, 25, 0.26)","inkInverse":"rgba(255, 255, 255, 0.90)","border":"#DFE2E8","disabledSurface":"#EAEFF0","surface":"#FFFFFF","radius":6,"popupRadius":8,"controlHeight":32,"inputWidth":240,"popupWidth":280,"daySize":24,"fontSize":14,"lineHeight":22,"buttonPaddingInline":16,"popupShadow":"0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10)","fontFamily":"\"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif"};
-const HIS_CATALOG = {"schemaVersion":"1.0.0","package":"@aihys/his-ui","figma":"https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK","components":[{"id":"button","export":"Button","name":"按钮","group":"通用","summary":"触发保存、确认等主要操作，为当前任务提供明确的行动入口。","figmaNode":"22709:32356","scope":"浅色 · 主要 · 中尺寸 · 基础矩形 · 纯文字","states":[{"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},{"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},{"id":"active","label":"按下","node":"22709:33317","description":"指针按住时生效。"},{"id":"disabled","label":"禁用","node":"22709:33245","description":"操作条件未满足，阻止交互。"}],"rules":[["主操作","用于保存、确认等当前任务的主操作。同一操作区优先突出一个主按钮。"],["表单提交","提交表单时设置 htmlType='submit'。普通动作沿用默认的 button。"],["条件不足","传入 disabled，并就近说明解锁条件，例如「请先填写必填项」。"]],"props":[["children","string","必填","由业务传入操作文案。"],["disabled","boolean","false","阻止点击、键盘激活与表单提交。"],["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],["onClick","MouseEventHandler\u003cHTMLButtonElement>","—","处理动作回调。"]]},{"id":"date-picker","export":"DatePicker","name":"日期选择器","group":"输入","summary":"选择一个自然日，适用于日期筛选、排班和日期信息录入。","figmaNode":"30345:106262","scope":"浅色 · 单日期 · 中尺寸 · 无页脚","states":[{"id":"default","label":"默认","node":"36058:296424","description":"日期尚未填写。"},{"id":"open","label":"展开","node":"37035:305085","description":"展示单日期面板。"},{"id":"selected","label":"已选择","node":"36058:296432","description":"输入框显示已选日期。"},{"id":"disabled","label":"禁用","node":"36058:296421","description":"整个字段不可编辑。"},{"id":"restricted","label":"限制日期","node":"36381:297693","description":"按业务规则禁用部分日期。"}],"rules":[["选择单日","用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],["禁用与限制","整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],["表单与查询","表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],["本地化","中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]],"props":[["locale","'zh-CN' | 'en-US'","'zh-CN'","切换内置日历语言。"],["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],["disabled","boolean","false","禁用整个字段。"],["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]]}]};
+const HIS_TOKENS = {"brand":"#1C8DA0","brandHover":"#3AA5B3","brandActive":"#12758B","brandDisabled":"#5DBDC6","brandLight":"#E8FFFF","ink":"rgba(21, 24, 25, 0.90)","secondary":"rgba(21, 24, 25, 0.60)","placeholder":"rgba(21, 24, 25, 0.40)","inkDisabled":"rgba(21, 24, 25, 0.26)","inkInverse":"rgba(255, 255, 255, 0.90)","buttonInverseDisabled":"rgba(255, 255, 255, 0.22)","border":"#DFE2E8","disabledSurface":"#EAEFF0","surface":"#FFFFFF","buttonNeutral":"#E7EBF2","buttonSurfaceHover":"#F0F4F4","buttonNeutralActive":"#9CA8AA","buttonDanger":"#F5222D","buttonDangerHover":"#F9726F","buttonDangerActive":"#A10B1D","buttonDangerDisabled":"#FB9C97","buttonGhostHover":"#272D2E","buttonGhostActive":"#424C4E","radius":6,"popupRadius":8,"controlHeight":32,"inputWidth":240,"popupWidth":280,"daySize":24,"fontSize":14,"lineHeight":22,"buttonPaddingInline":16,"popupShadow":"0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10)","fontFamily":"\"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif"};
+const HIS_CATALOG = {"schemaVersion":"1.0.0","package":"@aihys/his-ui","figma":"https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK","components":[{"id":"button","export":"Button","name":"按钮","group":"通用","summary":"用清晰的文字或图标触发保存、确认、搜索等操作。","figmaNode":"22709:32356","scope":"浅色设计库 · 5 种样式 · 16 组样式与主题 · 1,920 个 Figma 变体","designMatrix":"button-design.js","states":[{"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},{"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},{"id":"active","label":"按下","node":"22709:33317","description":"指针按住时生效。"},{"id":"disabled","label":"禁用","node":"22709:33245","description":"操作条件未满足，阻止交互。"},{"id":"focus","label":"键盘聚焦","source":"browser","description":"按 Tab 聚焦按钮时显示焦点环。此状态由网页实现。"}],"rules":[["主操作","保存和确认等主操作用基础填充 + 主要主题。同一区域优先突出一个主按钮。"],["次要操作","返回和取消可用描边按钮。文字按钮适合低强调操作，虚线边框适合添加条目。"],["危险操作","删除、作废等破坏性操作用危险主题，提供清楚的操作文案。"],["幽灵按钮","用于有色或深色背景，需在实际背景上检查文字和描边的可读性。反白文字主题属于幽灵样式。"],["形状与图标","矩形和圆角矩形可配前置或后置图标。方形和圆形用短字符或独立图标，独立图标需提供 aria-label。"],["表单和禁用","表单提交用 htmlType=submit。不可操作时传 disabled，并就近说明恢复条件。"]],"props":[["variant","'base' | 'outline' | 'ghost' | 'dash' | 'text'","'base'","基础填充、描边、幽灵、虚线边框和文字。"],["theme","'primary' | 'default' | 'danger' | 'text'","'primary'","反白文字 text 限 ghost 样式。"],["size","'small' | 'medium' | 'large'","'medium'","高度分别为 24、32、40 px。"],["shape","'rectangle' | 'round' | 'square' | 'circle'","'rectangle'","仅图标时默认方形。"],["children","ReactNode","—","文字或标签内容。仅图标时省略。"],["icon / iconPosition","ReactNode / 'prefix' | 'suffix' | 'only'","— / 'prefix'","使用业务图标。前后置图标适用于矩形和圆角矩形。"],["aria-label","string","—","仅图标时必填。"],["disabled","boolean","false","原生禁用状态。"],["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],["onClick","MouseEventHandler\u003cHTMLButtonElement>","—","处理动作回调。"]]},{"id":"date-picker","export":"DatePicker","name":"日期选择器","group":"输入","summary":"选择一个自然日，适用于日期筛选、排班和日期信息录入。","figmaNode":"30345:106262","scope":"浅色 · 单日期 · 中尺寸 · 无页脚","states":[{"id":"default","label":"默认","node":"36058:296424","description":"日期尚未填写。"},{"id":"open","label":"展开","node":"37035:305085","description":"展示单日期面板。"},{"id":"selected","label":"已选择","node":"36058:296432","description":"输入框显示已选日期。"},{"id":"disabled","label":"禁用","node":"36058:296421","description":"整个字段不可编辑。"},{"id":"restricted","label":"限制日期","node":"36381:297693","description":"按业务规则禁用部分日期。"}],"rules":[["选择单日","用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],["禁用与限制","整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],["表单与查询","表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],["本地化","中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]],"props":[["locale","'zh-CN' | 'en-US'","'zh-CN'","切换内置日历语言。"],["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],["disabled","boolean","false","禁用整个字段。"],["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]]}]};
+const HIS_BUTTON_ICONS = {"small/prefix":{"source":"22709:32358","svg":"\u003csvg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M7.5835 1.75L7.5835 7.34171L9.62516 5.30004L10.4501 6.125L7.00016 9.57496L3.55021 6.125L4.37516 5.30004L6.41683 7.34171L6.41683 1.75L7.5835 1.75ZM2.62516 8.16667V11.0833H11.3752V8.16667H12.5418V12.25H1.4585V8.16667H2.62516Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"medium/prefix":{"source":"22709:32394","svg":"\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M8.66675 2L8.66675 8.39052L11.0001 6.05719L11.9429 7L8.00008 10.9428L4.05727 7L5.00008 6.05719L7.33342 8.39052L7.33342 2L8.66675 2ZM3.00008 9.33333V12.6667H13.0001V9.33333H14.3334V14H1.66675V9.33333H3.00008Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"large/prefix":{"source":"22709:32430","svg":"\u003csvg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M9.75 2.25L9.75 9.43934L12.375 6.81434L13.4357 7.875L9 12.3107L4.56434 7.875L5.625 6.81434L8.25 9.43934L8.25 2.25L9.75 2.25ZM3.375 10.5V14.25H14.625V10.5H16.125V15.75H1.875V10.5H3.375Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"small/suffix":{"source":"22709:32467","svg":"\u003csvg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M10.2084 4.71669L7.00009 7.92502L3.79175 4.71669L2.9668 5.54165L7.00009 9.57494L11.0334 5.54165L10.2084 4.71669Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"medium/suffix":{"source":"22709:32503","svg":"\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M11.6668 5.3905L8.0001 9.05717L4.33343 5.3905L3.39062 6.33331L8.0001 10.9428L12.6096 6.33331L11.6668 5.3905Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"large/suffix":{"source":"22709:32539","svg":"\u003csvg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M13.1251 6.06432L9.00011 10.1893L4.87511 6.06432L3.81445 7.12498L9.00011 12.3106L14.1858 7.12498L13.1251 6.06432Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"small/only":{"source":"22709:34001","svg":"\u003csvg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M8.80595 3.44388C7.32521 1.96314 4.92446 1.96314 3.44372 3.44388C1.96299 4.92461 1.96299 7.32536 3.44372 8.8061C4.92446 10.2868 7.32521 10.2868 8.80595 8.8061C10.2867 7.32536 10.2867 4.92461 8.80595 3.44388ZM2.61877 2.61892C4.55512 0.682569 7.69456 0.682569 9.63091 2.61892C11.4277 4.41572 11.5572 7.24846 10.0194 9.19457L13.137 12.3122L12.312 13.1371L9.19442 10.0195C7.24831 11.5574 4.41557 11.4279 2.61877 9.63106C0.682417 7.69471 0.682417 4.55527 2.61877 2.61892Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"medium/only":{"source":"22709:34112","svg":"\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M10.0638 3.93587C8.37153 2.24359 5.62782 2.24359 3.93555 3.93587C2.24327 5.62814 2.24327 8.37185 3.93555 10.0641C5.62782 11.7564 8.37153 11.7564 10.0638 10.0641C11.7561 8.37185 11.7561 5.62814 10.0638 3.93587ZM2.99274 2.99306C5.20571 0.780086 8.79364 0.780086 11.0066 2.99306C13.0601 5.04654 13.2081 8.28396 11.4506 10.5081L15.0135 14.0711L14.0707 15.0139L10.5078 11.4509C8.28364 13.2084 5.04622 13.0604 2.99274 11.0069C0.779765 8.79396 0.779765 5.20603 2.99274 2.99306Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"large/only":{"source":"22709:34223","svg":"\u003csvg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M11.3221 4.42785C9.41834 2.52405 6.33166 2.52405 4.42785 4.42785C2.52405 6.33166 2.52405 9.41834 4.42785 11.3221C6.33166 13.226 9.41834 13.226 11.3221 11.3221C13.226 9.41834 13.226 6.33166 11.3221 4.42785ZM3.36719 3.36719C5.85679 0.877602 9.89321 0.877602 12.3828 3.36719C14.693 5.67737 14.8595 9.31946 12.8823 11.8216L16.8906 15.83L15.83 16.8906L11.8216 12.8823C9.31946 14.8595 5.67737 14.693 3.36719 12.3828C0.877602 9.89321 0.877602 5.85679 3.36719 3.36719Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"}};
+const tokens = HIS_TOKENS;
+
+// Light-mode values verified against the HIS Button component set in Figma.
+const buttonDesign = {
+  figmaNode: '22709:32356',
+  options: {
+    "variant": {
+      "base": "基础填充",
+      "outline": "描边",
+      "ghost": "幽灵",
+      "dash": "虚线边框",
+      "text": "文字"
+    },
+    "theme": {
+      "primary": "主要",
+      "default": "默认",
+      "danger": "危险",
+      "text": "反白文字"
+    },
+    "size": {
+      "small": "小 · 24px",
+      "medium": "中 · 32px",
+      "large": "大 · 40px"
+    },
+    "shape": {
+      "rectangle": "矩形",
+      "round": "圆角矩形",
+      "square": "方形",
+      "circle": "圆形"
+    },
+    "iconPosition": {
+      "none": "无图标",
+      "prefix": "前置图标",
+      "suffix": "后置图标",
+      "only": "独立图标"
+    }
+  },
+  geometry: {
+    "small": {
+      "height": 24,
+      "radius": 6,
+      "padding": 8,
+      "iconGap": 4,
+      "iconSize": 14,
+      "fontSize": 12,
+      "lineHeight": 20,
+      "source": "22709:32357"
+    },
+    "medium": {
+      "height": 32,
+      "radius": 6,
+      "padding": 16,
+      "iconGap": 8,
+      "iconSize": 16,
+      "fontSize": 14,
+      "lineHeight": 22,
+      "source": "22709:32393"
+    },
+    "large": {
+      "height": 40,
+      "radius": 6,
+      "padding": 24,
+      "iconGap": 12,
+      "iconSize": 18,
+      "fontSize": 16,
+      "lineHeight": 24,
+      "source": "22709:32429"
+    }
+  },
+  variableSources: {
+    "brand": {
+      "id": "VariableID:148888:92862",
+      "name": "mode/light/--td-brand-color-6"
+    },
+    "brandHover": {
+      "id": "VariableID:148888:92941",
+      "name": "mode/light/--td-brand-color-5"
+    },
+    "brandActive": {
+      "id": "VariableID:148888:92945",
+      "name": "mode/light/--td-brand-color-7"
+    },
+    "brandDisabled": {
+      "id": "VariableID:148888:92882",
+      "name": "mode/light/--td-brand-color-4"
+    },
+    "ink": {
+      "id": "VariableID:148888:92947",
+      "name": "mode/light/--td-font-gray-1"
+    },
+    "inkDisabled": {
+      "id": "VariableID:148888:92857",
+      "name": "mode/light/--td-font-gray-4"
+    },
+    "border": {
+      "id": "VariableID:148888:92922",
+      "name": "mode/light/--td-gray-color-4"
+    },
+    "disabledSurface": {
+      "id": "VariableID:148888:92878",
+      "name": "mode/light/--td-gray-color-2"
+    },
+    "buttonSurfaceHover": {
+      "id": "VariableID:148888:92865",
+      "name": "mode/light/--td-gray-color-1"
+    },
+    "buttonNeutralActive": {
+      "id": "VariableID:148888:92901",
+      "name": "mode/light/--td-gray-color-6"
+    },
+    "buttonDanger": {
+      "id": "VariableID:148888:92900",
+      "name": "mode/light/--td-error-color-6"
+    },
+    "buttonDangerHover": {
+      "id": "VariableID:148888:92960",
+      "name": "mode/light/--td-error-color-4"
+    },
+    "buttonDangerActive": {
+      "id": "VariableID:148888:92881",
+      "name": "mode/light/--td-error-color-8"
+    },
+    "buttonDangerDisabled": {
+      "id": "VariableID:148888:92909",
+      "name": "mode/light/--td-error-color-3"
+    },
+    "buttonGhostHover": {
+      "id": "VariableID:148888:92867",
+      "name": "mode/light/--td-gray-color-12"
+    },
+    "buttonGhostActive": {
+      "id": "VariableID:148888:92912",
+      "name": "mode/light/--td-gray-color-10"
+    }
+  },
+  layouts: [
+    "small/rectangle/none",
+    "small/rectangle/prefix",
+    "small/rectangle/suffix",
+    "small/round/none",
+    "small/round/prefix",
+    "small/round/suffix",
+    "small/square/none",
+    "small/square/only",
+    "small/circle/none",
+    "small/circle/only",
+    "medium/rectangle/none",
+    "medium/rectangle/prefix",
+    "medium/rectangle/suffix",
+    "medium/round/none",
+    "medium/round/prefix",
+    "medium/round/suffix",
+    "medium/square/none",
+    "medium/square/only",
+    "medium/circle/none",
+    "medium/circle/only",
+    "large/rectangle/none",
+    "large/rectangle/prefix",
+    "large/rectangle/suffix",
+    "large/round/none",
+    "large/round/prefix",
+    "large/round/suffix",
+    "large/square/none",
+    "large/square/only",
+    "large/circle/none",
+    "large/circle/only"
+  ],
+  states: ['default', 'hover', 'active', 'disabled'],
+  // Each state provides background, border and text in that order.
+  appearances: {
+    "base/danger": [["buttonDanger","transparent","inkInverse"], ["buttonDangerHover","transparent","inkInverse"], ["buttonDangerActive","transparent","inkInverse"], ["buttonDangerDisabled","transparent","inkInverse"]],
+    "base/default": [["buttonNeutral","transparent","ink"], ["border","transparent","ink"], ["buttonNeutralActive","transparent","ink"], ["disabledSurface","transparent","inkDisabled"]],
+    "base/primary": [["brand","transparent","inkInverse"], ["brandHover","transparent","inkInverse"], ["brandActive","transparent","inkInverse"], ["brandDisabled","transparent","inkInverse"]],
+    "dash/danger": [["surface","buttonDanger","buttonDanger"], ["buttonSurfaceHover","buttonDangerHover","buttonDangerHover"], ["buttonNeutral","buttonDangerActive","buttonDangerActive"], ["surface","buttonDangerDisabled","buttonDangerDisabled"]],
+    "dash/default": [["surface","border","ink"], ["buttonSurfaceHover","brandHover","brandHover"], ["buttonNeutral","brandActive","brandActive"], ["disabledSurface","border","inkDisabled"]],
+    "dash/primary": [["surface","brand","brand"], ["buttonSurfaceHover","brandHover","brandHover"], ["buttonNeutral","brandActive","brandActive"], ["surface","brandDisabled","brandDisabled"]],
+    "ghost/danger": [["transparent","buttonDanger","buttonDanger"], ["transparent","buttonDangerHover","buttonDangerHover"], ["transparent","buttonDangerActive","buttonDangerActive"], ["transparent","buttonInverseDisabled","buttonInverseDisabled"]],
+    "ghost/default": [["transparent","inkInverse","inkInverse"], ["transparent","brandHover","brandHover"], ["transparent","brandActive","brandActive"], ["transparent","buttonInverseDisabled","buttonInverseDisabled"]],
+    "ghost/primary": [["transparent","brand","brand"], ["transparent","brandHover","brandHover"], ["transparent","brandActive","brandActive"], ["transparent","buttonInverseDisabled","buttonInverseDisabled"]],
+    "ghost/text": [["transparent","transparent","inkInverse"], ["buttonGhostHover","transparent","inkInverse"], ["buttonGhostActive","transparent","inkInverse"], ["transparent","transparent","buttonInverseDisabled"]],
+    "outline/danger": [["surface","buttonDanger","buttonDanger"], ["buttonSurfaceHover","buttonDangerHover","buttonDangerHover"], ["buttonNeutral","buttonDangerActive","buttonDangerActive"], ["transparent","buttonDangerDisabled","buttonDangerDisabled"]],
+    "outline/default": [["surface","border","ink"], ["buttonSurfaceHover","brandHover","brandHover"], ["buttonNeutral","brandActive","brandActive"], ["disabledSurface","border","inkDisabled"]],
+    "outline/primary": [["surface","brand","brand"], ["buttonSurfaceHover","brandHover","brandHover"], ["buttonNeutral","brandActive","brandActive"], ["surface","brandDisabled","brandDisabled"]],
+    "text/danger": [["transparent","transparent","buttonDanger"], ["buttonSurfaceHover","transparent","buttonDanger"], ["buttonNeutral","transparent","buttonDanger"], ["transparent","transparent","buttonDangerDisabled"]],
+    "text/default": [["transparent","transparent","ink"], ["buttonSurfaceHover","transparent","ink"], ["buttonNeutral","transparent","ink"], ["transparent","transparent","inkDisabled"]],
+    "text/primary": [["transparent","transparent","brand"], ["buttonSurfaceHover","transparent","brand"], ["buttonNeutral","transparent","brand"], ["transparent","transparent","brandDisabled"]],
+  },
+  fillOverrides: {
+    "22709:35100": "surface",
+    "22709:35124": "surface",
+    "22709:35148": "surface",
+    "22709:35172": "surface",
+    "22709:35211": "surface",
+    "22709:35235": "surface",
+    "22709:35259": "surface",
+    "22709:35283": "surface",
+    "22709:35322": "surface",
+    "22709:35346": "surface",
+    "22709:35370": "surface",
+    "22709:35394": "surface",
+    "22709:35402": "transparent"
+  },
+  // For each layout, IDs are ordered by the states above.
+  nodes: {
+    "base/danger": [
+      "22709:36761", "22709:36749", "22709:36737", "22709:36725", "22709:36581", "22709:36617", "22709:36653", "22709:36689", "22709:36599", "22709:36635",
+      "22709:36671", "22709:36707", "22709:36763", "22709:36751", "22709:36739", "22709:36727", "22709:36584", "22709:36620", "22709:36656", "22709:36692",
+      "22709:36602", "22709:36638", "22709:36674", "22709:36710", "22709:33954", "22709:34332", "22709:34710", "22709:35088", "22709:34002", "22709:34380",
+      "22709:34758", "22709:35136", "22709:33978", "22709:34356", "22709:34734", "22709:35112", "22709:34026", "22709:34404", "22709:34782", "22709:35160",
+      "22709:36765", "22709:36753", "22709:36741", "22709:36729", "22709:36587", "22709:36623", "22709:36659", "22709:36695", "22709:36605", "22709:36641",
+      "22709:36677", "22709:36713", "22709:36767", "22709:36755", "22709:36743", "22709:36731", "22709:36590", "22709:36626", "22709:36662", "22709:36698",
+      "22709:36608", "22709:36644", "22709:36680", "22709:36716", "22709:34065", "22709:34443", "22709:34821", "22709:35199", "22709:34113", "22709:34491",
+      "22709:34869", "22709:35247", "22709:34089", "22709:34467", "22709:34845", "22709:35223", "22709:34137", "22709:34515", "22709:34893", "22709:35271",
+      "22709:36769", "22709:36757", "22709:36745", "22709:36733", "22709:36593", "22709:36629", "22709:36665", "22709:36701", "22709:36611", "22709:36647",
+      "22709:36683", "22709:36719", "22709:36771", "22709:36759", "22709:36747", "22709:36735", "22709:36596", "22709:36632", "22709:36668", "22709:36704",
+      "22709:36614", "22709:36650", "22709:36686", "22709:36722", "22709:34176", "22709:34554", "22709:34932", "22709:35310", "22709:34224", "22709:34602",
+      "22709:34980", "22709:35358", "22709:34200", "22709:34578", "22709:34956", "22709:35334", "22709:34248", "22709:34626", "22709:35004", "22709:35382",
+    ],
+    "base/default": [
+      "22709:33509", "22709:35402", "22709:35667", "22709:36055", "22709:33899", "22709:34277", "22709:34655", "22709:35033", "22709:33944", "22709:34322",
+      "22709:34700", "22709:35078", "22709:33631", "22709:35535", "22709:35925", "22709:36317", "22709:33902", "22709:34280", "22709:34658", "22709:35036",
+      "22709:33947", "22709:34325", "22709:34703", "22709:35081", "22709:33950", "22709:34328", "22709:34706", "22709:35084", "22709:33998", "22709:34376",
+      "22709:34754", "22709:35132", "22709:33974", "22709:34352", "22709:34730", "22709:35108", "22709:34022", "22709:34400", "22709:34778", "22709:35156",
+      "22709:33639", "22709:35533", "22709:35797", "22709:36065", "22709:33914", "22709:34292", "22709:34670", "22709:35048", "22709:34055", "22709:34433",
+      "22709:34811", "22709:35189", "22709:33761", "22709:35665", "22709:36057", "22709:36445", "22709:33917", "22709:34295", "22709:34673", "22709:35051",
+      "22709:34058", "22709:34436", "22709:34814", "22709:35192", "22709:34061", "22709:34439", "22709:34817", "22709:35195", "22709:34109", "22709:34487",
+      "22709:34865", "22709:35243", "22709:34085", "22709:34463", "22709:34841", "22709:35219", "22709:34133", "22709:34511", "22709:34889", "22709:35267",
+      "22709:33769", "22709:35543", "22709:35927", "22709:36189", "22709:33929", "22709:34307", "22709:34685", "22709:35063", "22709:34166", "22709:34544",
+      "22709:34922", "22709:35300", "22709:33891", "22709:35795", "22709:36187", "22709:36573", "22709:33932", "22709:34310", "22709:34688", "22709:35066",
+      "22709:34169", "22709:34547", "22709:34925", "22709:35303", "22709:34172", "22709:34550", "22709:34928", "22709:35306", "22709:34220", "22709:34598",
+      "22709:34976", "22709:35354", "22709:34196", "22709:34574", "22709:34952", "22709:35330", "22709:34244", "22709:34622", "22709:35000", "22709:35378",
+    ],
+    "base/primary": [
+      "22709:33437", "22709:33365", "22709:33293", "22709:33221", "22709:32357", "22709:32573", "22709:32789", "22709:33005", "22709:32465", "22709:32681",
+      "22709:32897", "22709:33113", "22709:33439", "22709:33367", "22709:33295", "22709:33223", "22709:32360", "22709:32576", "22709:32792", "22709:33008",
+      "22709:32468", "22709:32684", "22709:32900", "22709:33116", "22709:33952", "22709:34330", "22709:34708", "22709:35086", "22709:34000", "22709:34378",
+      "22709:34756", "22709:35134", "22709:33976", "22709:34354", "22709:34732", "22709:35110", "22709:34024", "22709:34402", "22709:34780", "22709:35158",
+      "22709:33461", "22709:33389", "22709:33317", "22709:33245", "22709:32393", "22709:32609", "22709:32825", "22709:33041", "22709:32501", "22709:32717",
+      "22709:32933", "22709:33149", "22709:33463", "22709:33391", "22709:33319", "22709:33247", "22709:32396", "22709:32612", "22709:32828", "22709:33044",
+      "22709:32504", "22709:32720", "22709:32936", "22709:33152", "22709:34063", "22709:34441", "22709:34819", "22709:35197", "22709:34111", "22709:34489",
+      "22709:34867", "22709:35245", "22709:34087", "22709:34465", "22709:34843", "22709:35221", "22709:34135", "22709:34513", "22709:34891", "22709:35269",
+      "22709:33485", "22709:33413", "22709:33341", "22709:33269", "22709:32429", "22709:32645", "22709:32861", "22709:33077", "22709:32537", "22709:32753",
+      "22709:32969", "22709:33185", "22709:33487", "22709:33415", "22709:33343", "22709:33271", "22709:32432", "22709:32648", "22709:32864", "22709:33080",
+      "22709:32540", "22709:32756", "22709:32972", "22709:33188", "22709:34174", "22709:34552", "22709:34930", "22709:35308", "22709:34222", "22709:34600",
+      "22709:34978", "22709:35356", "22709:34198", "22709:34576", "22709:34954", "22709:35332", "22709:34246", "22709:34624", "22709:35002", "22709:35380",
+    ],
+    "dash/danger": [
+      "22709:37509", "22709:37473", "22709:37437", "22709:37401", "22709:36971", "22709:37079", "22709:37187", "22709:37295", "22709:37025", "22709:37133",
+      "22709:37241", "22709:37349", "22709:37515", "22709:37479", "22709:37443", "22709:37407", "22709:36980", "22709:37088", "22709:37196", "22709:37304",
+      "22709:37034", "22709:37142", "22709:37250", "22709:37358", "22709:33972", "22709:34350", "22709:34728", "22709:35106", "22709:34020", "22709:34398",
+      "22709:34776", "22709:35154", "22709:33996", "22709:34374", "22709:34752", "22709:35130", "22709:34044", "22709:34422", "22709:34800", "22709:35178",
+      "22709:37521", "22709:37485", "22709:37449", "22709:37413", "22709:36989", "22709:37097", "22709:37205", "22709:37313", "22709:37043", "22709:37151",
+      "22709:37259", "22709:37367", "22709:37527", "22709:37491", "22709:37455", "22709:37419", "22709:36998", "22709:37106", "22709:37214", "22709:37322",
+      "22709:37052", "22709:37160", "22709:37268", "22709:37376", "22709:34083", "22709:34461", "22709:34839", "22709:35217", "22709:34131", "22709:34509",
+      "22709:34887", "22709:35265", "22709:34107", "22709:34485", "22709:34863", "22709:35241", "22709:34155", "22709:34533", "22709:34911", "22709:35289",
+      "22709:37533", "22709:37497", "22709:37461", "22709:37425", "22709:37007", "22709:37115", "22709:37223", "22709:37331", "22709:37061", "22709:37169",
+      "22709:37277", "22709:37385", "22709:37539", "22709:37503", "22709:37467", "22709:37431", "22709:37016", "22709:37124", "22709:37232", "22709:37340",
+      "22709:37070", "22709:37178", "22709:37286", "22709:37394", "22709:34194", "22709:34572", "22709:34950", "22709:35328", "22709:34242", "22709:34620",
+      "22709:34998", "22709:35376", "22709:34218", "22709:34596", "22709:34974", "22709:35352", "22709:34266", "22709:34644", "22709:35022", "22709:35400",
+    ],
+    "dash/default": [
+      "22709:37505", "22709:37469", "22709:37433", "22709:37397", "22709:36965", "22709:37073", "22709:37181", "22709:37289", "22709:37019", "22709:37127",
+      "22709:37235", "22709:37343", "22709:37511", "22709:37475", "22709:37439", "22709:37403", "22709:36974", "22709:37082", "22709:37190", "22709:37298",
+      "22709:37028", "22709:37136", "22709:37244", "22709:37352", "22709:33968", "22709:34346", "22709:34724", "22709:35102", "22709:34016", "22709:34394",
+      "22709:34772", "22709:35150", "22709:33992", "22709:34370", "22709:34748", "22709:35126", "22709:34040", "22709:34418", "22709:34796", "22709:35174",
+      "22709:37517", "22709:37481", "22709:37445", "22709:37409", "22709:36983", "22709:37091", "22709:37199", "22709:37307", "22709:37037", "22709:37145",
+      "22709:37253", "22709:37361", "22709:37523", "22709:37487", "22709:37451", "22709:37415", "22709:36992", "22709:37100", "22709:37208", "22709:37316",
+      "22709:37046", "22709:37154", "22709:37262", "22709:37370", "22709:34079", "22709:34457", "22709:34835", "22709:35213", "22709:34127", "22709:34505",
+      "22709:34883", "22709:35261", "22709:34103", "22709:34481", "22709:34859", "22709:35237", "22709:34151", "22709:34529", "22709:34907", "22709:35285",
+      "22709:37529", "22709:37493", "22709:37457", "22709:37421", "22709:37001", "22709:37109", "22709:37217", "22709:37325", "22709:37055", "22709:37163",
+      "22709:37271", "22709:37379", "22709:37535", "22709:37499", "22709:37463", "22709:37427", "22709:37010", "22709:37118", "22709:37226", "22709:37334",
+      "22709:37064", "22709:37172", "22709:37280", "22709:37388", "22709:34190", "22709:34568", "22709:34946", "22709:35324", "22709:34238", "22709:34616",
+      "22709:34994", "22709:35372", "22709:34214", "22709:34592", "22709:34970", "22709:35348", "22709:34262", "22709:34640", "22709:35018", "22709:35396",
+    ],
+    "dash/primary": [
+      "22709:37507", "22709:37471", "22709:37435", "22709:37399", "22709:36968", "22709:37076", "22709:37184", "22709:37292", "22709:37022", "22709:37130",
+      "22709:37238", "22709:37346", "22709:37513", "22709:37477", "22709:37441", "22709:37405", "22709:36977", "22709:37085", "22709:37193", "22709:37301",
+      "22709:37031", "22709:37139", "22709:37247", "22709:37355", "22709:33970", "22709:34348", "22709:34726", "22709:35104", "22709:34018", "22709:34396",
+      "22709:34774", "22709:35152", "22709:33994", "22709:34372", "22709:34750", "22709:35128", "22709:34042", "22709:34420", "22709:34798", "22709:35176",
+      "22709:37519", "22709:37483", "22709:37447", "22709:37411", "22709:36986", "22709:37094", "22709:37202", "22709:37310", "22709:37040", "22709:37148",
+      "22709:37256", "22709:37364", "22709:37525", "22709:37489", "22709:37453", "22709:37417", "22709:36995", "22709:37103", "22709:37211", "22709:37319",
+      "22709:37049", "22709:37157", "22709:37265", "22709:37373", "22709:34081", "22709:34459", "22709:34837", "22709:35215", "22709:34129", "22709:34507",
+      "22709:34885", "22709:35263", "22709:34105", "22709:34483", "22709:34861", "22709:35239", "22709:34153", "22709:34531", "22709:34909", "22709:35287",
+      "22709:37531", "22709:37495", "22709:37459", "22709:37423", "22709:37004", "22709:37112", "22709:37220", "22709:37328", "22709:37058", "22709:37166",
+      "22709:37274", "22709:37382", "22709:37537", "22709:37501", "22709:37465", "22709:37429", "22709:37013", "22709:37121", "22709:37229", "22709:37337",
+      "22709:37067", "22709:37175", "22709:37283", "22709:37391", "22709:34192", "22709:34570", "22709:34948", "22709:35326", "22709:34240", "22709:34618",
+      "22709:34996", "22709:35374", "22709:34216", "22709:34594", "22709:34972", "22709:35350", "22709:34264", "22709:34642", "22709:35020", "22709:35398",
+    ],
+    "ghost/danger": [
+      "22709:33449", "22709:33377", "22709:33305", "22709:33233", "22709:32375", "22709:32591", "22709:32807", "22709:33023", "22709:32483", "22709:32699",
+      "22709:32915", "22709:33131", "22709:33459", "22709:33387", "22709:33315", "22709:33243", "22709:32390", "22709:32606", "22709:32822", "22709:33038",
+      "22709:32498", "22709:32714", "22709:32930", "22709:33146", "22709:33964", "22709:34342", "22709:34720", "22709:35098", "22709:34012", "22709:34390",
+      "22709:34768", "22709:35146", "22709:33988", "22709:34366", "22709:34744", "22709:35122", "22709:34036", "22709:34414", "22709:34792", "22709:35170",
+      "22709:33473", "22709:33401", "22709:33329", "22709:33257", "22709:32411", "22709:32627", "22709:32843", "22709:33059", "22709:32519", "22709:32735",
+      "22709:32951", "22709:33167", "22709:33483", "22709:33411", "22709:33339", "22709:33267", "22709:32426", "22709:32642", "22709:32858", "22709:33074",
+      "22709:32534", "22709:32750", "22709:32966", "22709:33182", "22709:34075", "22709:34453", "22709:34831", "22709:35209", "22709:34123", "22709:34501",
+      "22709:34879", "22709:35257", "22709:34099", "22709:34477", "22709:34855", "22709:35233", "22709:34147", "22709:34525", "22709:34903", "22709:35281",
+      "22709:33497", "22709:33425", "22709:33353", "22709:33281", "22709:32447", "22709:32663", "22709:32879", "22709:33095", "22709:32555", "22709:32771",
+      "22709:32987", "22709:33203", "22709:33507", "22709:33435", "22709:33363", "22709:33291", "22709:32462", "22709:32678", "22709:32894", "22709:33110",
+      "22709:32570", "22709:32786", "22709:33002", "22709:33218", "22709:34186", "22709:34564", "22709:34942", "22709:35320", "22709:34234", "22709:34612",
+      "22709:34990", "22709:35368", "22709:34210", "22709:34588", "22709:34966", "22709:35344", "22709:34258", "22709:34636", "22709:35014", "22709:35392",
+    ],
+    "ghost/default": [
+      "22709:33445", "22709:33373", "22709:33301", "22709:33229", "22709:32369", "22709:32585", "22709:32801", "22709:33017", "22709:32477", "22709:32693",
+      "22709:32909", "22709:33125", "22709:33455", "22709:33383", "22709:33311", "22709:33239", "22709:32384", "22709:32600", "22709:32816", "22709:33032",
+      "22709:32492", "22709:32708", "22709:32924", "22709:33140", "22709:33960", "22709:34338", "22709:34716", "22709:35094", "22709:34008", "22709:34386",
+      "22709:34764", "22709:35142", "22709:33984", "22709:34362", "22709:34740", "22709:35118", "22709:34032", "22709:34410", "22709:34788", "22709:35166",
+      "22709:33469", "22709:33397", "22709:33325", "22709:33253", "22709:32405", "22709:32621", "22709:32837", "22709:33053", "22709:32513", "22709:32729",
+      "22709:32945", "22709:33161", "22709:33479", "22709:33407", "22709:33335", "22709:33263", "22709:32420", "22709:32636", "22709:32852", "22709:33068",
+      "22709:32528", "22709:32744", "22709:32960", "22709:33176", "22709:34071", "22709:34449", "22709:34827", "22709:35205", "22709:34119", "22709:34497",
+      "22709:34875", "22709:35253", "22709:34095", "22709:34473", "22709:34851", "22709:35229", "22709:34143", "22709:34521", "22709:34899", "22709:35277",
+      "22709:33493", "22709:33421", "22709:33349", "22709:33277", "22709:32441", "22709:32657", "22709:32873", "22709:33089", "22709:32549", "22709:32765",
+      "22709:32981", "22709:33197", "22709:33503", "22709:33431", "22709:33359", "22709:33287", "22709:32456", "22709:32672", "22709:32888", "22709:33104",
+      "22709:32564", "22709:32780", "22709:32996", "22709:33212", "22709:34182", "22709:34560", "22709:34938", "22709:35316", "22709:34230", "22709:34608",
+      "22709:34986", "22709:35364", "22709:34206", "22709:34584", "22709:34962", "22709:35340", "22709:34254", "22709:34632", "22709:35010", "22709:35388",
+    ],
+    "ghost/primary": [
+      "22709:33447", "22709:33375", "22709:33303", "22709:33231", "22709:32372", "22709:32588", "22709:32804", "22709:33020", "22709:32480", "22709:32696",
+      "22709:32912", "22709:33128", "22709:33457", "22709:33385", "22709:33313", "22709:33241", "22709:32387", "22709:32603", "22709:32819", "22709:33035",
+      "22709:32495", "22709:32711", "22709:32927", "22709:33143", "22709:33962", "22709:34340", "22709:34718", "22709:35096", "22709:34010", "22709:34388",
+      "22709:34766", "22709:35144", "22709:33986", "22709:34364", "22709:34742", "22709:35120", "22709:34034", "22709:34412", "22709:34790", "22709:35168",
+      "22709:33471", "22709:33399", "22709:33327", "22709:33255", "22709:32408", "22709:32624", "22709:32840", "22709:33056", "22709:32516", "22709:32732",
+      "22709:32948", "22709:33164", "22709:33481", "22709:33409", "22709:33337", "22709:33265", "22709:32423", "22709:32639", "22709:32855", "22709:33071",
+      "22709:32531", "22709:32747", "22709:32963", "22709:33179", "22709:34073", "22709:34451", "22709:34829", "22709:35207", "22709:34121", "22709:34499",
+      "22709:34877", "22709:35255", "22709:34097", "22709:34475", "22709:34853", "22709:35231", "22709:34145", "22709:34523", "22709:34901", "22709:35279",
+      "22709:33495", "22709:33423", "22709:33351", "22709:33279", "22709:32444", "22709:32660", "22709:32876", "22709:33092", "22709:32552", "22709:32768",
+      "22709:32984", "22709:33200", "22709:33505", "22709:33433", "22709:33361", "22709:33289", "22709:32459", "22709:32675", "22709:32891", "22709:33107",
+      "22709:32567", "22709:32783", "22709:32999", "22709:33215", "22709:34184", "22709:34562", "22709:34940", "22709:35318", "22709:34232", "22709:34610",
+      "22709:34988", "22709:35366", "22709:34208", "22709:34586", "22709:34964", "22709:35342", "22709:34256", "22709:34634", "22709:35012", "22709:35390",
+    ],
+    "ghost/text": [
+      "126628:14024", "126628:14012", "126628:14000", "126628:13988", "126628:13844", "126628:13880", "126628:13916", "126628:13952", "126628:13862", "126628:13898",
+      "126628:13934", "126628:13970", "126628:14026", "126628:14014", "126628:14002", "126628:13990", "126628:13847", "126628:13883", "126628:13919", "126628:13955",
+      "126628:13865", "126628:13901", "126628:13937", "126628:13973", "126628:14036", "126628:14060", "126628:14084", "126628:14108", "126628:14040", "126628:14064",
+      "126628:14088", "126628:14112", "126628:14038", "126628:14062", "126628:14086", "126628:14110", "126628:14042", "126628:14066", "126628:14090", "126628:14114",
+      "126628:14028", "126628:14016", "126628:14004", "126628:13992", "126628:13850", "126628:13886", "126628:13922", "126628:13958", "126628:13868", "126628:13904",
+      "126628:13940", "126628:13976", "126628:14030", "126628:14018", "126628:14006", "126628:13994", "126628:13853", "126628:13889", "126628:13925", "126628:13961",
+      "126628:13871", "126628:13907", "126628:13943", "126628:13979", "126628:14044", "126628:14068", "126628:14092", "126628:14116", "126628:14048", "126628:14072",
+      "126628:14096", "126628:14120", "126628:14046", "126628:14070", "126628:14094", "126628:14118", "126628:14050", "126628:14074", "126628:14098", "126628:14122",
+      "126628:14032", "126628:14020", "126628:14008", "126628:13996", "126628:13856", "126628:13892", "126628:13928", "126628:13964", "126628:13874", "126628:13910",
+      "126628:13946", "126628:13982", "126628:14034", "126628:14022", "126628:14010", "126628:13998", "126628:13859", "126628:13895", "126628:13931", "126628:13967",
+      "126628:13877", "126628:13913", "126628:13949", "126628:13985", "126628:14052", "126628:14076", "126628:14100", "126628:14124", "126628:14056", "126628:14080",
+      "126628:14104", "126628:14128", "126628:14054", "126628:14078", "126628:14102", "126628:14126", "126628:14058", "126628:14082", "126628:14106", "126628:14130",
+    ],
+    "outline/danger": [
+      "22709:36953", "22709:36941", "22709:36929", "22709:36917", "22709:36773", "22709:36809", "22709:36845", "22709:36881", "22709:36791", "22709:36827",
+      "22709:36863", "22709:36899", "22709:36955", "22709:36943", "22709:36931", "22709:36919", "22709:36776", "22709:36812", "22709:36848", "22709:36884",
+      "22709:36794", "22709:36830", "22709:36866", "22709:36902", "22709:33966", "22709:34344", "22709:34722", "22709:35100", "22709:34014", "22709:34392",
+      "22709:34770", "22709:35148", "22709:33990", "22709:34368", "22709:34746", "22709:35124", "22709:34038", "22709:34416", "22709:34794", "22709:35172",
+      "22709:36957", "22709:36945", "22709:36933", "22709:36921", "22709:36779", "22709:36815", "22709:36851", "22709:36887", "22709:36797", "22709:36833",
+      "22709:36869", "22709:36905", "22709:36959", "22709:36947", "22709:36935", "22709:36923", "22709:36782", "22709:36818", "22709:36854", "22709:36890",
+      "22709:36800", "22709:36836", "22709:36872", "22709:36908", "22709:34077", "22709:34455", "22709:34833", "22709:35211", "22709:34125", "22709:34503",
+      "22709:34881", "22709:35259", "22709:34101", "22709:34479", "22709:34857", "22709:35235", "22709:34149", "22709:34527", "22709:34905", "22709:35283",
+      "22709:36961", "22709:36949", "22709:36937", "22709:36925", "22709:36785", "22709:36821", "22709:36857", "22709:36893", "22709:36803", "22709:36839",
+      "22709:36875", "22709:36911", "22709:36963", "22709:36951", "22709:36939", "22709:36927", "22709:36788", "22709:36824", "22709:36860", "22709:36896",
+      "22709:36806", "22709:36842", "22709:36878", "22709:36914", "22709:34188", "22709:34566", "22709:34944", "22709:35322", "22709:34236", "22709:34614",
+      "22709:34992", "22709:35370", "22709:34212", "22709:34590", "22709:34968", "22709:35346", "22709:34260", "22709:34638", "22709:35016", "22709:35394",
+    ],
+    "outline/default": [
+      "22709:33441", "22709:33369", "22709:33297", "22709:33225", "22709:32363", "22709:32579", "22709:32795", "22709:33011", "22709:32471", "22709:32687",
+      "22709:32903", "22709:33119", "22709:33451", "22709:33379", "22709:33307", "22709:33235", "22709:32378", "22709:32594", "22709:32810", "22709:33026",
+      "22709:32486", "22709:32702", "22709:32918", "22709:33134", "22709:33956", "22709:34334", "22709:34712", "22709:35090", "22709:34004", "22709:34382",
+      "22709:34760", "22709:35138", "22709:33980", "22709:34358", "22709:34736", "22709:35114", "22709:34028", "22709:34406", "22709:34784", "22709:35162",
+      "22709:33465", "22709:33393", "22709:33321", "22709:33249", "22709:32399", "22709:32615", "22709:32831", "22709:33047", "22709:32507", "22709:32723",
+      "22709:32939", "22709:33155", "22709:33475", "22709:33403", "22709:33331", "22709:33259", "22709:32414", "22709:32630", "22709:32846", "22709:33062",
+      "22709:32522", "22709:32738", "22709:32954", "22709:33170", "22709:34067", "22709:34445", "22709:34823", "22709:35201", "22709:34115", "22709:34493",
+      "22709:34871", "22709:35249", "22709:34091", "22709:34469", "22709:34847", "22709:35225", "22709:34139", "22709:34517", "22709:34895", "22709:35273",
+      "22709:33489", "22709:33417", "22709:33345", "22709:33273", "22709:32435", "22709:32651", "22709:32867", "22709:33083", "22709:32543", "22709:32759",
+      "22709:32975", "22709:33191", "22709:33499", "22709:33427", "22709:33355", "22709:33283", "22709:32450", "22709:32666", "22709:32882", "22709:33098",
+      "22709:32558", "22709:32774", "22709:32990", "22709:33206", "22709:34178", "22709:34556", "22709:34934", "22709:35312", "22709:34226", "22709:34604",
+      "22709:34982", "22709:35360", "22709:34202", "22709:34580", "22709:34958", "22709:35336", "22709:34250", "22709:34628", "22709:35006", "22709:35384",
+    ],
+    "outline/primary": [
+      "22709:33443", "22709:33371", "22709:33299", "22709:33227", "22709:32366", "22709:32582", "22709:32798", "22709:33014", "22709:32474", "22709:32690",
+      "22709:32906", "22709:33122", "22709:33453", "22709:33381", "22709:33309", "22709:33237", "22709:32381", "22709:32597", "22709:32813", "22709:33029",
+      "22709:32489", "22709:32705", "22709:32921", "22709:33137", "22709:33958", "22709:34336", "22709:34714", "22709:35092", "22709:34006", "22709:34384",
+      "22709:34762", "22709:35140", "22709:33982", "22709:34360", "22709:34738", "22709:35116", "22709:34030", "22709:34408", "22709:34786", "22709:35164",
+      "22709:33467", "22709:33395", "22709:33323", "22709:33251", "22709:32402", "22709:32618", "22709:32834", "22709:33050", "22709:32510", "22709:32726",
+      "22709:32942", "22709:33158", "22709:33477", "22709:33405", "22709:33333", "22709:33261", "22709:32417", "22709:32633", "22709:32849", "22709:33065",
+      "22709:32525", "22709:32741", "22709:32957", "22709:33173", "22709:34069", "22709:34447", "22709:34825", "22709:35203", "22709:34117", "22709:34495",
+      "22709:34873", "22709:35251", "22709:34093", "22709:34471", "22709:34849", "22709:35227", "22709:34141", "22709:34519", "22709:34897", "22709:35275",
+      "22709:33491", "22709:33419", "22709:33347", "22709:33275", "22709:32438", "22709:32654", "22709:32870", "22709:33086", "22709:32546", "22709:32762",
+      "22709:32978", "22709:33194", "22709:33501", "22709:33429", "22709:33357", "22709:33285", "22709:32453", "22709:32669", "22709:32885", "22709:33101",
+      "22709:32561", "22709:32777", "22709:32993", "22709:33209", "22709:34180", "22709:34558", "22709:34936", "22709:35314", "22709:34228", "22709:34606",
+      "22709:34984", "22709:35362", "22709:34204", "22709:34582", "22709:34960", "22709:35338", "22709:34252", "22709:34630", "22709:35008", "22709:35386",
+    ],
+    "text/danger": [
+      "22709:37575", "22709:38421", "22709:38547", "22709:38673", "22709:37673", "22709:37853", "22709:38033", "22709:38213", "22709:37751", "22709:37931",
+      "22709:38111", "22709:38291", "22709:37581", "22709:38427", "22709:38553", "22709:38679", "22709:37682", "22709:37862", "22709:38042", "22709:38222",
+      "22709:37760", "22709:37940", "22709:38120", "22709:38300", "22709:37725", "22709:37905", "22709:38085", "22709:38265", "22709:37737", "22709:37917",
+      "22709:38097", "22709:38277", "22709:37731", "22709:37911", "22709:38091", "22709:38271", "22709:37743", "22709:37923", "22709:38103", "22709:38283",
+      "22709:37617", "22709:38463", "22709:38589", "22709:38715", "22709:37691", "22709:37871", "22709:38051", "22709:38231", "22709:37793", "22709:37973",
+      "22709:38153", "22709:38333", "22709:37623", "22709:38469", "22709:38595", "22709:38721", "22709:37700", "22709:37880", "22709:38060", "22709:38240",
+      "22709:37802", "22709:37982", "22709:38162", "22709:38342", "22709:37767", "22709:37947", "22709:38127", "22709:38307", "22709:37779", "22709:37959",
+      "22709:38139", "22709:38319", "22709:37773", "22709:37953", "22709:38133", "22709:38313", "22709:37785", "22709:37965", "22709:38145", "22709:38325",
+      "22709:37659", "22709:38505", "22709:38631", "22709:38757", "22709:37709", "22709:37889", "22709:38069", "22709:38249", "22709:37835", "22709:38015",
+      "22709:38195", "22709:38375", "22709:37665", "22709:38511", "22709:38637", "22709:38763", "22709:37718", "22709:37898", "22709:38078", "22709:38258",
+      "22709:37844", "22709:38024", "22709:38204", "22709:38384", "22709:37809", "22709:37989", "22709:38169", "22709:38349", "22709:37821", "22709:38001",
+      "22709:38181", "22709:38361", "22709:37815", "22709:37995", "22709:38175", "22709:38355", "22709:37827", "22709:38007", "22709:38187", "22709:38367",
+    ],
+    "text/default": [
+      "22709:37571", "22709:38417", "22709:38543", "22709:38669", "22709:37667", "22709:37847", "22709:38027", "22709:38207", "22709:37745", "22709:37925",
+      "22709:38105", "22709:38285", "22709:37577", "22709:38423", "22709:38549", "22709:38675", "22709:37676", "22709:37856", "22709:38036", "22709:38216",
+      "22709:37754", "22709:37934", "22709:38114", "22709:38294", "22709:37721", "22709:37901", "22709:38081", "22709:38261", "22709:37733", "22709:37913",
+      "22709:38093", "22709:38273", "22709:37727", "22709:37907", "22709:38087", "22709:38267", "22709:37739", "22709:37919", "22709:38099", "22709:38279",
+      "22709:37613", "22709:38459", "22709:38585", "22709:38711", "22709:37685", "22709:37865", "22709:38045", "22709:38225", "22709:37787", "22709:37967",
+      "22709:38147", "22709:38327", "22709:37619", "22709:38465", "22709:38591", "22709:38717", "22709:37694", "22709:37874", "22709:38054", "22709:38234",
+      "22709:37796", "22709:37976", "22709:38156", "22709:38336", "22709:37763", "22709:37943", "22709:38123", "22709:38303", "22709:37775", "22709:37955",
+      "22709:38135", "22709:38315", "22709:37769", "22709:37949", "22709:38129", "22709:38309", "22709:37781", "22709:37961", "22709:38141", "22709:38321",
+      "22709:37655", "22709:38501", "22709:38627", "22709:38753", "22709:37703", "22709:37883", "22709:38063", "22709:38243", "22709:37829", "22709:38009",
+      "22709:38189", "22709:38369", "22709:37661", "22709:38507", "22709:38633", "22709:38759", "22709:37712", "22709:37892", "22709:38072", "22709:38252",
+      "22709:37838", "22709:38018", "22709:38198", "22709:38378", "22709:37805", "22709:37985", "22709:38165", "22709:38345", "22709:37817", "22709:37997",
+      "22709:38177", "22709:38357", "22709:37811", "22709:37991", "22709:38171", "22709:38351", "22709:37823", "22709:38003", "22709:38183", "22709:38363",
+    ],
+    "text/primary": [
+      "22709:37573", "22709:38419", "22709:38545", "22709:38671", "22709:37670", "22709:37850", "22709:38030", "22709:38210", "22709:37748", "22709:37928",
+      "22709:38108", "22709:38288", "22709:37579", "22709:38425", "22709:38551", "22709:38677", "22709:37679", "22709:37859", "22709:38039", "22709:38219",
+      "22709:37757", "22709:37937", "22709:38117", "22709:38297", "22709:37723", "22709:37903", "22709:38083", "22709:38263", "22709:37735", "22709:37915",
+      "22709:38095", "22709:38275", "22709:37729", "22709:37909", "22709:38089", "22709:38269", "22709:37741", "22709:37921", "22709:38101", "22709:38281",
+      "22709:37615", "22709:38461", "22709:38587", "22709:38713", "22709:37688", "22709:37868", "22709:38048", "22709:38228", "22709:37790", "22709:37970",
+      "22709:38150", "22709:38330", "22709:37621", "22709:38467", "22709:38593", "22709:38719", "22709:37697", "22709:37877", "22709:38057", "22709:38237",
+      "22709:37799", "22709:37979", "22709:38159", "22709:38339", "22709:37765", "22709:37945", "22709:38125", "22709:38305", "22709:37777", "22709:37957",
+      "22709:38137", "22709:38317", "22709:37771", "22709:37951", "22709:38131", "22709:38311", "22709:37783", "22709:37963", "22709:38143", "22709:38323",
+      "22709:37657", "22709:38503", "22709:38629", "22709:38755", "22709:37706", "22709:37886", "22709:38066", "22709:38246", "22709:37832", "22709:38012",
+      "22709:38192", "22709:38372", "22709:37663", "22709:38509", "22709:38635", "22709:38761", "22709:37715", "22709:37895", "22709:38075", "22709:38255",
+      "22709:37841", "22709:38021", "22709:38201", "22709:38381", "22709:37807", "22709:37987", "22709:38167", "22709:38347", "22709:37819", "22709:37999",
+      "22709:38179", "22709:38359", "22709:37813", "22709:37993", "22709:38173", "22709:38353", "22709:37825", "22709:38005", "22709:38185", "22709:38365",
+    ],
+  },
+};
+
+
+function getButtonConfig(options = {}) {
+  const variant = Object.hasOwn(buttonDesign.options.variant, options.variant) ? options.variant : 'base';
+  const theme = Object.hasOwn(buttonDesign.appearances, variant + '/' + options.theme) ? options.theme : 'primary';
+  const size = Object.hasOwn(buttonDesign.geometry, options.size) ? options.size : 'medium';
+  const requestedPosition = options.iconPosition ?? 'none';
+  const shape = Object.hasOwn(buttonDesign.options.shape, options.shape)
+    ? options.shape
+    : requestedPosition === 'only' ? 'square' : 'rectangle';
+  const layout = size + '/' + shape + '/';
+  const iconPosition = buttonDesign.layouts.includes(layout + requestedPosition) ? requestedPosition : 'none';
+  return { variant, theme, size, shape, iconPosition };
+}
+
+function getButtonNode(config, state) {
+  const { variant, theme, size, shape, iconPosition } = config;
+  const layout = buttonDesign.layouts.indexOf([size, shape, iconPosition].join('/'));
+  const stateIndex = buttonDesign.states.indexOf(state);
+  if (layout === -1 || stateIndex === -1) return null;
+  return buttonDesign.nodes[variant + '/' + theme][layout * buttonDesign.states.length + stateIndex];
+}
+
+function getButtonStyle(config) {
+  const { variant, theme, size, shape } = config;
+  const geometry = buttonDesign.geometry[size];
+  const round = shape === 'round' || shape === 'circle';
+  const style = {
+    '--his-btn-height': geometry.height + 'px',
+    '--his-btn-radius': (round ? geometry.height / 2 : geometry.radius) + 'px',
+    '--his-btn-padding': geometry.padding + 'px',
+    '--his-btn-gap': geometry.iconGap + 'px',
+    '--his-btn-icon': geometry.iconSize + 'px',
+    '--his-btn-font': geometry.fontSize + 'px',
+    '--his-btn-leading': geometry.lineHeight + 'px',
+    '--his-btn-family': tokens.fontFamily,
+    '--his-btn-focus': variant === 'ghost' ? tokens.brandLight : tokens.brandActive,
+  };
+  for (const [index, state] of buttonDesign.states.entries()) {
+    const [background, border, text] = buttonDesign.appearances[variant + '/' + theme][index];
+    const fillOverride = buttonDesign.fillOverrides[getButtonNode(config, state)];
+    style['--his-btn-bg-' + state] = tokens[fillOverride ?? background] ?? 'transparent';
+    style['--his-btn-border-' + state] = tokens[border] ?? 'transparent';
+    style['--his-btn-text-' + state] = tokens[text];
+  }
+  return style;
+}
+
 const { components, figma } = HIS_CATALOG;
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -135,7 +702,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const settings = { label: '保存', locale: 'zh-CN', state: 'default' };
+const settings = { label: '保存', locale: 'zh-CN', state: 'default', button: getButtonConfig() };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
 const componentLink = (component) => '#' + component.id + '/states';
@@ -185,25 +752,55 @@ function renderTokens() {
     brand:'品牌主色', brandHover:'品牌悬停', brandActive:'品牌按下', brandDisabled:'品牌禁用',
     brandLight:'品牌浅色', ink:'主要文字', secondary:'次要文字', placeholder:'占位文字',
     inkDisabled:'禁用文字', inkInverse:'反色文字', border:'边框', disabledSurface:'禁用背景',
+    buttonNeutral:'按钮中性填充', buttonSurfaceHover:'浅色悬停填充', buttonNeutralActive:'中性按下填充',
+    buttonDanger:'危险默认', buttonDangerHover:'危险悬停', buttonDangerActive:'危险按下',
+    buttonDangerDisabled:'危险禁用', buttonGhostHover:'反白悬停填充', buttonGhostActive:'反白按下填充',
+    buttonInverseDisabled:'反白禁用文字与描边',
   };
   const palette = Object.entries(names).map(([key, label]) =>
     '<div class="swatch"><i aria-hidden="true" style="background:' + HIS_TOKENS[key] + '"></i><span>' +
     label + '<code>' + HIS_TOKENS[key] + '</code></span></div>').join('');
   return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
     '<p class="intro">HIS 浅色模式中，本次试点用到的视觉变量。</p><h2>颜色</h2><div class="swatches">' + palette + '</div>' +
+    '<section class="section"><h2>按钮尺寸</h2>' +
+    table(['尺寸','高度','字号 / 行高','图标尺寸','图标间距','横向内距'],
+      Object.entries(buttonDesign.geometry).map(([key, value]) => [buttonDesign.options.size[key], value.height + ' px',
+        value.fontSize + ' / ' + value.lineHeight + ' px', value.iconSize + ' px', value.iconGap + ' px', value.padding + ' px'])) + '</section>' +
     '<section class="section"><h2>尺寸与排版</h2>' +
     table(['用途','变量值'], [['控件圆角','6 px'],['面板圆角','8 px'],['中尺寸控件高度','32 px'],
       ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
 }
 
-function getCode(component) {
-  if (component.id === 'button') {
-    const label = settings.label || '保存';
-    const jsxText = /^[^<>{}&]+$/.test(label) ? label : '{' + JSON.stringify(label) + '}';
-    const disabled = settings.state === 'disabled' ? ' disabled' : '';
-    return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
-      'export function Example() {\n  return <Button' + disabled + '>' + jsxText + '</Button>;\n}';
+function demoGlyph() {
+  const { size, iconPosition } = settings.button;
+  return HIS_BUTTON_ICONS[size + '/' + iconPosition]?.svg;
+}
+
+function buttonCode() {
+  const { variant, theme, size, shape, iconPosition } = settings.button;
+  const iconOnly = iconPosition === 'only';
+  const compact = shape === 'square' || shape === 'circle';
+  const label = compact ? '查' : settings.label.trim() || '保存';
+  const attributes = [];
+  for (const [name, value, initial] of [
+    ['variant', variant, 'base'], ['theme', theme, 'primary'], ['size', size, 'medium'],
+    ['shape', shape, 'rectangle'], ['iconPosition', iconPosition, 'none'],
+  ]) {
+    if (value !== initial) attributes.push(name + '=' + JSON.stringify(value));
   }
+  if (iconOnly) attributes.push('aria-label="搜索"');
+  if (settings.state === 'disabled') attributes.push('disabled');
+  const svg = demoGlyph();
+  if (svg) attributes.push('icon={' + svg.trim().replace(/>\s+</g, '><')
+    .replace('xmlns="http://www.w3.org/2000/svg"', 'aria-hidden="true"')
+    .replace('fill="white"', 'fill="currentColor"').replace(/ fill-opacity="[^"]+"/g, '') + '}');
+  const tag = '<Button' + (attributes.length ? ' ' + attributes.join(' ') : '');
+  return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+    'export function Example() {\n  return ' + (iconOnly ? tag + ' />' : tag + '>{' + JSON.stringify(label) + '}</Button>') + ';\n}';
+}
+
+function getCode(component) {
+  if (component.id === 'button') return buttonCode();
   const state = settings.state === 'disabled' ? '\n      disabled' :
     settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
     settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
@@ -222,9 +819,10 @@ function previewPanel(component) {
     stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
     '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
     '<div class="controls">' + (component.id === 'button' ?
-      '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' + escapeHtml(settings.label) + '"></label>' :
+      buttonControls() :
       '<label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label>') +
-    '</div><section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
+    '</div>' + (component.id === 'button' ? '<dl id="preview-tokens" class="preview-token-list" aria-label="当前按钮变量"></dl>' : '') +
+    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
 }
 
 function renderComponent(component, tab) {
@@ -241,12 +839,66 @@ function renderComponent(component, tab) {
   return heading + previewPanel(component);
 }
 
-function renderButton(container) {
-  mount(container, '<button type="button" class="his-button-sample" data-state="' + settings.state + '"' +
-    (settings.state === 'disabled' ? ' disabled' : '') + '>' + escapeHtml(settings.label || '保存') +
-    '</button><p class="result" role="status">可点击或通过键盘激活</p>');
+function buttonControls() {
+  const labels = { variant: '样式', theme: '主题', size: '尺寸', shape: '形状', iconPosition: '图标位置' };
+  const selectors = Object.keys(labels).map((key) => '<label class="control">' + labels[key] +
+    '<select data-button-option="' + key + '"></select></label>').join('');
+  return selectors + '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' +
+    escapeHtml(settings.label) + '"></label>';
+}
+
+function syncButtonControls() {
+  const config = settings.button;
+  for (const select of document.querySelectorAll('[data-button-option]')) {
+    const key = select.dataset.buttonOption;
+    const entries = Object.entries(buttonDesign.options[key]).filter(([value]) => {
+      if (key === 'theme') return Object.hasOwn(buttonDesign.appearances, config.variant + '/' + value);
+      if (key === 'iconPosition') return buttonDesign.layouts.includes([config.size, config.shape, value].join('/'));
+      return true;
+    });
+    const previous = select.value;
+    const options = entries.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join('');
+    if (Array.from(select.options, (option) => option.value).join() !== entries.map(([value]) => value).join()) {
+      mount(select, options);
+    }
+    if (previous !== config[key] || select.value !== config[key]) select.value = config[key];
+  }
+  $('#control-label').disabled = config.shape === 'square' || config.shape === 'circle';
+}
+
+function buttonDemoSettings() {
+  const svg = demoGlyph();
+  const { shape, iconPosition } = settings.button;
+  const glyphUrl = svg && 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/ fill-opacity="[^"]+"/g, ''));
+  const label = shape === 'square' || shape === 'circle' ? '查' : settings.label.trim() || '保存';
+  return { ...settings, label, glyphUrl, iconOnly: iconPosition === 'only' };
+}
+
+function renderButton(container, { state, button, label, glyphUrl, iconOnly }) {
+  const { variant, theme, shape, size, iconPosition } = button;
+  const glyph = glyphUrl ? '<span class="his-button-icon" aria-hidden="true"><span class="demo-glyph" style="mask-image:url(&quot;' +
+    escapeHtml(glyphUrl) + '&quot;)"></span></span>' : '';
+  const content = iconOnly ? '' : '<span class="his-button-label">' + escapeHtml(label) + '</span>';
+  const style = Object.entries(getButtonStyle(button)).map(([name, value]) => name + ':' + value).join(';');
+  mount(container, '<div class="button-demo" data-button-preview="' + state + '"><button type="button" class="his-button"' +
+    ' data-his-variant="' + variant + '" data-his-theme="' + theme + '" data-his-shape="' + shape + '" data-his-size="' + size +
+    '" style="' + escapeHtml(style) + '"' + (iconOnly ? ' aria-label="搜索"' : '') +
+    (state === 'disabled' ? ' disabled' : '') + '>' + (iconPosition === 'suffix' ? content + glyph : glyph + content) +
+    '</button></div><p class="result" role="status">' + (state === 'disabled' ? '当前操作不可用' : '可点击或通过键盘激活') + '</p>');
   let count = 0;
   $('button', container).onclick = () => { $('.result', container).textContent = '已触发 ' + (++count) + ' 次'; };
+}
+
+function renderButtonTokens(state) {
+  const css = getButtonStyle(settings.button);
+  const surfaceState = state === 'focus' ? 'default' : state;
+  const items = [
+    ['背景', css['--his-btn-bg-' + surfaceState]], ['边框', css['--his-btn-border-' + surfaceState]],
+    ['文字', css['--his-btn-text-' + surfaceState]], ['高度', css['--his-btn-height']], ['圆角', css['--his-btn-radius']],
+  ];
+  if (state === 'focus') items.push(['焦点环', css['--his-btn-focus']]);
+  mount($('#preview-tokens'), items.map(([name, value]) => '<div><dt>' + name + '</dt><dd><code>' +
+    escapeHtml(value) + '</code></dd></div>').join(''));
 }
 
 function renderDate(container) {
@@ -347,16 +999,27 @@ function renderDemo(component) {
   unmountLive?.();
   unmountLive = undefined;
   const state = component.states.find((entry) => entry.id === settings.state);
+  const isButton = component.id === 'button';
+  const node = isButton ? getButtonNode(settings.button, state.id) : state.node;
+  const stateSource = $('#state-source');
   $('#state-description').textContent = state.description;
-  $('#state-source').href = figmaLink(state.node);
-  $('#canvas').dataset.tall = component.id === 'date-picker' && state.id !== 'disabled';
+  stateSource.hidden = !node;
+  if (node) stateSource.href = figmaLink(node);
+  else stateSource.removeAttribute('href');
+  $('#canvas').dataset.tall = !isButton && state.id !== 'disabled';
+  $('#canvas').dataset.ghost = isButton && settings.button.variant === 'ghost';
+  const effectiveSettings = isButton ? buttonDemoSettings() : { ...settings };
+  if (isButton) {
+    syncButtonControls();
+    renderButtonTokens(state.id);
+  }
   for (const control of document.querySelectorAll('[data-state-id]')) {
     control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
   }
   if (runtime()) {
-    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
-  } else if (component.id === 'button') {
-    renderButton($('#demo'));
+    unmountLive = window.HISLiveDemo($('#demo'), component.id, effectiveSettings);
+  } else if (isButton) {
+    renderButton($('#demo'), effectiveSettings);
   } else {
     renderDate($('#demo'));
   }
@@ -385,6 +1048,12 @@ function route() {
     if (button) { settings.state = button.dataset.stateId; renderDemo(component); }
   };
   $('#control-label')?.addEventListener('input', (event) => { settings.label = event.target.value; renderDemo(component); });
+  for (const select of content.querySelectorAll('[data-button-option]')) {
+    select.onchange = () => {
+      settings.button = getButtonConfig({ ...settings.button, [select.dataset.buttonOption]: select.value });
+      renderDemo(component);
+    };
+  }
   locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDemo(component); });
   renderDemo(component);
 }
