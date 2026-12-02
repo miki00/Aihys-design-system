@@ -113,7 +113,7 @@ test('the color reference keeps Figma aliases and runtime color tokens consisten
   assert.equal(inverse[0].value, tokens.inkInverse);
 });
 
-test('the design variables page shows the warning default, step, and resolved alias together', () => {
+test('the design variables page shows one theme ramp and four concise functional color cards', () => {
   const [, code] = read('HIS-Gallery.html').match(/<script>\n([\s\S]*?)<\/script>/);
   const nodes = new Map();
   const document = {
@@ -125,7 +125,12 @@ test('the design variables page shows the warning default, step, and resolved al
   };
   new Script(code).runInNewContext({ document, window: { addEventListener() {} }, location: { hash: '#tokens' } });
   const html = nodes.get('#content').innerHTML;
-  assert.match(html, /#F3661F[^\n]+--td-warning-color<\/code><p class="color-feature-reference">引用第 5 级 <code>--td-warning-color-5/);
-  assert.match(html, /title="--td-warning-color-5" class="color-ramp-default"[^\n]+5 · 默认<\/span><code>#F3661F/);
-  assert.match(html, /<td>默认<\/td><td>--td-warning-color<\/td><td>第 5 级 · --td-warning-color-5<\/td><td>#F3661F<\/td>/);
+  assert.equal([...html.matchAll(/<ol class="color-ramp"/g)].length, 1);
+  assert.equal([...html.matchAll(/class="color-ramp-paint"/g)].length, 10);
+  const [, cards] = html.match(/<div class="color-functional-grid">(.*?)<\/section>/);
+  assert.deepEqual([...cards.matchAll(/<strong>([^<]+)<\/strong><code>(#[\dA-F]{6})<\/code><\/div><p>([^<]+)<\/p>/g)]
+    .map(([, label, value]) => [label, value]), [
+    ['Success', '#00C800'], ['Warning', '#F3661F'], ['Danger', '#F5222D'], ['Info', '#9CA8AA'],
+  ]);
+  assert.doesNotMatch(html, /--td-|引用色阶|语义变量/);
 });

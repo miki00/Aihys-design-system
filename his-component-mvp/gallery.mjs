@@ -57,65 +57,54 @@ function colorInk(hex) {
   return luminance > 0.179 ? '#0A1011' : '#FFFFFF';
 }
 
-function colorFeature(family, primary = false) {
-  const { name, step } = family.roles[0];
+function colorFeature({ label, value, usage }, primary = false) {
   return '<div class="color-feature' + (primary ? ' color-feature--primary' : '') +
-    '" style="--swatch:' + step.value + ';--swatch-ink:' + colorInk(step.value) + '">' +
-    '<div class="color-feature-heading"><strong>' + escapeHtml(family.label) + '</strong><code>' +
-    escapeHtml(step.value) + '</code></div><div class="color-feature-meta"><code>' +
-    escapeHtml(name) + '</code><p class="color-feature-reference">引用第 ' + step.level + ' 级 <code>' +
-    escapeHtml(step.name) + '</code></p><p>' + escapeHtml(family.usage) + '</p></div></div>';
+    '" style="--swatch:' + value + ';--swatch-ink:' + colorInk(value) + '">' +
+    '<div class="color-feature-heading"><strong>' + escapeHtml(label) + '</strong><code>' +
+    escapeHtml(value) + '</code></div><p>' + escapeHtml(usage) + '</p></div>';
 }
 
-function colorRamp(family) {
-  const defaultStep = family.roles[0].step;
-  return '<ol class="color-ramp" aria-label="' + escapeHtml(family.label) + '色阶">' +
-    family.steps.map((step) => {
+function colorRamp(steps, defaultStep) {
+  return '<ol class="color-ramp" aria-label="主题色阶">' +
+    steps.map((step) => {
       const isDefault = step === defaultStep;
-      return '<li title="' + escapeHtml(step.name) + '"' + (isDefault ? ' class="color-ramp-default"' : '') +
+      return '<li' + (isDefault ? ' class="color-ramp-default"' : '') +
         '><span class="color-ramp-paint" style="--swatch:' + step.value + '"></span>' +
         '<div class="color-ramp-caption"><span>' + step.level + (isDefault ? ' · 默认' : '') +
         '</span><code>' + step.value + '</code></div></li>';
     }).join('') + '</ol>';
 }
 
-function colorRoleTable(family) {
-  return '<details class="color-details"><summary>查看' + escapeHtml(family.label) + '语义变量</summary>' +
-    table(['用途', '语义变量', '引用色阶', '色值'],
-      family.roles.map(({ label, name, step }) => [label, name, '第 ' + step.level + ' 级 · ' + step.name, step.value])) + '</details>';
-}
-
 function colorTextCards(items, dark = false) {
   return '<div class="text-color-grid' + (dark ? ' text-color-grid--inverse' : '') + '">' +
     items.map((item) => '<article class="text-color-card"><div class="text-color-sample" aria-hidden="true" style="--swatch:' +
       escapeHtml(item.value) + '">Aa</div><div class="text-color-meta"><h4>' + escapeHtml(item.label) +
-      '</h4><code class="text-color-value">' + escapeHtml(item.value) + '</code><code class="text-color-token">' +
-      escapeHtml(item.name) + '</code></div></article>').join('') + '</div>';
+      '</h4><code class="text-color-value">' + escapeHtml(item.value) + '</code></div></article>').join('') + '</div>';
 }
 
 function renderTokens() {
   const { source, families, text, inverse, neutral } = HIS_COLOR_DESIGN;
-  const [brand, ...secondary] = families.map((family) => ({
-    ...family,
-    roles: family.roles.map((role) => ({ ...role, step: family.steps.find(({ name }) => name === role.alias) })),
-  }));
+  const defaultStep = (family) => family.steps.find(({ name }) => name === family.roles[0].alias);
+  const [brand, success, warning, danger] = families;
+  const brandStep = defaultStep(brand);
+  const functionalColors = [
+    { label: 'Success', value: defaultStep(success).value, usage: success.usage },
+    { label: 'Warning', value: defaultStep(warning).value, usage: warning.usage },
+    { label: 'Danger', value: defaultStep(danger).value, usage: danger.usage },
+    { label: 'Info', value: '#9CA8AA', usage: '用于一般提示、补充说明和中性状态。' },
+  ];
   const neutralCards = neutral.map((item) => '<div class="neutral-color"><span aria-hidden="true" style="--swatch:' +
     item.value + '"></span><div><strong>' + escapeHtml(item.label) + '</strong><code>' + item.value +
-    '</code><small>' + escapeHtml(item.name) + '</small></div></div>').join('');
+    '</code></div></div>').join('');
   return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
     '<p class="intro">HIS 浅色主题的色彩、尺寸与排版变量。</p>' +
-    '<div class="color-sources"><a href="' + figmaLink(source.palette) + '" target="_blank" rel="noreferrer">Figma 浅色色板 ↗</a>' +
-    '<a href="' + figmaLink(source.semantics) + '" target="_blank" rel="noreferrer">Figma 语义变量 ↗</a></div>' +
+    '<div class="color-sources"><a href="' + figmaLink(source.palette) + '" target="_blank" rel="noreferrer">Figma 浅色色板 ↗</a></div>' +
     '<div class="color-reference"><section class="color-section" aria-labelledby="brand-colors"><h2 id="brand-colors">主色</h2>' +
-    colorFeature(brand, true) + colorRamp(brand) + colorRoleTable(brand) + '</section>' +
+    colorFeature({ label: brand.label, value: brandStep.value, usage: brand.usage }, true) + colorRamp(brand.steps, brandStep) + '</section>' +
     '<section class="color-section" aria-labelledby="functional-colors"><h2 id="functional-colors">辅助色</h2>' +
-    '<div class="color-functional-grid">' + secondary.map((family) => colorFeature(family)).join('') + '</div>' +
-    secondary.map((family) => '<div class="color-family-row"><h3>' + escapeHtml(family.label) +
-      '色阶</h3>' + (family.figmaNode ? '<a class="color-family-source" href="' + figmaLink(family.figmaNode) +
-      '" target="_blank" rel="noreferrer">Figma ' + escapeHtml(family.label) + '色板 ↗</a>' : '') +
-      colorRamp(family) + colorRoleTable(family) + '</div>').join('') +
+    '<div class="color-functional-grid">' + functionalColors.map((color) => colorFeature(color)).join('') + '</div></section>' +
     '<details class="color-details neutral-details"><summary>中性底色与边框</summary><div class="neutral-color-grid">' +
-    neutralCards + '</div></details></section>' +
+    neutralCards + '</div></details>' +
     '<section class="color-section" aria-labelledby="text-colors"><h2 id="text-colors">文本色</h2>' +
     '<h3>常用文字与图标</h3>' + colorTextCards(text.slice(0, 4)) +
     '<h3>反色文字与反白样式</h3>' + colorTextCards([text[4], ...inverse], true) +
