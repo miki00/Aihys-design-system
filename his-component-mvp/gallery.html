@@ -9,11 +9,14 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="identity" href="#start"><img class="logo" src="./aihys-logo.png" alt="" width="34" height="34"><span>Aihys Design</span></a>
+    <div class="top-start">
+      <a class="identity" href="#start"><img class="logo" src="./aihys-logo.png" alt="" width="34" height="34"><span>AiHYS DESIGN</span></a>
+      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="gallery-sidebar" aria-expanded="true" aria-label="收起组件目录" title="收起组件目录"><span aria-hidden="true"></span></button>
+    </div>
     <div class="top-actions"><span class="version">v0.1.0</span><a href="https://github.com/miki00/Aihys-design-system" target="_blank" rel="noreferrer">GitHub ↗</a></div>
   </header>
   <div class="layout">
-    <aside class="sidebar">
+    <aside id="gallery-sidebar" class="sidebar">
       <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索组件" aria-label="搜索组件"><kbd>/</kbd></label>
       <nav id="navigation" aria-label="组件导航"></nav>
     </aside>

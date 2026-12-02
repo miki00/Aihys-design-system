@@ -1,8 +1,9 @@
 const { components, figma } = HIS_CATALOG;
 const documented = new Map(components.map((component) => [component.directoryName, component]));
+const hiddenComponents = new Set(['HysTabsV2', 'HysFileViewV2', 'HysTagV2', 'HysTipsCardV2']);
 const directoryGroups = HIS_DIRECTORY.map(({ group, components: names }) => ({
   group,
-  entries: names.map((name) => ({
+  entries: names.filter((name) => !hiddenComponents.has(name)).map((name) => ({
     name, group, label: name.replace(/^Hys/, '') + ' ' + HIS_COMPONENT_NAMES[name],
   })),
 }));
@@ -37,14 +38,14 @@ function renderNavigation() {
   if (!query) {
     links.push('<p class="nav-group">开始使用</p>', entry('快速开始', 'start', '#start'), entry('设计变量', 'tokens', '#tokens'));
   }
-  const activeGroup = directoryEntries.get(page)?.group ?? directoryGroups[0].group;
   const groups = directoryGroups.map(({ group, entries }) => {
     const visible = entries.filter(({ name, label }) =>
       [label, name, group].join(' ').toLowerCase().includes(query));
     if (!visible.length) return '';
     const children = visible.map(({ name, label }) => entry(label, name, componentLink(name))).join('');
-    return '<details class="nav-category"' + (query || group === activeGroup ? ' open' : '') + '>' +
-      '<summary>' + escapeHtml(group) + ' <span>(' + entries.length + ')</span></summary>' + children + '</details>';
+    return '<div class="nav-category" role="group" aria-label="' + escapeHtml(group) + '">' +
+      '<p class="nav-category-title">' + escapeHtml(group) + ' <span>(' + entries.length + ')</span></p>' +
+      children + '</div>';
   }).join('');
   if (groups) {
     links.push('<div class="nav-directory"><p class="nav-platform">UI-PC</p><div class="nav-components">' +
@@ -95,13 +96,14 @@ function colorTextCards(items, dark = false) {
 function renderTokens() {
   const { source, families, text, inverse, neutral } = HIS_COLOR_DESIGN;
   const defaultStep = (family) => family.steps.find(({ name }) => name === family.roles[0].alias);
-  const [brand, success, warning, danger] = families;
+  const [brand, success, warning, danger, info] = families;
   const brandStep = defaultStep(brand);
   const functionalColors = [
     { label: 'Success', value: defaultStep(success).value, usage: success.usage },
     { label: 'Warning', value: defaultStep(warning).value, usage: warning.usage },
     { label: 'Danger', value: defaultStep(danger).value, usage: danger.usage },
-    { label: 'Info', value: '#9CA8AA', usage: '用于一般提示、补充说明和中性状态。' },
+    { label: 'Info', value: defaultStep(info).value, usage: info.usage },
+    { label: 'Gray', value: neutral.find(({ name }) => name === 'Gray6').value, usage: '用于中性状态与弱强调。' },
   ];
   const neutralSurfaces = ['White', 'Gray1', 'Gray2', 'Gray3-分割线', 'Gray4-边框'];
   const neutralCards = neutral.filter(({ name }) => neutralSurfaces.includes(name))
@@ -431,11 +433,26 @@ function route() {
   renderDemo(component);
 }
 
-$('#search').addEventListener('input', renderNavigation);
+const sidebar = $('#gallery-sidebar');
+const sidebarToggle = $('#sidebar-toggle');
+const search = $('#search');
+
+function setSidebarExpanded(expanded) {
+  const label = expanded ? '收起组件目录' : '展开组件目录';
+  sidebar.hidden = !expanded;
+  $('.layout').dataset.sidebarCollapsed = String(!expanded);
+  sidebarToggle.setAttribute('aria-expanded', String(expanded));
+  sidebarToggle.setAttribute('aria-label', label);
+  sidebarToggle.title = label;
+}
+
+sidebarToggle.addEventListener('click', () => setSidebarExpanded(sidebar.hidden));
+search.addEventListener('input', renderNavigation);
 document.addEventListener('keydown', (event) => {
   if (event.key === '/' && !event.metaKey && !event.ctrlKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) {
     event.preventDefault();
-    $('#search').focus();
+    if (sidebar.hidden) setSidebarExpanded(true);
+    search.focus();
   }
 });
 document.addEventListener('click', async (event) => {

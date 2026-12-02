@@ -97,6 +97,8 @@ test('offline review file has a browser script, catalog and tokens, with no exte
   assert.ok(artifact.includes('HIS_CATALOG = '));
   assert.ok(artifact.includes('HIS_DIRECTORY = '));
   assert.ok(artifact.includes('HIS_COLOR_DESIGN = '));
+  assert.match(artifact, /<span>AiHYS DESIGN<\/span>/);
+  assert.match(artifact, /aria-controls="gallery-sidebar" aria-expanded="true"/);
   assert.doesNotMatch(artifact, /<script[^>]+src=|<link[^>]+stylesheet|@import/);
 });
 
@@ -121,14 +123,20 @@ test('the directory matches disk and the gallery opens documented and empty entr
   const nodes = new Map();
   const listeners = new Map();
   const searchListeners = new Map();
+  const documentListeners = new Map();
   const document = {
     querySelector(selector) {
       if (!nodes.has(selector)) {
-        nodes.set(selector, { value: '', addEventListener(event, handler) { searchListeners.set(event, handler); } });
+        nodes.set(selector, {
+          value: '', hidden: false, dataset: {}, attributes: new Map(),
+          addEventListener(event, handler) { searchListeners.set(event, handler); },
+          setAttribute(name, value) { this.attributes.set(name, value); },
+          focus() { this.focused = true; },
+        });
       }
       return nodes.get(selector);
     },
-    addEventListener() {},
+    addEventListener(event, handler) { documentListeners.set(event, handler); },
   };
   const location = { hash: '#HysButtonGroup' };
   new Script(code).runInNewContext({
@@ -136,16 +144,45 @@ test('the directory matches disk and the gallery opens documented and empty entr
   });
   const navigation = nodes.get('#navigation');
   const content = nodes.get('#content');
+  const sidebar = nodes.get('#gallery-sidebar');
+  const toggle = nodes.get('#sidebar-toggle');
+  const toggleSidebar = searchListeners.get('click');
+  assert.equal(sidebar.hidden, false);
+  toggleSidebar();
+  assert.equal(sidebar.hidden, true);
+  assert.equal(nodes.get('.layout').dataset.sidebarCollapsed, 'true');
+  assert.equal(toggle.attributes.get('aria-expanded'), 'false');
+  assert.equal(toggle.attributes.get('aria-label'), '展开组件目录');
+  toggleSidebar();
+  assert.equal(sidebar.hidden, false);
+  assert.equal(nodes.get('.layout').dataset.sidebarCollapsed, 'false');
+  assert.equal(toggle.attributes.get('aria-expanded'), 'true');
+  toggleSidebar();
+  documentListeners.get('keydown')({ key: '/', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(sidebar.hidden, false);
+  assert.equal(nodes.get('#search').focused, true);
   const componentLinks = [...navigation.innerHTML.matchAll(/href="#Hys[^"]*"[^>]*>([^<]+)<\/a>/g)];
-  assert.equal(componentLinks.length, 86);
+  assert.equal(componentLinks.length, 82);
+  assert.equal([...navigation.innerHTML.matchAll(/class="nav-category" role="group"/g)].length, 7);
+  assert.doesNotMatch(navigation.innerHTML, /<details|<summary/);
+  for (const [group, count] of [['导航组件', 5], ['数据展示', 19], ['交互反馈', 18]]) {
+    assert.ok(navigation.innerHTML.includes(group + ' <span>(' + count + ')</span>'));
+  }
+  const hiddenComponents = ['HysTabsV2', 'HysFileViewV2', 'HysTagV2', 'HysTipsCardV2'];
+  for (const name of hiddenComponents) assert.ok(!navigation.innerHTML.includes('#' + name));
   for (const [, label] of componentLinks) assert.match(label, /^(?!Hys)[A-Za-z][A-Za-z0-9]* \p{Script=Han}+/u);
   assert.match(navigation.innerHTML, />Button 按钮<\/a>/);
   assert.match(content.innerHTML, /<h1>ButtonGroup 按钮组<\/h1>.*组件内容待补充/);
   for (const query of ['BarChart', '柱状图', 'HysBarChart']) {
     nodes.get('#search').value = query;
     searchListeners.get('input')();
-    assert.match(navigation.innerHTML, /<details class="nav-category" open>.*交互反馈.*href="#HysBarChart">BarChart 柱状图/);
+    assert.match(navigation.innerHTML, /<div class="nav-category" role="group" aria-label="交互反馈">.*href="#HysBarChart">BarChart 柱状图/);
     assert.doesNotMatch(navigation.innerHTML, /href="#HysButton/);
+  }
+  for (const name of hiddenComponents) {
+    nodes.get('#search').value = componentNames[name];
+    searchListeners.get('input')();
+    assert.match(navigation.innerHTML, /没有匹配的组件/);
   }
   for (const route of ['#HysButton/code', '#button/code', '#HysDatePicker/code', '#date-picker/code']) {
     location.hash = route;
@@ -159,7 +196,7 @@ test('the directory matches disk and the gallery opens documented and empty entr
 test('the color reference keeps Figma aliases and runtime color tokens consistent', () => {
   const { source, families, text, inverse } = json('color-design.json');
   assert.equal(source.mode, 'light');
-  assert.deepEqual(families.map(({ id }) => id), ['brand', 'success', 'warning', 'error']);
+  assert.deepEqual(families.map(({ id }) => id), ['brand', 'success', 'warning', 'error', 'info']);
   for (const { steps, roles } of families) {
     assert.deepEqual(steps.map(({ level }) => level), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const role of roles) {
@@ -168,6 +205,12 @@ test('the color reference keeps Figma aliases and runtime color tokens consisten
     }
   }
   assert.equal(families[0].roles[0].value, tokens.brand);
+  for (const family of families) assert.equal(family.roles[0].alias, family.steps[5].name);
+  const danger = families.find(({ id }) => id === 'error');
+  for (const token of ['buttonDanger', 'buttonDangerHover', 'buttonDangerActive', 'buttonDangerDisabled']) {
+    const sourceId = buttonDesign.variableSources[token].id;
+    assert.equal(danger.steps.find(({ id }) => id === sourceId)?.value, tokens[token]);
+  }
   assert.deepEqual(text.slice(0, 4).map(({ value }) => value), [tokens.ink, tokens.secondary, tokens.placeholder, tokens.inkDisabled]);
   assert.equal(text.find(({ name }) => name === '--td-text-color-anti').value, tokens.surface);
   assert.equal(inverse[0].value, tokens.inkInverse);
@@ -190,7 +233,7 @@ test('the design variables page shows the theme ramp, concise color cards and ra
   const [, cards] = html.match(/<div class="color-functional-grid">(.*?)<\/section>/);
   assert.deepEqual([...cards.matchAll(/<strong>([^<]+)<\/strong><code>(#[\dA-F]{6})<\/code><\/div><p>([^<]+)<\/p>/g)]
     .map(([, label, value]) => [label, value]), [
-    ['Success', '#00C800'], ['Warning', '#F3661F'], ['Danger', '#F5222D'], ['Info', '#9CA8AA'],
+    ['Success', '#07C160'], ['Warning', '#FF7D00'], ['Danger', '#FA5151'], ['Info', '#1485EE'], ['Gray', '#9CA8AA'],
   ]);
   const [, neutralCards] = html.match(/<section class="color-section" aria-labelledby="neutral-colors">(.*?)<\/section>/);
   assert.deepEqual([...neutralCards.matchAll(/color-feature--neutral" style="--swatch:(#[\dA-F]{6})"><div class="color-feature-heading"><strong>([^<]+)<\/strong><code>(#[\dA-F]{6})<\/code>/g)]

@@ -32,25 +32,25 @@
       "label": "成功",
       "usage": "用于操作完成、通过等正向反馈。",
       "steps": [
-        {"id":"VariableID:148888:92892","name":"--td-success-color-1","value":"#ECFFE8","level":1},
-        {"id":"VariableID:148888:92891","name":"--td-success-color-2","value":"#BAF4B2","level":2},
-        {"id":"VariableID:148888:92923","name":"--td-success-color-3","value":"#8AE97F","level":3},
-        {"id":"VariableID:148888:92888","name":"--td-success-color-4","value":"#5ADE51","level":4},
-        {"id":"VariableID:148888:92958","name":"--td-success-color-5","value":"#2CD326","level":5},
-        {"id":"VariableID:148888:92886","name":"--td-success-color-6","value":"#00C800","level":6},
-        {"id":"VariableID:148888:92904","name":"--td-success-color-7","value":"#00A906","level":7},
-        {"id":"VariableID:148888:92885","name":"--td-success-color-8","value":"#008A09","level":8},
-        {"id":"VariableID:148888:92889","name":"--td-success-color-9","value":"#006B0B","level":9},
-        {"id":"VariableID:148888:92879","name":"--td-success-color-10","value":"#004D0A","level":10}
+        {"id":"VariableID:148888:92892","name":"--td-success-color-1","value":"#E8FFEF","level":1},
+        {"id":"VariableID:148888:92891","name":"--td-success-color-2","value":"#B2F3C9","level":2},
+        {"id":"VariableID:148888:92923","name":"--td-success-color-3","value":"#81E6A7","level":3},
+        {"id":"VariableID:148888:92888","name":"--td-success-color-4","value":"#54DA8B","level":4},
+        {"id":"VariableID:148888:92958","name":"--td-success-color-5","value":"#2BCD73","level":5},
+        {"id":"VariableID:148888:92886","name":"--td-success-color-6","value":"#07C160","level":6},
+        {"id":"VariableID:148888:92904","name":"--td-success-color-7","value":"#04A456","level":7},
+        {"id":"VariableID:148888:92885","name":"--td-success-color-8","value":"#02874B","level":8},
+        {"id":"VariableID:148888:92889","name":"--td-success-color-9","value":"#016A3E","level":9},
+        {"id":"VariableID:148888:92879","name":"--td-success-color-10","value":"#004D2F","level":10}
       ],
       "roles": [
-        {"label":"默认","id":"VariableID:148888:93678","name":"--td-success-color","value":"#00C800","alias":"--td-success-color-6"},
-        {"label":"浅色背景","id":"VariableID:148888:93640","name":"--td-success-color-light","value":"#ECFFE8","alias":"--td-success-color-1"},
-        {"label":"浅色悬停","id":"VariableID:148888:93666","name":"--td-success-color-light-hover","value":"#BAF4B2","alias":"--td-success-color-2"},
-        {"label":"聚焦","id":"VariableID:148888:93650","name":"--td-success-color-focus","value":"#BAF4B2","alias":"--td-success-color-2"},
-        {"label":"禁用","id":"VariableID:148888:93648","name":"--td-success-color-disabled","value":"#BAF4B2","alias":"--td-success-color-2"},
-        {"label":"悬停","id":"VariableID:148888:93652","name":"--td-success-color-hover","value":"#8AE97F","alias":"--td-success-color-3"},
-        {"label":"按下","id":"VariableID:148888:93662","name":"--td-success-color-active","value":"#00C800","alias":"--td-success-color-6"}
+        {"label":"默认","id":"VariableID:148888:93678","name":"--td-success-color","value":"#07C160","alias":"--td-success-color-6"},
+        {"label":"浅色背景","id":"VariableID:148888:93640","name":"--td-success-color-light","value":"#E8FFEF","alias":"--td-success-color-1"},
+        {"label":"浅色悬停","id":"VariableID:148888:93666","name":"--td-success-color-light-hover","value":"#B2F3C9","alias":"--td-success-color-2"},
+        {"label":"聚焦","id":"VariableID:148888:93650","name":"--td-success-color-focus","value":"#B2F3C9","alias":"--td-success-color-2"},
+        {"label":"禁用","id":"VariableID:148888:93648","name":"--td-success-color-disabled","value":"#B2F3C9","alias":"--td-success-color-2"},
+        {"label":"悬停","id":"VariableID:148888:93652","name":"--td-success-color-hover","value":"#81E6A7","alias":"--td-success-color-3"},
+        {"label":"按下","id":"VariableID:148888:93662","name":"--td-success-color-active","value":"#07C160","alias":"--td-success-color-6"}
       ]
     },
     {
@@ -59,25 +59,25 @@
       "usage": "用于需要关注的风险与提示。",
       "figmaNode": "22089:32542",
       "steps": [
-        {"id":"VariableID:148888:92924","name":"--td-warning-color-1","value":"#FFF1BA","level":1},
-        {"id":"VariableID:148888:92917","name":"--td-warning-color-2","value":"#FFE48B","level":2},
-        {"id":"VariableID:148888:92916","name":"--td-warning-color-3","value":"#FFD45D","level":3},
-        {"id":"VariableID:148888:92943","name":"--td-warning-color-4","value":"#FFC02E","level":4},
-        {"id":"VariableID:148888:92913","name":"--td-warning-color-5","value":"#F3661F","level":5},
-        {"id":"VariableID:148888:92914","name":"--td-warning-color-6","value":"#D28500","level":6},
-        {"id":"VariableID:148888:92899","name":"--td-warning-color-7","value":"#A66300","level":7},
-        {"id":"VariableID:148888:92921","name":"--td-warning-color-8","value":"#794500","level":8},
-        {"id":"VariableID:148888:92858","name":"--td-warning-color-9","value":"#532300","level":9},
-        {"id":"VariableID:148888:92910","name":"--td-warning-color-10","value":"#3B1700","level":10}
+        {"id":"VariableID:148888:92924","name":"--td-warning-color-1","value":"#FFF7E8","level":1},
+        {"id":"VariableID:148888:92917","name":"--td-warning-color-2","value":"#FFE5BA","level":2},
+        {"id":"VariableID:148888:92916","name":"--td-warning-color-3","value":"#FFD08B","level":3},
+        {"id":"VariableID:148888:92943","name":"--td-warning-color-4","value":"#FFB75D","level":4},
+        {"id":"VariableID:148888:92913","name":"--td-warning-color-5","value":"#FF9C2E","level":5},
+        {"id":"VariableID:148888:92914","name":"--td-warning-color-6","value":"#FF7D00","level":6},
+        {"id":"VariableID:148888:92899","name":"--td-warning-color-7","value":"#D26000","level":7},
+        {"id":"VariableID:148888:92921","name":"--td-warning-color-8","value":"#A64600","level":8},
+        {"id":"VariableID:148888:92858","name":"--td-warning-color-9","value":"#792F00","level":9},
+        {"id":"VariableID:148888:92910","name":"--td-warning-color-10","value":"#4D1B00","level":10}
       ],
       "roles": [
-        {"label":"默认","id":"VariableID:148888:93614","name":"--td-warning-color","value":"#F3661F","alias":"--td-warning-color-5"},
-        {"label":"浅色背景","id":"VariableID:148888:93628","name":"--td-warning-color-light","value":"#FFF1BA","alias":"--td-warning-color-1"},
-        {"label":"浅色悬停","id":"VariableID:148888:93667","name":"--td-warning-color-light-hover","value":"#FFE48B","alias":"--td-warning-color-2"},
-        {"label":"聚焦","id":"VariableID:148888:93625","name":"--td-warning-color-focus","value":"#FFE48B","alias":"--td-warning-color-2"},
-        {"label":"禁用","id":"VariableID:148888:93671","name":"--td-warning-color-disabled","value":"#FFD45D","alias":"--td-warning-color-3"},
-        {"label":"悬停","id":"VariableID:148888:93694","name":"--td-warning-color-hover","value":"#FFC02E","alias":"--td-warning-color-4"},
-        {"label":"按下","id":"VariableID:148888:93674","name":"--td-warning-color-active","value":"#D28500","alias":"--td-warning-color-6"}
+        {"label":"默认","id":"VariableID:148888:93614","name":"--td-warning-color","value":"#FF7D00","alias":"--td-warning-color-6"},
+        {"label":"浅色背景","id":"VariableID:148888:93628","name":"--td-warning-color-light","value":"#FFF7E8","alias":"--td-warning-color-1"},
+        {"label":"浅色悬停","id":"VariableID:148888:93667","name":"--td-warning-color-light-hover","value":"#FFE5BA","alias":"--td-warning-color-2"},
+        {"label":"聚焦","id":"VariableID:148888:93625","name":"--td-warning-color-focus","value":"#FFE5BA","alias":"--td-warning-color-2"},
+        {"label":"禁用","id":"VariableID:148888:93671","name":"--td-warning-color-disabled","value":"#FFD08B","alias":"--td-warning-color-3"},
+        {"label":"悬停","id":"VariableID:148888:93694","name":"--td-warning-color-hover","value":"#FF9C2E","alias":"--td-warning-color-5"},
+        {"label":"按下","id":"VariableID:148888:93674","name":"--td-warning-color-active","value":"#D26000","alias":"--td-warning-color-7"}
       ]
     },
     {
@@ -85,25 +85,48 @@
       "label": "错误",
       "usage": "用于错误反馈、校验失败与危险操作。",
       "steps": [
-        {"id":"VariableID:148888:92906","name":"--td-error-color-1","value":"#FFEBE8","level":1},
-        {"id":"VariableID:148888:92874","name":"--td-error-color-2","value":"#FDC4BF","level":2},
-        {"id":"VariableID:148888:92909","name":"--td-error-color-3","value":"#FB9C97","level":3},
-        {"id":"VariableID:148888:92960","name":"--td-error-color-4","value":"#F9726F","level":4},
-        {"id":"VariableID:148888:92907","name":"--td-error-color-5","value":"#F7484B","level":5},
-        {"id":"VariableID:148888:92900","name":"--td-error-color-6","value":"#F5222D","level":6},
-        {"id":"VariableID:148888:92898","name":"--td-error-color-7","value":"#CB1524","level":7},
-        {"id":"VariableID:148888:92881","name":"--td-error-color-8","value":"#A10B1D","level":8},
-        {"id":"VariableID:148888:92895","name":"--td-error-color-9","value":"#770415","level":9},
-        {"id":"VariableID:148888:92942","name":"--td-error-color-10","value":"#4D000E","level":10}
+        {"id":"VariableID:148888:92906","name":"--td-error-color-1","value":"#FFECE8","level":1},
+        {"id":"VariableID:148888:92874","name":"--td-error-color-2","value":"#FED0C9","level":2},
+        {"id":"VariableID:148888:92909","name":"--td-error-color-3","value":"#FDB3AB","level":3},
+        {"id":"VariableID:148888:92960","name":"--td-error-color-4","value":"#FC948D","level":4},
+        {"id":"VariableID:148888:92907","name":"--td-error-color-5","value":"#FB736F","level":5},
+        {"id":"VariableID:148888:92900","name":"--td-error-color-6","value":"#FA5151","level":6},
+        {"id":"VariableID:148888:92898","name":"--td-error-color-7","value":"#CF3237","level":7},
+        {"id":"VariableID:148888:92881","name":"--td-error-color-8","value":"#A31A24","level":8},
+        {"id":"VariableID:148888:92895","name":"--td-error-color-9","value":"#780A15","level":9},
+        {"id":"VariableID:148888:92942","name":"--td-error-color-10","value":"#4D000A","level":10}
       ],
       "roles": [
-        {"label":"默认","id":"VariableID:148888:93607","name":"--td-error-color","value":"#F5222D","alias":"--td-error-color-6"},
-        {"label":"浅色背景","id":"VariableID:148888:93653","name":"--td-error-color-light","value":"#FFEBE8","alias":"--td-error-color-1"},
-        {"label":"浅色悬停","id":"VariableID:148888:93659","name":"--td-error-color-light-hover","value":"#FDC4BF","alias":"--td-error-color-2"},
-        {"label":"聚焦","id":"VariableID:148888:93651","name":"--td-error-color-focus","value":"#FDC4BF","alias":"--td-error-color-2"},
-        {"label":"禁用","id":"VariableID:148888:93695","name":"--td-error-color-disabled","value":"#FB9C97","alias":"--td-error-color-3"},
-        {"label":"悬停","id":"VariableID:148888:93658","name":"--td-error-color-hover","value":"#F7484B","alias":"--td-error-color-5"},
-        {"label":"按下","id":"VariableID:148888:93660","name":"--td-error-color-active","value":"#CB1524","alias":"--td-error-color-7"}
+        {"label":"默认","id":"VariableID:148888:93607","name":"--td-error-color","value":"#FA5151","alias":"--td-error-color-6"},
+        {"label":"浅色背景","id":"VariableID:148888:93653","name":"--td-error-color-light","value":"#FFECE8","alias":"--td-error-color-1"},
+        {"label":"浅色悬停","id":"VariableID:148888:93659","name":"--td-error-color-light-hover","value":"#FED0C9","alias":"--td-error-color-2"},
+        {"label":"聚焦","id":"VariableID:148888:93651","name":"--td-error-color-focus","value":"#FED0C9","alias":"--td-error-color-2"},
+        {"label":"禁用","id":"VariableID:148888:93695","name":"--td-error-color-disabled","value":"#FDB3AB","alias":"--td-error-color-3"},
+        {"label":"悬停","id":"VariableID:148888:93658","name":"--td-error-color-hover","value":"#FB736F","alias":"--td-error-color-5"},
+        {"label":"按下","id":"VariableID:148888:93660","name":"--td-error-color-active","value":"#CF3237","alias":"--td-error-color-7"}
+      ]
+    },
+    {
+      "id": "info",
+      "label": "提示",
+      "usage": "用于信息提示、补充说明和中性状态。",
+      "steps": [
+        {"id":"VariableID:25786:2","name":"--td-info-color-1","value":"#E8F8FF","level":1},
+        {"id":"VariableID:25786:3","name":"--td-info-color-2","value":"#BBE5FC","level":2},
+        {"id":"VariableID:25786:4","name":"--td-info-color-3","value":"#90D0F8","level":3},
+        {"id":"VariableID:25786:5","name":"--td-info-color-4","value":"#65B9F5","level":4},
+        {"id":"VariableID:25786:6","name":"--td-info-color-5","value":"#3CA0F1","level":5},
+        {"id":"VariableID:25786:7","name":"--td-info-color-6","value":"#1485EE","level":6},
+        {"id":"VariableID:25786:8","name":"--td-info-color-7","value":"#0C66C6","level":7},
+        {"id":"VariableID:25786:9","name":"--td-info-color-8","value":"#074B9D","level":8},
+        {"id":"VariableID:25786:10","name":"--td-info-color-9","value":"#023275","level":9},
+        {"id":"VariableID:25786:11","name":"--td-info-color-10","value":"#001D4D","level":10}
+      ],
+      "roles": [
+        {"label":"默认","id":"VariableID:25786:12","name":"--td-info-color","value":"#1485EE","alias":"--td-info-color-6"},
+        {"label":"浅色背景","id":"VariableID:25786:13","name":"--td-info-color-light","value":"#E8F8FF","alias":"--td-info-color-1"},
+        {"label":"提示文字","id":"VariableID:25786:14","name":"--td-info-color-text","value":"#0C66C6","alias":"--td-info-color-7"},
+        {"label":"提示边框","id":"VariableID:25786:15","name":"--td-info-color-border","value":"#90D0F8","alias":"--td-info-color-3"}
       ]
     }
   ],

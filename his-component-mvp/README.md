@@ -1,6 +1,6 @@
 # HIS 组件展厅 MVP
 
-试点版本 **0.1.0**。包含多变体按钮和单日期选择器，可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量。
+试点版本 **0.1.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton 和 HysDatePicker 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
 
 ## 打开和验收
 
@@ -40,7 +40,7 @@ export function AppointmentFilters() {
 
 日期值可使用 Day.js 受控模式，清空时收到 `null` 和空字符串。按钮文案由业务的国际化方案传入，日期组件支持 `zh-CN` 和 `en-US`。日期区间、日期时间、单独时间选择器和暗色模式留作后续批次。
 
-## Button 按钮
+## HysButton 按钮
 
 [Figma 按钮组件集](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22709-32356) 包含 1,920 个变体。展厅用样式、主题、尺寸、形状和图标位置筛选，经由「Figma 状态」打开当前组合的精确节点。
 
@@ -73,21 +73,16 @@ export function AppointmentFilters() {
 
 设计稿反色保留。主按钮默认和悬停的浅色文字对比度较低，生产审批需由设计和研发复核方案。
 
-### 浅色警告色
+### 浅色辅助色
 
-默认警告色 `--td-warning-color` 引用第 5 级 `--td-warning-color-5`，值为 `#F3661F`，对应 Figma 色彩样式 `Warning5-Normal`。
-
-| 用途 | 语义变量 | 色阶 | 色值 |
+| 辅助色 | 默认语义变量 | 引用色阶 | 色值 |
 | --- | --- | --- | --- |
-| 默认 | `--td-warning-color` | 5 | `#F3661F` |
-| 浅色背景 | `--td-warning-color-light` | 1 | `#FFF1BA` |
-| 浅色悬停 | `--td-warning-color-light-hover` | 2 | `#FFE48B` |
-| 聚焦 | `--td-warning-color-focus` | 2 | `#FFE48B` |
-| 禁用 | `--td-warning-color-disabled` | 3 | `#FFD45D` |
-| 悬停 | `--td-warning-color-hover` | 4 | `#FFC02E` |
-| 按下 | `--td-warning-color-active` | 6 | `#D28500` |
+| Success 成功 | `--td-success-color` | 6 | `#07C160` |
+| Warning 警告 | `--td-warning-color` | 6 | `#FF7D00` |
+| Danger 危险 | `--td-error-color` | 6 | `#FA5151` |
+| Info 提示 | `--td-info-color` | 6 | `#1485EE` |
 
-[Figma 警告色板](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22089-32542)
+Info 的浅色背景、边框和文字分别引用第 1、3、7 级。完整色阶和语义变量别名见 `color-design.json`。[Figma 语义变量](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22090-32697)
 
 ## 三个参考的取舍
 
@@ -99,7 +94,7 @@ export function AppointmentFilters() {
 
 ## 扩充组件
 
-1. 从 Figma 找到组件集及目标变体，在 `figma-inventory.json` 可查页面节点，组件和状态节点写入 `catalog.json`。
+1. 在 `UI-PC/Components/` 下找到分类和组件目录，新入口登记到 `directory.json`。从 Figma 找到组件集及目标变体，在 `figma-inventory.json` 可查页面节点，组件和状态节点写入 `catalog.json`，并用 `directoryName` 关联展厅入口。
 2. 确定最小支持的业务场景，复用已有设计变量。新增主题值时同时记录 Figma 来源。
 3. 封装 Ant Design 组件，补充 TypeScript 声明、使用条件、状态预览及可复制示例。
 4. 运行 `npm run check`、`npm run gallery:offline` 和 `npm run build`。在展厅验收状态、视觉、键盘、禁用、清空与本地化。
@@ -110,10 +105,11 @@ export function AppointmentFilters() {
 | 文件 | 用途 |
 | --- | --- |
 | `figma-inventory.json` | Figma 页面与组件集数量的只读盘点 |
+| `UI-PC/Components/directory.json` | 展厅的分类、顺序和组件名称 |
 | `catalog.json` | 组件、状态、使用条件、API 与 Figma 节点的结构化索引 |
-| `tokens.js`、`styles.css` | HIS 主题、按钮状态样式和日期面板局部样式 |
+| `tokens.js`、`styles.css` | HIS 主题及组件包样式入口 |
 | `color-design.json` | Figma 浅色色阶、语义变量及文字色的来源映射 |
-| `button-design.js`、`button-icons.json` | 按钮变体映射、变量来源和展厅示例图标 |
+| `UI-PC/Components/通用组件/HysButton/` | 按钮源码、类型、样式、变体映射与示例图标 |
 | `components.js`、`components.d.ts` | 可安装的 React 导出及类型 |
 | `gallery.*`、`live.jsx` | 展厅界面与 React 演示入口 |
 | `HIS-Gallery.html` | 可双击打开的离线评审版 |
