@@ -57,12 +57,13 @@
       "id": "warning",
       "label": "警告",
       "usage": "用于需要关注的风险与提示。",
+      "override": {"token":"--td-warning-color-5","source":"gallery"},
       "steps": [
         {"id":"VariableID:148888:92924","name":"--td-warning-color-1","value":"#FFF1BA","level":1},
         {"id":"VariableID:148888:92917","name":"--td-warning-color-2","value":"#FFE48B","level":2},
         {"id":"VariableID:148888:92916","name":"--td-warning-color-3","value":"#FFD45D","level":3},
         {"id":"VariableID:148888:92943","name":"--td-warning-color-4","value":"#FFC02E","level":4},
-        {"id":"VariableID:148888:92913","name":"--td-warning-color-5","value":"#FFAA00","level":5},
+        {"id":"VariableID:148888:92913","name":"--td-warning-color-5","value":"#F3661F","level":5},
         {"id":"VariableID:148888:92914","name":"--td-warning-color-6","value":"#D28500","level":6},
         {"id":"VariableID:148888:92899","name":"--td-warning-color-7","value":"#A66300","level":7},
         {"id":"VariableID:148888:92921","name":"--td-warning-color-8","value":"#794500","level":8},
@@ -70,7 +71,7 @@
         {"id":"VariableID:148888:92910","name":"--td-warning-color-10","value":"#3B1700","level":10}
       ],
       "roles": [
-        {"label":"默认","id":"VariableID:148888:93614","name":"--td-warning-color","value":"#FFAA00","alias":"--td-warning-color-5"},
+        {"label":"默认","id":"VariableID:148888:93614","name":"--td-warning-color","value":"#F3661F","alias":"--td-warning-color-5"},
         {"label":"浅色背景","id":"VariableID:148888:93628","name":"--td-warning-color-light","value":"#FFF1BA","alias":"--td-warning-color-1"},
         {"label":"浅色悬停","id":"VariableID:148888:93667","name":"--td-warning-color-light-hover","value":"#FFE48B","alias":"--td-warning-color-2"},
         {"label":"聚焦","id":"VariableID:148888:93625","name":"--td-warning-color-focus","value":"#FFE48B","alias":"--td-warning-color-2"},
