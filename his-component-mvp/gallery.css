@@ -8,8 +8,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .topbar{height:68px;padding:0 clamp(20px,4vw,54px);border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between}
 .identity,.top-actions{display:flex;align-items:center;gap:14px;font-weight:650}
 .identity{color:inherit;font-size:18px;letter-spacing:.02em}
-.identity b{font-weight:550;margin-left:7px}
-.logo{display:grid;place-items:center;width:34px;height:34px;background:#196f7d;border-radius:9px;color:#fff;font-size:17px}
+.logo{display:block;flex:none;object-fit:contain}
 .top-actions{font-size:13px;gap:20px}
 .version{font:12px ui-monospace,monospace;color:var(--muted)}
 .layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 68px)}
