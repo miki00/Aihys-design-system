@@ -112,6 +112,9 @@ test('the directory matches disk and the gallery opens documented and empty entr
     const folders = readdirSync(new URL(componentRoot + '/' + group, import.meta.url), { withFileTypes: true });
     assert.deepEqual(folders.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort(), components.toSorted());
   }
+  const componentNames = json('component-names.json');
+  assert.deepEqual(Object.keys(componentNames).sort(), names.toSorted());
+  for (const label of Object.values(componentNames)) assert.match(label, /\p{Script=Han}/u);
   for (const { directoryName } of catalog.components) assert.ok(names.includes(directoryName));
 
   const [, code] = read('HIS-Gallery.html').match(/<script>\n([\s\S]*?)<\/script>/);
@@ -133,15 +136,21 @@ test('the directory matches disk and the gallery opens documented and empty entr
   });
   const navigation = nodes.get('#navigation');
   const content = nodes.get('#content');
-  assert.equal([...navigation.innerHTML.matchAll(/href="#Hys/g)].length, 86);
-  assert.match(content.innerHTML, /<h1>HysButtonGroup<\/h1>.*组件内容待补充/);
-  nodes.get('#search').value = 'HysBarChart';
-  searchListeners.get('input')();
-  assert.match(navigation.innerHTML, /<details class="nav-category" open>.*交互反馈.*href="#HysBarChart"/);
-  assert.doesNotMatch(navigation.innerHTML, /href="#HysButton/);
+  const componentLinks = [...navigation.innerHTML.matchAll(/href="#Hys[^"]*"[^>]*>([^<]+)<\/a>/g)];
+  assert.equal(componentLinks.length, 86);
+  for (const [, label] of componentLinks) assert.match(label, /^(?!Hys)[A-Za-z][A-Za-z0-9]* \p{Script=Han}+/u);
+  assert.match(navigation.innerHTML, />Button 按钮<\/a>/);
+  assert.match(content.innerHTML, /<h1>ButtonGroup 按钮组<\/h1>.*组件内容待补充/);
+  for (const query of ['BarChart', '柱状图', 'HysBarChart']) {
+    nodes.get('#search').value = query;
+    searchListeners.get('input')();
+    assert.match(navigation.innerHTML, /<details class="nav-category" open>.*交互反馈.*href="#HysBarChart">BarChart 柱状图/);
+    assert.doesNotMatch(navigation.innerHTML, /href="#HysButton/);
+  }
   for (const route of ['#HysButton/code', '#button/code', '#HysDatePicker/code', '#date-picker/code']) {
     location.hash = route;
     listeners.get('hashchange')();
+    assert.match(content.innerHTML, /<h1>(?:Button 按钮|DatePicker 日期选择器)<\/h1>/);
     assert.match(content.innerHTML, /React 示例/);
     assert.doesNotMatch(content.innerHTML, /组件内容待补充/);
   }
