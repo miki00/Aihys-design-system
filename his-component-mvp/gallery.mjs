@@ -50,18 +50,11 @@ function renderStart() {
     '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
 }
 
-function colorInk(hex) {
-  const channels = hex.slice(1).match(/../g).map((part) => parseInt(part, 16) / 255);
-  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-  return luminance > 0.179 ? '#0A1011' : '#FFFFFF';
-}
-
-function colorFeature({ label, value, usage }, primary = false) {
-  return '<div class="color-feature' + (primary ? ' color-feature--primary' : '') +
-    '" style="--swatch:' + value + ';--swatch-ink:' + colorInk(value) + '">' +
+function colorFeature({ label, value, usage }, modifier = '') {
+  return '<div class="color-feature' + (modifier ? ' color-feature--' + modifier : '') +
+    '" style="--swatch:' + escapeHtml(value) + '">' +
     '<div class="color-feature-heading"><strong>' + escapeHtml(label) + '</strong><code>' +
-    escapeHtml(value) + '</code></div><p>' + escapeHtml(usage) + '</p></div>';
+    escapeHtml(value) + '</code></div>' + (usage ? '<p>' + escapeHtml(usage) + '</p>' : '') + '</div>';
 }
 
 function colorRamp(steps, defaultStep) {
@@ -93,18 +86,18 @@ function renderTokens() {
     { label: 'Danger', value: defaultStep(danger).value, usage: danger.usage },
     { label: 'Info', value: '#9CA8AA', usage: '用于一般提示、补充说明和中性状态。' },
   ];
-  const neutralCards = neutral.map((item) => '<div class="neutral-color"><span aria-hidden="true" style="--swatch:' +
-    item.value + '"></span><div><strong>' + escapeHtml(item.label) + '</strong><code>' + item.value +
-    '</code></div></div>').join('');
+  const neutralSurfaces = ['White', 'Gray1', 'Gray2', 'Gray3-分割线', 'Gray4-边框'];
+  const neutralCards = neutral.filter(({ name }) => neutralSurfaces.includes(name))
+    .map((color) => colorFeature(color, 'neutral')).join('');
   return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
     '<p class="intro">HIS 浅色主题的色彩、尺寸与排版变量。</p>' +
     '<div class="color-sources"><a href="' + figmaLink(source.palette) + '" target="_blank" rel="noreferrer">Figma 浅色色板 ↗</a></div>' +
     '<div class="color-reference"><section class="color-section" aria-labelledby="brand-colors"><h2 id="brand-colors">主色</h2>' +
-    colorFeature({ label: brand.label, value: brandStep.value, usage: brand.usage }, true) + colorRamp(brand.steps, brandStep) + '</section>' +
+    colorFeature({ label: brand.label, value: brandStep.value, usage: brand.usage }, 'primary') + colorRamp(brand.steps, brandStep) + '</section>' +
     '<section class="color-section" aria-labelledby="functional-colors"><h2 id="functional-colors">辅助色</h2>' +
     '<div class="color-functional-grid">' + functionalColors.map((color) => colorFeature(color)).join('') + '</div></section>' +
-    '<details class="color-details neutral-details"><summary>中性底色与边框</summary><div class="neutral-color-grid">' +
-    neutralCards + '</div></details>' +
+    '<section class="color-section" aria-labelledby="neutral-colors"><h2 id="neutral-colors">中性底色与边框</h2>' +
+    '<div class="neutral-color-grid">' + neutralCards + '</div></section>' +
     '<section class="color-section" aria-labelledby="text-colors"><h2 id="text-colors">文本色</h2>' +
     '<h3>常用文字与图标</h3>' + colorTextCards(text.slice(0, 4)) +
     '<h3>反色文字与反白样式</h3>' + colorTextCards([text[4], ...inverse], true) +
@@ -114,7 +107,8 @@ function renderTokens() {
       Object.entries(buttonDesign.geometry).map(([key, value]) => [buttonDesign.options.size[key], value.height + ' px',
         value.fontSize + ' / ' + value.lineHeight + ' px', value.iconSize + ' px', value.iconGap + ' px', value.padding + ' px'])) + '</section>' +
     '<section class="section"><h2>尺寸与排版</h2>' +
-    table(['用途','变量值'], [['控件圆角','6 px'],['面板圆角','8 px'],['中尺寸控件高度','32 px'],
+    table(['用途','变量值'], [['空间圆角', tokens.radius + ' px / ' + tokens.radiusLarge + ' px'],
+      ['面板圆角', tokens.panelRadius + ' px'], ['中尺寸控件高度','32 px'],
       ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
 }
 

@@ -23,6 +23,8 @@ export const tokens = Object.freeze({
   buttonGhostHover: '#272D2E',
   buttonGhostActive: '#424C4E',
   radius: 6,
+  radiusLarge: 8,
+  panelRadius: 12,
   popupRadius: 8,
   controlHeight: 32,
   inputWidth: 240,

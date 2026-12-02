@@ -113,7 +113,7 @@ test('the color reference keeps Figma aliases and runtime color tokens consisten
   assert.equal(inverse[0].value, tokens.inkInverse);
 });
 
-test('the design variables page shows one theme ramp and four concise functional color cards', () => {
+test('the design variables page shows the theme ramp, concise color cards and radius values', () => {
   const [, code] = read('HIS-Gallery.html').match(/<script>\n([\s\S]*?)<\/script>/);
   const nodes = new Map();
   const document = {
@@ -132,5 +132,17 @@ test('the design variables page shows one theme ramp and four concise functional
     .map(([, label, value]) => [label, value]), [
     ['Success', '#00C800'], ['Warning', '#F3661F'], ['Danger', '#F5222D'], ['Info', '#9CA8AA'],
   ]);
+  const [, neutralCards] = html.match(/<section class="color-section" aria-labelledby="neutral-colors">(.*?)<\/section>/);
+  assert.deepEqual([...neutralCards.matchAll(/color-feature--neutral" style="--swatch:(#[\dA-F]{6})"><div class="color-feature-heading"><strong>([^<]+)<\/strong><code>(#[\dA-F]{6})<\/code>/g)]
+    .map(([, background, label, value]) => {
+      assert.equal(background, value);
+      return [label, value];
+    }), [
+    ['容器底色', '#FFFFFF'], ['浅灰底色', '#F0F4F4'], ['禁用底色', '#EAEFF0'],
+    ['中性填充', '#E7EBF2'], ['边框', '#DFE2E8'],
+  ]);
+  assert.match(html, /<td>空间圆角<\/td><td>6 px \/ 8 px<\/td>/);
+  assert.match(html, /<td>面板圆角<\/td><td>12 px<\/td>/);
+  assert.doesNotMatch(html, /中性按下|反白按下背景|反白悬停背景|深色样例背景/);
   assert.doesNotMatch(html, /--td-|引用色阶|语义变量/);
 });
