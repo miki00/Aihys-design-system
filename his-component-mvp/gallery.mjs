@@ -58,27 +58,31 @@ function colorInk(hex) {
 }
 
 function colorFeature(family, primary = false) {
-  const token = family.roles[0];
+  const { name, step } = family.roles[0];
   return '<div class="color-feature' + (primary ? ' color-feature--primary' : '') +
-    '" style="--swatch:' + token.value + ';--swatch-ink:' + colorInk(token.value) + '">' +
+    '" style="--swatch:' + step.value + ';--swatch-ink:' + colorInk(step.value) + '">' +
     '<div class="color-feature-heading"><strong>' + escapeHtml(family.label) + '</strong><code>' +
-    escapeHtml(token.value) + '</code></div><div class="color-feature-meta"><code>' +
-    escapeHtml(token.name) + '</code><p>' + escapeHtml(family.usage) + '</p></div></div>';
+    escapeHtml(step.value) + '</code></div><div class="color-feature-meta"><code>' +
+    escapeHtml(name) + '</code><p class="color-feature-reference">引用第 ' + step.level + ' 级 <code>' +
+    escapeHtml(step.name) + '</code></p><p>' + escapeHtml(family.usage) + '</p></div></div>';
 }
 
 function colorRamp(family) {
+  const defaultStep = family.roles[0].step;
   return '<ol class="color-ramp" aria-label="' + escapeHtml(family.label) + '色阶">' +
-    family.steps.map((step) =>
-      '<li title="' + escapeHtml(step.name) + '"><span class="color-ramp-paint" style="--swatch:' +
-      step.value + '"></span><div class="color-ramp-caption"><span>' + step.level +
-      '</span><code>' + step.value + '</code></div></li>',
-    ).join('') + '</ol>';
+    family.steps.map((step) => {
+      const isDefault = step === defaultStep;
+      return '<li title="' + escapeHtml(step.name) + '"' + (isDefault ? ' class="color-ramp-default"' : '') +
+        '><span class="color-ramp-paint" style="--swatch:' + step.value + '"></span>' +
+        '<div class="color-ramp-caption"><span>' + step.level + (isDefault ? ' · 默认' : '') +
+        '</span><code>' + step.value + '</code></div></li>';
+    }).join('') + '</ol>';
 }
 
 function colorRoleTable(family) {
   return '<details class="color-details"><summary>查看' + escapeHtml(family.label) + '语义变量</summary>' +
     table(['用途', '语义变量', '引用色阶', '色值'],
-      family.roles.map((item) => [item.label, item.name, item.alias, item.value])) + '</details>';
+      family.roles.map(({ label, name, step }) => [label, name, '第 ' + step.level + ' 级 · ' + step.name, step.value])) + '</details>';
 }
 
 function colorTextCards(items, dark = false) {
@@ -91,7 +95,10 @@ function colorTextCards(items, dark = false) {
 
 function renderTokens() {
   const { source, families, text, inverse, neutral } = HIS_COLOR_DESIGN;
-  const [brand, ...secondary] = families;
+  const [brand, ...secondary] = families.map((family) => ({
+    ...family,
+    roles: family.roles.map((role) => ({ ...role, step: family.steps.find(({ name }) => name === role.alias) })),
+  }));
   const neutralCards = neutral.map((item) => '<div class="neutral-color"><span aria-hidden="true" style="--swatch:' +
     item.value + '"></span><div><strong>' + escapeHtml(item.label) + '</strong><code>' + item.value +
     '</code><small>' + escapeHtml(item.name) + '</small></div></div>').join('');
@@ -104,7 +111,9 @@ function renderTokens() {
     '<section class="color-section" aria-labelledby="functional-colors"><h2 id="functional-colors">辅助色</h2>' +
     '<div class="color-functional-grid">' + secondary.map((family) => colorFeature(family)).join('') + '</div>' +
     secondary.map((family) => '<div class="color-family-row"><h3>' + escapeHtml(family.label) +
-      '色阶</h3>' + colorRamp(family) + colorRoleTable(family) + '</div>').join('') +
+      '色阶</h3>' + (family.figmaNode ? '<a class="color-family-source" href="' + figmaLink(family.figmaNode) +
+      '" target="_blank" rel="noreferrer">Figma ' + escapeHtml(family.label) + '色板 ↗</a>' : '') +
+      colorRamp(family) + colorRoleTable(family) + '</div>').join('') +
     '<details class="color-details neutral-details"><summary>中性底色与边框</summary><div class="neutral-color-grid">' +
     neutralCards + '</div></details></section>' +
     '<section class="color-section" aria-labelledby="text-colors"><h2 id="text-colors">文本色</h2>' +

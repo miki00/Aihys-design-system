@@ -112,3 +112,20 @@ test('the color reference keeps Figma aliases and runtime color tokens consisten
   assert.equal(text.find(({ name }) => name === '--td-text-color-anti').value, tokens.surface);
   assert.equal(inverse[0].value, tokens.inkInverse);
 });
+
+test('the design variables page shows the warning default, step, and resolved alias together', () => {
+  const [, code] = read('HIS-Gallery.html').match(/<script>\n([\s\S]*?)<\/script>/);
+  const nodes = new Map();
+  const document = {
+    querySelector(selector) {
+      if (!nodes.has(selector)) nodes.set(selector, { value: '', addEventListener() {} });
+      return nodes.get(selector);
+    },
+    addEventListener() {},
+  };
+  new Script(code).runInNewContext({ document, window: { addEventListener() {} }, location: { hash: '#tokens' } });
+  const html = nodes.get('#content').innerHTML;
+  assert.match(html, /#F3661F[^\n]+--td-warning-color<\/code><p class="color-feature-reference">引用第 5 级 <code>--td-warning-color-5/);
+  assert.match(html, /title="--td-warning-color-5" class="color-ramp-default"[^\n]+5 · 默认<\/span><code>#F3661F/);
+  assert.match(html, /<td>默认<\/td><td>--td-warning-color<\/td><td>第 5 级 · --td-warning-color-5<\/td><td>#F3661F<\/td>/);
+});

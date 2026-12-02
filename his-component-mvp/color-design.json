@@ -57,7 +57,7 @@
       "id": "warning",
       "label": "警告",
       "usage": "用于需要关注的风险与提示。",
-      "override": {"token":"--td-warning-color-5","source":"gallery"},
+      "figmaNode": "22089:32542",
       "steps": [
         {"id":"VariableID:148888:92924","name":"--td-warning-color-1","value":"#FFF1BA","level":1},
         {"id":"VariableID:148888:92917","name":"--td-warning-color-2","value":"#FFE48B","level":2},

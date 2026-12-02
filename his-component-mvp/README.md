@@ -73,6 +73,22 @@ export function AppointmentFilters() {
 
 设计稿反色保留。主按钮默认和悬停的浅色文字对比度较低，生产审批需由设计和研发复核方案。
 
+### 浅色警告色
+
+默认警告色 `--td-warning-color` 引用第 5 级 `--td-warning-color-5`，值为 `#F3661F`，对应 Figma 色彩样式 `Warning5-Normal`。
+
+| 用途 | 语义变量 | 色阶 | 色值 |
+| --- | --- | --- | --- |
+| 默认 | `--td-warning-color` | 5 | `#F3661F` |
+| 浅色背景 | `--td-warning-color-light` | 1 | `#FFF1BA` |
+| 浅色悬停 | `--td-warning-color-light-hover` | 2 | `#FFE48B` |
+| 聚焦 | `--td-warning-color-focus` | 2 | `#FFE48B` |
+| 禁用 | `--td-warning-color-disabled` | 3 | `#FFD45D` |
+| 悬停 | `--td-warning-color-hover` | 4 | `#FFC02E` |
+| 按下 | `--td-warning-color-active` | 6 | `#D28500` |
+
+[Figma 警告色板](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22089-32542)
+
 ## 三个参考的取舍
 
 | 参考 | 采用的做法 |
