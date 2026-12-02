@@ -1,0 +1,288 @@
+const { components, figma } = HIS_CATALOG;
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character]);
+const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
+const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
+const settings = { label: '保存', locale: 'zh-CN', state: 'default' };
+const runtime = () => typeof window.HISLiveDemo === 'function';
+const mount = (container, html) => { container.innerHTML = html; };
+const componentLink = (component) => '#' + component.id + '/states';
+const table = (columns, rows) => '<div class="table-wrap"><table><thead><tr>' +
+  columns.map((column) => '<th scope="col">' + escapeHtml(column) + '</th>').join('') +
+  '</tr></thead><tbody>' + rows.map((row) => '<tr>' + row.map((cell) =>
+    '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+const codeBlock = (value) => '<div class="code-block"><button type="button" class="secondary-button copy">复制</button><pre><code>' +
+  escapeHtml(value) + '</code></pre></div>';
+let page = '';
+let unmountLive;
+
+function announce(message) { $('#announcement').textContent = message; }
+
+function renderNavigation() {
+  const query = $('#search').value.trim().toLowerCase();
+  const visible = components.filter((item) => (item.export + ' ' + item.name + ' ' + item.group).toLowerCase().includes(query));
+  const entry = (name, id, href, extra = '') => '<a class="nav-link" href="' + href + '"' +
+    (page === id ? ' aria-current="page"' : '') + '>' + name + extra + '</a>';
+  const links = [];
+  if (!query) {
+    links.push('<p class="nav-group">开始使用</p>', entry('快速开始', 'start', '#start'), entry('设计变量', 'tokens', '#tokens'));
+  }
+  for (const group of new Set(visible.map((item) => item.group))) {
+    links.push('<p class="nav-group">' + group + '</p>');
+    for (const item of visible.filter((component) => component.group === group)) {
+      links.push(entry(item.name, item.id, componentLink(item), '<small>' + item.export + '</small>'));
+    }
+  }
+  if (!links.length) links.push('<p class="intro">没有匹配的组件</p>');
+  mount($('#navigation'), links.join(''));
+}
+
+function renderStart() {
+  const entries = components.map((item) => '<a class="tile" href="' + componentLink(item) +
+    '"><strong>' + item.name + ' · ' + item.export + '</strong><p>' + item.summary + '</p></a>').join('');
+  return '<p class="breadcrumb">文档 / 开始使用</p><h1>HIS 组件展厅</h1>' +
+    '<p class="intro">查看组件状态、业务使用条件与 React 接入代码。</p>' +
+    '<section class="section"><h2>试点组件</h2><div class="tile-list">' + entries + '</div></section>' +
+    '<section class="section"><h2>安装组件包</h2>' +
+    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz') +
+    '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
+}
+
+function renderTokens() {
+  const names = {
+    brand:'品牌主色', brandHover:'品牌悬停', brandActive:'品牌按下', brandDisabled:'品牌禁用',
+    brandLight:'品牌浅色', ink:'主要文字', secondary:'次要文字', placeholder:'占位文字',
+    inkDisabled:'禁用文字', inkInverse:'反色文字', border:'边框', disabledSurface:'禁用背景',
+  };
+  const palette = Object.entries(names).map(([key, label]) =>
+    '<div class="swatch"><i aria-hidden="true" style="background:' + HIS_TOKENS[key] + '"></i><span>' +
+    label + '<code>' + HIS_TOKENS[key] + '</code></span></div>').join('');
+  return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
+    '<p class="intro">HIS 浅色模式中，本次试点用到的视觉变量。</p><h2>颜色</h2><div class="swatches">' + palette + '</div>' +
+    '<section class="section"><h2>尺寸与排版</h2>' +
+    table(['用途','变量值'], [['控件圆角','6 px'],['面板圆角','8 px'],['中尺寸控件高度','32 px'],
+      ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
+}
+
+function getCode(component) {
+  if (component.id === 'button') {
+    const label = settings.label || '保存';
+    const jsxText = /^[^<>{}&]+$/.test(label) ? label : '{' + JSON.stringify(label) + '}';
+    const disabled = settings.state === 'disabled' ? ' disabled' : '';
+    return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+      'export function Example() {\n  return <Button' + disabled + '>' + jsxText + '</Button>;\n}';
+  }
+  const state = settings.state === 'disabled' ? '\n      disabled' :
+    settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
+    settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
+    settings.state === 'open' ? '\n      open' : '';
+  const needsDayjs = settings.state === 'selected';
+  return "import { DatePicker } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n" +
+    (needsDayjs ? "import dayjs from 'dayjs';\n" : '') +
+    '\nexport function Example() {\n  return (\n    <DatePicker\n      aria-label="就诊日期"\n      locale="' +
+    settings.locale + '"' + state + '\n      onChange={(_, date) => console.log(date)}\n    />\n  );\n}';
+}
+
+function previewPanel(component) {
+  const stateButtons = component.states.map((state) => '<button type="button" data-state-id="' + state.id +
+    '" aria-pressed="' + (settings.state === state.id) + '">' + state.label + '</button>').join('');
+  return '<section class="panel"><div class="panel-toolbar"><h2>交互预览</h2><div class="state-list" aria-label="组件状态">' +
+    stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
+    '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
+    '<div class="controls">' + (component.id === 'button' ?
+      '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' + escapeHtml(settings.label) + '"></label>' :
+      '<label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label>') +
+    '</div><section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
+}
+
+function renderComponent(component, tab) {
+  const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + component.id + '/' + key +
+    '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
+  const heading = '<p class="breadcrumb">组件 / ' + component.group + '</p><h1>' + component.name + ' <span>' + component.export +
+    '</span></h1><p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
+    '</p><a class="source" href="' + figmaLink(component.figmaNode) + '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>' +
+    '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
+  if (tab === 'usage') return heading + '<div class="rules">' + component.rules.map(([title, body]) =>
+    '<article class="rule"><h3>' + title + '</h3><p>' + escapeHtml(body) + '</p></article>').join('') + '</div>';
+  if (tab === 'code') return heading + '<h2>React 示例</h2>' + codeBlock(getCode(component)) +
+    '<section class="section"><h2>组件 API</h2>' + table(['属性','类型','默认值','说明'], component.props) + '</section>';
+  return heading + previewPanel(component);
+}
+
+function renderButton(container) {
+  mount(container, '<button type="button" class="his-button-sample" data-state="' + settings.state + '"' +
+    (settings.state === 'disabled' ? ' disabled' : '') + '>' + escapeHtml(settings.label || '保存') +
+    '</button><p class="result" role="status">可点击或通过键盘激活</p>');
+  let count = 0;
+  $('button', container).onclick = () => { $('.result', container).textContent = '已触发 ' + (++count) + ' 次'; };
+}
+
+function renderDate(container) {
+  const english = settings.locale === 'en-US';
+  const locale = settings.locale;
+  const restricted = settings.state === 'restricted';
+  const disabled = settings.state === 'disabled';
+  const today = new Date();
+  const dateKey = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0')).join('-');
+  const label = (date) => date.toLocaleDateString(locale, { month:'long', year:'numeric', day:'numeric' });
+  const chosen = new Date(2026, 11, 15);
+  let visible = new Date(2026, 11, 1);
+  let selected = settings.state === 'selected' ? chosen : null;
+  let open = settings.state === 'open' || restricted;
+  const isUnselectable = (date) => restricted && (date.getDay() === 0 || date.getDay() === 6);
+
+  function display(focus) {
+    const placeholder = english ? 'Select date' : '请选择日期';
+    mount(container, '<div class="his-date-field"><button class="his-date-trigger" data-empty="' + !selected + '" aria-expanded="' +
+      open + '" aria-controls="calendar-panel" type="button"' + (disabled ? ' disabled' : '') + '><span>' +
+      (selected ? dateKey(selected) : placeholder) + '</span><i class="calendar-icon" aria-hidden="true"></i></button></div>' +
+      '<div id="calendar-panel"' + (open ? ' class="calendar"' : ' hidden') + '></div>' +
+      (selected && !disabled ? '<button type="button" class="date-clear">' + (english ? 'Clear date' : '清空日期') + '</button>' : '') +
+      '<p class="result" role="status">' + (selected ? '已选 ' + dateKey(selected) : (restricted ? '周六、周日不可选' : '')) + '</p>');
+    $('#canvas').dataset.tall = open;
+    const trigger = $('.his-date-trigger', container);
+    trigger.onclick = () => { open = !open; display(open ? 'date' : 'trigger'); };
+    trigger.onkeydown = (event) => {
+      if (event.key === 'ArrowDown' && !disabled) { event.preventDefault(); open = true; display('date'); }
+    };
+    const clear = $('.date-clear', container);
+    if (clear) clear.onclick = () => { selected = null; display('trigger'); };
+    if (open) paintCalendar(focus);
+    if (focus === 'trigger') trigger.focus();
+  }
+
+  function paintCalendar(focus) {
+    const year = visible.getFullYear();
+    const month = visible.getMonth();
+    const monthStart = new Date(year, month, 1);
+    const offset = (monthStart.getDay() + (english ? 0 : 6)) % 7;
+    const week = english ? ['Su','Mo','Tu','We','Th','Fr','Sa'] : ['一','二','三','四','五','六','日'];
+    const monthText = (index) => new Date(year, index).toLocaleDateString(locale, { month:'short' });
+    const panel = $('#calendar-panel', container);
+    const options = (items, active, naming) => items.map((item) => '<option value="' + item + '"' +
+      (active === item ? ' selected' : '') + '>' + escapeHtml(naming(item)) + '</option>').join('');
+    const rows = Array.from({ length: 6 }, (_, row) => '<tr>' + Array.from({ length: 7 }, (_, column) => {
+      const date = new Date(year, month, row * 7 + column - offset + 1);
+      const key = dateKey(date);
+      return '<td role="gridcell" aria-selected="' + (selected !== null && dateKey(selected) === key) +
+        '"><button type="button" tabindex="-1" class="calendar-day" aria-label="' + label(date) + '" data-date="' + key +
+        '" data-outside="' + (date.getMonth() !== month) + '"' + (dateKey(today) === key ? ' aria-current="date"' : '') +
+        (isUnselectable(date) ? ' disabled' : '') + '>' + date.getDate() + '</button></td>';
+    }).join('') + '</tr>').join('');
+    mount(panel, '<div class="calendar-header"><button type="button" data-step="-1" aria-label="' +
+      (english ? 'Previous month' : '上个月') + '">‹</button><select data-pick="year" aria-label="' +
+      (english ? 'Year' : '年份') + '">' + options(Array.from({ length: 41 }, (_, i) => year - 20 + i), year, String) +
+      '</select><select data-pick="month" aria-label="' + (english ? 'Month' : '月份') + '">' +
+      options(Array.from({ length: 12 }, (_, i) => i), month, monthText) + '</select><button type="button" data-step="1" aria-label="' +
+      (english ? 'Next month' : '下个月') + '">›</button></div><table role="grid" aria-label="' +
+      (english ? 'Calendar' : '日历') + '"><thead><tr>' + week.map((day) => '<th scope="col">' + day +
+      '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>');
+    const parse = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+    const dateButton = (key) => panel.querySelector('[data-date="' + key + '"]:not(:disabled)');
+    const preferred = typeof focus === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(focus) ? dateButton(focus) : null;
+    const firstEnabled = preferred || (selected && dateButton(dateKey(selected))) ||
+      dateButton(dateKey(today)) || $('.calendar-day[data-outside=false]:not(:disabled)', panel);
+    if (firstEnabled) firstEnabled.tabIndex = 0;
+    for (const button of panel.querySelectorAll('[data-step]')) {
+      button.onclick = () => { visible = new Date(year, month + Number(button.dataset.step), 1); display(button.dataset.step); };
+    }
+    $('[data-pick=year]', panel).onchange = (event) => { visible = new Date(Number(event.target.value), month, 1); display('year'); };
+    $('[data-pick=month]', panel).onchange = (event) => { visible = new Date(year, Number(event.target.value), 1); display('month'); };
+    panel.onclick = (event) => {
+      const button = event.target.closest('[data-date]');
+      if (button && !button.disabled) { selected = parse(button.dataset.date); open = false; display('trigger'); }
+    };
+    panel.onkeydown = (event) => {
+      if (event.key === 'Escape') { open = false; display('trigger'); return; }
+      const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[event.key];
+      if (!step || !event.target.dataset.date) return;
+      event.preventDefault();
+      const target = parse(event.target.dataset.date);
+      target.setDate(target.getDate() + step);
+      for (let i = 0; i < 7 && isUnselectable(target); i++) target.setDate(target.getDate() + Math.sign(step));
+      visible = new Date(target.getFullYear(), target.getMonth(), 1);
+      display(dateKey(target));
+    };
+    if (focus === 'date' || preferred) firstEnabled?.focus();
+    if (focus === '-1' || focus === '1') $('[data-step="' + focus + '"]', panel)?.focus();
+    if (focus === 'year' || focus === 'month') $('[data-pick="' + focus + '"]', panel)?.focus();
+  }
+  display();
+}
+
+function renderDemo(component) {
+  unmountLive?.();
+  unmountLive = undefined;
+  const state = component.states.find((entry) => entry.id === settings.state);
+  $('#state-description').textContent = state.description;
+  $('#state-source').href = figmaLink(state.node);
+  $('#canvas').dataset.tall = component.id === 'date-picker' && state.id !== 'disabled';
+  for (const control of document.querySelectorAll('[data-state-id]')) {
+    control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
+  }
+  if (runtime()) {
+    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
+  } else if (component.id === 'button') {
+    renderButton($('#demo'));
+  } else {
+    renderDate($('#demo'));
+  }
+  mount($('#state-code'), codeBlock(getCode(component)));
+}
+
+function route() {
+  unmountLive?.();
+  unmountLive = undefined;
+  const [requested, active] = location.hash.slice(1).split('/');
+  const component = components.find((item) => item.id === requested);
+  const tab = Object.hasOwn(sections, active) ? active : 'states';
+  const next = component?.id || (requested === 'tokens' ? 'tokens' : 'start');
+  if (next !== page) settings.state = 'default';
+  page = next;
+  renderNavigation();
+  const title = component ? component.name + ' · HIS 组件展厅' : 'HIS 组件展厅';
+  document.title = title;
+  const content = $('#content');
+  mount(content, component ? renderComponent(component, tab) : page === 'tokens' ? renderTokens() : renderStart());
+  if (!component || tab !== 'states') return;
+  const locale = $('#control-locale');
+  if (locale) locale.value = settings.locale;
+  content.querySelector('.state-list').onclick = (event) => {
+    const button = event.target.closest('[data-state-id]');
+    if (button) { settings.state = button.dataset.stateId; renderDemo(component); }
+  };
+  $('#control-label')?.addEventListener('input', (event) => { settings.label = event.target.value; renderDemo(component); });
+  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDemo(component); });
+  renderDemo(component);
+}
+
+$('#search').addEventListener('input', renderNavigation);
+document.addEventListener('keydown', (event) => {
+  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) {
+    event.preventDefault();
+    $('#search').focus();
+  }
+});
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('button.copy');
+  if (!button) return;
+  const code = button.parentElement.querySelector('code');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    button.textContent = '已复制';
+    announce('代码已复制');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    button.textContent = '已选中';
+    announce('代码已选中，可按系统复制快捷键');
+  }
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('his-live-ready', route);
+route();

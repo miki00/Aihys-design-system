@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HIS 组件展厅，查看组件状态、使用规范、React 代码和设计变量。">
+  <title>HIS 组件展厅</title>
+  <style>:root{--his-brand:#1C8DA0;--his-brandHover:#3AA5B3;--his-brandActive:#12758B;--his-brandDisabled:#5DBDC6;--his-brandLight:#E8FFFF;--his-ink:rgba(21, 24, 25, 0.90);--his-secondary:rgba(21, 24, 25, 0.60);--his-placeholder:rgba(21, 24, 25, 0.40);--his-inkDisabled:rgba(21, 24, 25, 0.26);--his-inkInverse:rgba(255, 255, 255, 0.90);--his-border:#DFE2E8;--his-disabledSurface:#EAEFF0;--his-surface:#FFFFFF;--his-radius:6px;--his-popupRadius:8px;--his-controlHeight:32px;--his-inputWidth:240px;--his-popupWidth:280px;--his-daySize:24px;--his-fontSize:14px;--his-lineHeight:22px;--his-buttonPaddingInline:16px;--his-popupShadow:0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);--his-fontFamily:"PingFang SC", "Microsoft YaHei", system-ui, sans-serif;}
+:root{font-family:var(--his-fontFamily);color:#17282d;background:#f7f9fa;font-synthesis:none;--line:#e2eaed;--muted:#567078;--action:#176b78}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit}
+a{color:var(--action);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #157d8e;outline-offset:3px}
+.topbar{height:68px;padding:0 clamp(20px,4vw,54px);border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between}
+.identity,.top-actions{display:flex;align-items:center;gap:14px;font-weight:650}
+.identity{color:inherit;font-size:18px;letter-spacing:.02em}
+.identity b{font-weight:550;margin-left:7px}
+.logo{display:grid;place-items:center;width:34px;height:34px;background:#196f7d;border-radius:9px;color:#fff;font-size:17px}
+.top-actions{font-size:13px;gap:20px}
+.version{font:12px ui-monospace,monospace;color:var(--muted)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:28px 20px}
+.search{height:38px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--muted)}
+.search input{border:0;background:transparent;width:100%;min-width:0;font-size:13px;color:inherit}
+.search kbd{padding:2px 5px;border-radius:4px;background:#f1f5f6;font-size:11px}
+#navigation{margin-top:24px}
+.nav-group{font-size:12px;font-weight:650;color:var(--muted);margin:20px 0 6px 10px}
+.nav-link{display:flex;align-items:baseline;gap:8px;padding:10px;margin:3px 0;border-radius:8px;color:#234049;font-size:14px}
+.nav-link small{font-size:11px;color:var(--muted)}
+.nav-link:hover{background:#f4f8f9;text-decoration:none}
+.nav-link[aria-current=page]{background:#e3f4f5;color:#115c68;font-weight:700}
+main{padding:42px clamp(24px,5vw,74px) 70px;width:100%;max-width:1330px}
+.breadcrumb{margin:0 0 13px;color:var(--muted);font-size:13px}
+h1{font-size:clamp(31px,4.3vw,48px);line-height:1.12;letter-spacing:-.04em;margin:0 0 13px;font-weight:720}
+h1 span{display:inline-block;margin-left:9px;color:var(--muted);font-size:.48em;letter-spacing:0;font-weight:550;vertical-align:middle}
+h2{font-size:20px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 7px}
+p{line-height:1.65}
+.intro{color:var(--muted);font-size:15px;margin:0 0 17px}
+.scope{font-size:13px;margin:0;color:var(--muted)}
+.source{font-size:13px;display:inline-block;margin-top:12px}
+.tabs{margin:29px 0 24px;display:flex;gap:24px;border-bottom:1px solid var(--line)}
+.tabs a{position:relative;white-space:nowrap;padding:12px 2px;color:var(--muted);font-size:14px;font-weight:560}
+.tabs a[aria-current=true]{color:var(--action);font-weight:700}
+.tabs a[aria-current=true]::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--action);border-radius:2px}
+.panel,.tile,.rule,.table-wrap{background:#fff;border:1px solid var(--line);border-radius:13px}
+.panel{overflow:hidden}
+.panel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;flex-wrap:wrap}
+.panel-toolbar h2{font-size:15px;margin:0}
+.state-list{display:flex;gap:6px;flex-wrap:wrap}
+.state-list button,.secondary-button{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:#34515a;font-size:13px;cursor:pointer}
+.state-list button[aria-pressed=true]{color:#115c68;border-color:#a9d6dc;background:#eaf7f8;font-weight:650}
+.canvas{position:relative;display:grid;place-items:center;min-height:255px;padding:22px;background-color:#f6fafb;background-image:radial-gradient(#d5e3e6 1px,transparent 1px);background-size:15px 15px}
+.canvas[data-tall=true]{min-height:386px;align-items:start;padding-top:22px}
+.demo{display:grid;justify-items:center;gap:10px;min-width:0;max-width:100%}
+.result{color:var(--muted);font-size:12px;min-height:18px;margin:0;text-align:center}
+.preview-footer{padding:13px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-top:18px}
+.control{display:grid;gap:6px;color:var(--muted);font-size:13px}
+.control input,.control select{height:36px;border:1px solid var(--line);border-radius:7px;padding:0 9px;background:#fff;color:#17282d}
+.section{margin-top:32px}
+.tile-list,.rules,.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{padding:19px}
+.tile:hover{border-color:#a9d6dc;text-decoration:none}
+.tile strong{display:block;color:#17282d;font-size:16px}
+.tile p,.rule p{color:var(--muted);font-size:13px;margin:6px 0 0}
+.rule{padding:17px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
+td,th{padding:12px 14px;border-bottom:1px solid var(--line);white-space:normal}
+th{background:#f2f7f8;font-weight:650}
+tr:last-child td{border:0}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.code-block{position:relative;background:#132e35;color:#dfedee;border-radius:12px;overflow:hidden}
+.code-block .secondary-button{position:absolute;top:11px;right:12px;background:#24464f;color:#fff;border-color:#41616a}
+pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size:2}
+.swatch{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.swatch i{width:34px;height:34px;flex-shrink:0;border:1px solid #dce8ea;border-radius:7px}
+.swatch code{display:block;margin-top:5px;color:var(--muted)}
+.sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.his-button-sample{min-height:var(--his-controlHeight);padding:5px var(--his-buttonPaddingInline);border:0;border-radius:var(--his-radius);background:var(--his-brand);color:var(--his-inkInverse);font:400 var(--his-fontSize)/var(--his-lineHeight) var(--his-fontFamily);cursor:pointer}
+.his-button-sample:not(:disabled):hover,.his-button-sample[data-state=hover]{background:var(--his-brandHover)}
+.his-button-sample:not(:disabled):active,.his-button-sample[data-state=active]{background:var(--his-brandActive)}
+.his-button-sample:disabled{background:var(--his-brandDisabled);cursor:not-allowed}
+.his-date-field{position:relative;width:min(100%,var(--his-inputWidth))}
+.his-date-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;height:var(--his-controlHeight);padding:0 10px;border:1px solid var(--his-border);border-radius:var(--his-radius);background:#fff;color:var(--his-ink);font-size:var(--his-fontSize);text-align:left;cursor:pointer}
+.his-date-trigger[data-empty=true]{color:var(--his-placeholder)}
+.his-date-trigger:hover:not(:disabled),.his-date-trigger[aria-expanded=true]{border-color:var(--his-brand)}
+.his-date-trigger:disabled{background:var(--his-disabledSurface);color:var(--his-inkDisabled);cursor:not-allowed}
+.calendar-icon{display:inline-block;width:13px;height:13px;border:1px solid currentColor;border-radius:2px;position:relative}
+.calendar-icon::before{content:"";position:absolute;inset:3px 0 auto;border-top:1px solid}
+.calendar{background:#fff;border:.5px solid var(--his-border);border-radius:var(--his-popupRadius);box-shadow:var(--his-popupShadow);inline-size:min(var(--his-popupWidth),100%);padding:12px;font-size:var(--his-fontSize);color:var(--his-ink)}
+.calendar-header{display:grid;grid-template-columns:24px 1fr 1fr 24px;align-items:center;gap:8px;margin-bottom:12px}
+.calendar-header select{width:100%;height:32px;min-width:0;padding:0 5px;border:1px solid var(--his-border);background:white;border-radius:var(--his-radius);color:inherit;font-size:13px}
+.calendar-header button,.calendar-day{display:grid;place-items:center;min-height:24px;padding:0;background:transparent;border:0;border-radius:var(--his-radius);color:inherit;cursor:pointer}
+.calendar-header button:hover,.calendar-day:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--his-brand)}
+.calendar table{table-layout:fixed;text-align:center}
+.calendar td,.calendar th{border:0;padding:3px 0;background:transparent}
+.calendar td{height:30px}
+.calendar th{height:24px;color:var(--his-placeholder);font-weight:400}
+.calendar-day{width:var(--his-daySize);margin:auto}
+.calendar-day[data-outside=true]{color:var(--his-inkDisabled)}
+.calendar-day[aria-current=date]{background:var(--his-brandLight);color:var(--his-brand)}
+.calendar-day[aria-selected=true]{background:var(--his-brand);color:var(--his-inkInverse)}
+.calendar-day:disabled{cursor:not-allowed;background:var(--his-disabledSurface);color:var(--his-inkDisabled)}
+.date-clear{padding:4px 6px;border:0;color:var(--action);background:transparent;cursor:pointer;font-size:12px}
+#live-root .ant-picker{min-width:0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{padding:14px 20px;border-right:0;border-bottom:1px solid var(--line)}#navigation{display:flex;gap:4px 8px;flex-wrap:wrap;margin:8px 0 0}.nav-group,.nav-link small{display:none}.nav-link{font-size:13px;padding:7px 9px}.search{max-width:280px}main{padding-top:25px}.tabs{gap:16px;overflow:auto}.tiles,.tile-list,.rules{grid-template-columns:1fr}.topbar{height:54px}.top-actions{gap:12px}.panel-toolbar,.preview-footer{padding-inline:13px}.canvas{padding-inline:10px}}
+.runtime-button[data-visual=hover] .ant-btn-primary:not(:disabled){background:var(--his-brandHover);border-color:var(--his-brandHover)}
+.runtime-button[data-visual=active] .ant-btn-primary:not(:disabled){background:var(--his-brandActive);border-color:var(--his-brandActive)}
+.calendar td[aria-selected=true] .calendar-day{background:var(--his-brand);color:var(--his-inkInverse)}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="identity" href="#start"><span class="logo" aria-hidden="true">H</span><span>HIS <b>组件展厅</b></span></a>
+    <div class="top-actions"><span class="version">v0.1.0</span><a href="https://github.com/miki00/Aihys-design-system" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索组件" aria-label="搜索组件"><kbd>/</kbd></label>
+      <nav id="navigation" aria-label="组件导航"></nav>
+    </aside>
+    <main id="content"></main>
+  </div>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <script>
+const HIS_TOKENS = {"brand":"#1C8DA0","brandHover":"#3AA5B3","brandActive":"#12758B","brandDisabled":"#5DBDC6","brandLight":"#E8FFFF","ink":"rgba(21, 24, 25, 0.90)","secondary":"rgba(21, 24, 25, 0.60)","placeholder":"rgba(21, 24, 25, 0.40)","inkDisabled":"rgba(21, 24, 25, 0.26)","inkInverse":"rgba(255, 255, 255, 0.90)","border":"#DFE2E8","disabledSurface":"#EAEFF0","surface":"#FFFFFF","radius":6,"popupRadius":8,"controlHeight":32,"inputWidth":240,"popupWidth":280,"daySize":24,"fontSize":14,"lineHeight":22,"buttonPaddingInline":16,"popupShadow":"0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10)","fontFamily":"\"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif"};
+const HIS_CATALOG = {"schemaVersion":"1.0.0","package":"@aihys/his-ui","figma":"https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK","components":[{"id":"button","export":"Button","name":"按钮","group":"通用","summary":"触发保存、确认等主要操作，为当前任务提供明确的行动入口。","figmaNode":"22709:32356","scope":"浅色 · 主要 · 中尺寸 · 基础矩形 · 纯文字","states":[{"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},{"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},{"id":"active","label":"按下","node":"22709:33317","description":"指针按住时生效。"},{"id":"disabled","label":"禁用","node":"22709:33245","description":"操作条件未满足，阻止交互。"}],"rules":[["主操作","用于保存、确认等当前任务的主操作。同一操作区优先突出一个主按钮。"],["表单提交","提交表单时设置 htmlType='submit'。普通动作沿用默认的 button。"],["条件不足","传入 disabled，并就近说明解锁条件，例如「请先填写必填项」。"]],"props":[["children","string","必填","由业务传入操作文案。"],["disabled","boolean","false","阻止点击、键盘激活与表单提交。"],["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],["onClick","MouseEventHandler\u003cHTMLButtonElement>","—","处理动作回调。"]]},{"id":"date-picker","export":"DatePicker","name":"日期选择器","group":"输入","summary":"选择一个自然日，适用于日期筛选、排班和日期信息录入。","figmaNode":"30345:106262","scope":"浅色 · 单日期 · 中尺寸 · 无页脚","states":[{"id":"default","label":"默认","node":"36058:296424","description":"日期尚未填写。"},{"id":"open","label":"展开","node":"37035:305085","description":"展示单日期面板。"},{"id":"selected","label":"已选择","node":"36058:296432","description":"输入框显示已选日期。"},{"id":"disabled","label":"禁用","node":"36058:296421","description":"整个字段不可编辑。"},{"id":"restricted","label":"限制日期","node":"36381:297693","description":"按业务规则禁用部分日期。"}],"rules":[["选择单日","用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],["禁用与限制","整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],["表单与查询","表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],["本地化","中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]],"props":[["locale","'zh-CN' | 'en-US'","'zh-CN'","切换内置日历语言。"],["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],["disabled","boolean","false","禁用整个字段。"],["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]]}]};
+const { components, figma } = HIS_CATALOG;
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character]);
+const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
+const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
+const settings = { label: '保存', locale: 'zh-CN', state: 'default' };
+const runtime = () => typeof window.HISLiveDemo === 'function';
+const mount = (container, html) => { container.innerHTML = html; };
+const componentLink = (component) => '#' + component.id + '/states';
+const table = (columns, rows) => '<div class="table-wrap"><table><thead><tr>' +
+  columns.map((column) => '<th scope="col">' + escapeHtml(column) + '</th>').join('') +
+  '</tr></thead><tbody>' + rows.map((row) => '<tr>' + row.map((cell) =>
+    '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+const codeBlock = (value) => '<div class="code-block"><button type="button" class="secondary-button copy">复制</button><pre><code>' +
+  escapeHtml(value) + '</code></pre></div>';
+let page = '';
+let unmountLive;
+
+function announce(message) { $('#announcement').textContent = message; }
+
+function renderNavigation() {
+  const query = $('#search').value.trim().toLowerCase();
+  const visible = components.filter((item) => (item.export + ' ' + item.name + ' ' + item.group).toLowerCase().includes(query));
+  const entry = (name, id, href, extra = '') => '<a class="nav-link" href="' + href + '"' +
+    (page === id ? ' aria-current="page"' : '') + '>' + name + extra + '</a>';
+  const links = [];
+  if (!query) {
+    links.push('<p class="nav-group">开始使用</p>', entry('快速开始', 'start', '#start'), entry('设计变量', 'tokens', '#tokens'));
+  }
+  for (const group of new Set(visible.map((item) => item.group))) {
+    links.push('<p class="nav-group">' + group + '</p>');
+    for (const item of visible.filter((component) => component.group === group)) {
+      links.push(entry(item.name, item.id, componentLink(item), '<small>' + item.export + '</small>'));
+    }
+  }
+  if (!links.length) links.push('<p class="intro">没有匹配的组件</p>');
+  mount($('#navigation'), links.join(''));
+}
+
+function renderStart() {
+  const entries = components.map((item) => '<a class="tile" href="' + componentLink(item) +
+    '"><strong>' + item.name + ' · ' + item.export + '</strong><p>' + item.summary + '</p></a>').join('');
+  return '<p class="breadcrumb">文档 / 开始使用</p><h1>HIS 组件展厅</h1>' +
+    '<p class="intro">查看组件状态、业务使用条件与 React 接入代码。</p>' +
+    '<section class="section"><h2>试点组件</h2><div class="tile-list">' + entries + '</div></section>' +
+    '<section class="section"><h2>安装组件包</h2>' +
+    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz') +
+    '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
+}
+
+function renderTokens() {
+  const names = {
+    brand:'品牌主色', brandHover:'品牌悬停', brandActive:'品牌按下', brandDisabled:'品牌禁用',
+    brandLight:'品牌浅色', ink:'主要文字', secondary:'次要文字', placeholder:'占位文字',
+    inkDisabled:'禁用文字', inkInverse:'反色文字', border:'边框', disabledSurface:'禁用背景',
+  };
+  const palette = Object.entries(names).map(([key, label]) =>
+    '<div class="swatch"><i aria-hidden="true" style="background:' + HIS_TOKENS[key] + '"></i><span>' +
+    label + '<code>' + HIS_TOKENS[key] + '</code></span></div>').join('');
+  return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
+    '<p class="intro">HIS 浅色模式中，本次试点用到的视觉变量。</p><h2>颜色</h2><div class="swatches">' + palette + '</div>' +
+    '<section class="section"><h2>尺寸与排版</h2>' +
+    table(['用途','变量值'], [['控件圆角','6 px'],['面板圆角','8 px'],['中尺寸控件高度','32 px'],
+      ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
+}
+
+function getCode(component) {
+  if (component.id === 'button') {
+    const label = settings.label || '保存';
+    const jsxText = /^[^<>{}&]+$/.test(label) ? label : '{' + JSON.stringify(label) + '}';
+    const disabled = settings.state === 'disabled' ? ' disabled' : '';
+    return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+      'export function Example() {\n  return <Button' + disabled + '>' + jsxText + '</Button>;\n}';
+  }
+  const state = settings.state === 'disabled' ? '\n      disabled' :
+    settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
+    settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
+    settings.state === 'open' ? '\n      open' : '';
+  const needsDayjs = settings.state === 'selected';
+  return "import { DatePicker } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n" +
+    (needsDayjs ? "import dayjs from 'dayjs';\n" : '') +
+    '\nexport function Example() {\n  return (\n    <DatePicker\n      aria-label="就诊日期"\n      locale="' +
+    settings.locale + '"' + state + '\n      onChange={(_, date) => console.log(date)}\n    />\n  );\n}';
+}
+
+function previewPanel(component) {
+  const stateButtons = component.states.map((state) => '<button type="button" data-state-id="' + state.id +
+    '" aria-pressed="' + (settings.state === state.id) + '">' + state.label + '</button>').join('');
+  return '<section class="panel"><div class="panel-toolbar"><h2>交互预览</h2><div class="state-list" aria-label="组件状态">' +
+    stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
+    '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
+    '<div class="controls">' + (component.id === 'button' ?
+      '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' + escapeHtml(settings.label) + '"></label>' :
+      '<label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label>') +
+    '</div><section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
+}
+
+function renderComponent(component, tab) {
+  const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + component.id + '/' + key +
+    '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
+  const heading = '<p class="breadcrumb">组件 / ' + component.group + '</p><h1>' + component.name + ' <span>' + component.export +
+    '</span></h1><p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
+    '</p><a class="source" href="' + figmaLink(component.figmaNode) + '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>' +
+    '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
+  if (tab === 'usage') return heading + '<div class="rules">' + component.rules.map(([title, body]) =>
+    '<article class="rule"><h3>' + title + '</h3><p>' + escapeHtml(body) + '</p></article>').join('') + '</div>';
+  if (tab === 'code') return heading + '<h2>React 示例</h2>' + codeBlock(getCode(component)) +
+    '<section class="section"><h2>组件 API</h2>' + table(['属性','类型','默认值','说明'], component.props) + '</section>';
+  return heading + previewPanel(component);
+}
+
+function renderButton(container) {
+  mount(container, '<button type="button" class="his-button-sample" data-state="' + settings.state + '"' +
+    (settings.state === 'disabled' ? ' disabled' : '') + '>' + escapeHtml(settings.label || '保存') +
+    '</button><p class="result" role="status">可点击或通过键盘激活</p>');
+  let count = 0;
+  $('button', container).onclick = () => { $('.result', container).textContent = '已触发 ' + (++count) + ' 次'; };
+}
+
+function renderDate(container) {
+  const english = settings.locale === 'en-US';
+  const locale = settings.locale;
+  const restricted = settings.state === 'restricted';
+  const disabled = settings.state === 'disabled';
+  const today = new Date();
+  const dateKey = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0')).join('-');
+  const label = (date) => date.toLocaleDateString(locale, { month:'long', year:'numeric', day:'numeric' });
+  const chosen = new Date(2026, 11, 15);
+  let visible = new Date(2026, 11, 1);
+  let selected = settings.state === 'selected' ? chosen : null;
+  let open = settings.state === 'open' || restricted;
+  const isUnselectable = (date) => restricted && (date.getDay() === 0 || date.getDay() === 6);
+
+  function display(focus) {
+    const placeholder = english ? 'Select date' : '请选择日期';
+    mount(container, '<div class="his-date-field"><button class="his-date-trigger" data-empty="' + !selected + '" aria-expanded="' +
+      open + '" aria-controls="calendar-panel" type="button"' + (disabled ? ' disabled' : '') + '><span>' +
+      (selected ? dateKey(selected) : placeholder) + '</span><i class="calendar-icon" aria-hidden="true"></i></button></div>' +
+      '<div id="calendar-panel"' + (open ? ' class="calendar"' : ' hidden') + '></div>' +
+      (selected && !disabled ? '<button type="button" class="date-clear">' + (english ? 'Clear date' : '清空日期') + '</button>' : '') +
+      '<p class="result" role="status">' + (selected ? '已选 ' + dateKey(selected) : (restricted ? '周六、周日不可选' : '')) + '</p>');
+    $('#canvas').dataset.tall = open;
+    const trigger = $('.his-date-trigger', container);
+    trigger.onclick = () => { open = !open; display(open ? 'date' : 'trigger'); };
+    trigger.onkeydown = (event) => {
+      if (event.key === 'ArrowDown' && !disabled) { event.preventDefault(); open = true; display('date'); }
+    };
+    const clear = $('.date-clear', container);
+    if (clear) clear.onclick = () => { selected = null; display('trigger'); };
+    if (open) paintCalendar(focus);
+    if (focus === 'trigger') trigger.focus();
+  }
+
+  function paintCalendar(focus) {
+    const year = visible.getFullYear();
+    const month = visible.getMonth();
+    const monthStart = new Date(year, month, 1);
+    const offset = (monthStart.getDay() + (english ? 0 : 6)) % 7;
+    const week = english ? ['Su','Mo','Tu','We','Th','Fr','Sa'] : ['一','二','三','四','五','六','日'];
+    const monthText = (index) => new Date(year, index).toLocaleDateString(locale, { month:'short' });
+    const panel = $('#calendar-panel', container);
+    const options = (items, active, naming) => items.map((item) => '<option value="' + item + '"' +
+      (active === item ? ' selected' : '') + '>' + escapeHtml(naming(item)) + '</option>').join('');
+    const rows = Array.from({ length: 6 }, (_, row) => '<tr>' + Array.from({ length: 7 }, (_, column) => {
+      const date = new Date(year, month, row * 7 + column - offset + 1);
+      const key = dateKey(date);
+      return '<td role="gridcell" aria-selected="' + (selected !== null && dateKey(selected) === key) +
+        '"><button type="button" tabindex="-1" class="calendar-day" aria-label="' + label(date) + '" data-date="' + key +
+        '" data-outside="' + (date.getMonth() !== month) + '"' + (dateKey(today) === key ? ' aria-current="date"' : '') +
+        (isUnselectable(date) ? ' disabled' : '') + '>' + date.getDate() + '</button></td>';
+    }).join('') + '</tr>').join('');
+    mount(panel, '<div class="calendar-header"><button type="button" data-step="-1" aria-label="' +
+      (english ? 'Previous month' : '上个月') + '">‹</button><select data-pick="year" aria-label="' +
+      (english ? 'Year' : '年份') + '">' + options(Array.from({ length: 41 }, (_, i) => year - 20 + i), year, String) +
+      '</select><select data-pick="month" aria-label="' + (english ? 'Month' : '月份') + '">' +
+      options(Array.from({ length: 12 }, (_, i) => i), month, monthText) + '</select><button type="button" data-step="1" aria-label="' +
+      (english ? 'Next month' : '下个月') + '">›</button></div><table role="grid" aria-label="' +
+      (english ? 'Calendar' : '日历') + '"><thead><tr>' + week.map((day) => '<th scope="col">' + day +
+      '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>');
+    const parse = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+    const dateButton = (key) => panel.querySelector('[data-date="' + key + '"]:not(:disabled)');
+    const preferred = typeof focus === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(focus) ? dateButton(focus) : null;
+    const firstEnabled = preferred || (selected && dateButton(dateKey(selected))) ||
+      dateButton(dateKey(today)) || $('.calendar-day[data-outside=false]:not(:disabled)', panel);
+    if (firstEnabled) firstEnabled.tabIndex = 0;
+    for (const button of panel.querySelectorAll('[data-step]')) {
+      button.onclick = () => { visible = new Date(year, month + Number(button.dataset.step), 1); display(button.dataset.step); };
+    }
+    $('[data-pick=year]', panel).onchange = (event) => { visible = new Date(Number(event.target.value), month, 1); display('year'); };
+    $('[data-pick=month]', panel).onchange = (event) => { visible = new Date(year, Number(event.target.value), 1); display('month'); };
+    panel.onclick = (event) => {
+      const button = event.target.closest('[data-date]');
+      if (button && !button.disabled) { selected = parse(button.dataset.date); open = false; display('trigger'); }
+    };
+    panel.onkeydown = (event) => {
+      if (event.key === 'Escape') { open = false; display('trigger'); return; }
+      const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[event.key];
+      if (!step || !event.target.dataset.date) return;
+      event.preventDefault();
+      const target = parse(event.target.dataset.date);
+      target.setDate(target.getDate() + step);
+      for (let i = 0; i < 7 && isUnselectable(target); i++) target.setDate(target.getDate() + Math.sign(step));
+      visible = new Date(target.getFullYear(), target.getMonth(), 1);
+      display(dateKey(target));
+    };
+    if (focus === 'date' || preferred) firstEnabled?.focus();
+    if (focus === '-1' || focus === '1') $('[data-step="' + focus + '"]', panel)?.focus();
+    if (focus === 'year' || focus === 'month') $('[data-pick="' + focus + '"]', panel)?.focus();
+  }
+  display();
+}
+
+function renderDemo(component) {
+  unmountLive?.();
+  unmountLive = undefined;
+  const state = component.states.find((entry) => entry.id === settings.state);
+  $('#state-description').textContent = state.description;
+  $('#state-source').href = figmaLink(state.node);
+  $('#canvas').dataset.tall = component.id === 'date-picker' && state.id !== 'disabled';
+  for (const control of document.querySelectorAll('[data-state-id]')) {
+    control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
+  }
+  if (runtime()) {
+    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
+  } else if (component.id === 'button') {
+    renderButton($('#demo'));
+  } else {
+    renderDate($('#demo'));
+  }
+  mount($('#state-code'), codeBlock(getCode(component)));
+}
+
+function route() {
+  unmountLive?.();
+  unmountLive = undefined;
+  const [requested, active] = location.hash.slice(1).split('/');
+  const component = components.find((item) => item.id === requested);
+  const tab = Object.hasOwn(sections, active) ? active : 'states';
+  const next = component?.id || (requested === 'tokens' ? 'tokens' : 'start');
+  if (next !== page) settings.state = 'default';
+  page = next;
+  renderNavigation();
+  const title = component ? component.name + ' · HIS 组件展厅' : 'HIS 组件展厅';
+  document.title = title;
+  const content = $('#content');
+  mount(content, component ? renderComponent(component, tab) : page === 'tokens' ? renderTokens() : renderStart());
+  if (!component || tab !== 'states') return;
+  const locale = $('#control-locale');
+  if (locale) locale.value = settings.locale;
+  content.querySelector('.state-list').onclick = (event) => {
+    const button = event.target.closest('[data-state-id]');
+    if (button) { settings.state = button.dataset.stateId; renderDemo(component); }
+  };
+  $('#control-label')?.addEventListener('input', (event) => { settings.label = event.target.value; renderDemo(component); });
+  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDemo(component); });
+  renderDemo(component);
+}
+
+$('#search').addEventListener('input', renderNavigation);
+document.addEventListener('keydown', (event) => {
+  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) {
+    event.preventDefault();
+    $('#search').focus();
+  }
+});
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('button.copy');
+  if (!button) return;
+  const code = button.parentElement.querySelector('code');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    button.textContent = '已复制';
+    announce('代码已复制');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    button.textContent = '已选中';
+    announce('代码已选中，可按系统复制快捷键');
+  }
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('his-live-ready', route);
+route();
+
+</script>
+</body>
+</html>

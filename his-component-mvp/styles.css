@@ -1,0 +1,18 @@
+.his-date-input { inline-size: 240px; max-inline-size: 100%; }
+.his-date-popup .ant-picker-panel-container {
+  border-radius: 8px;
+  border: .5px solid #dfe2e8;
+  box-shadow: 0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);
+}
+.his-date-popup .ant-picker-date-panel { inline-size: 279px; }
+.his-date-popup .ant-picker-date-panel .ant-picker-header { border-block-end: 0; }
+.his-date-popup .ant-picker-date-panel .ant-picker-content th { color: rgba(21,24,25,.40); }
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-inner { border-radius: 6px; }
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner {
+  background: #e8ffff;
+  color: #1c8da0;
+}
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-today .ant-picker-cell-inner::before { border: 0; }
+.his-date-popup .ant-picker-date-panel .ant-picker-cell-in-view:not(.ant-picker-cell-selected):not(.ant-picker-cell-disabled):hover .ant-picker-cell-inner {
+  box-shadow: inset 0 0 0 1px #1c8da0;
+}
