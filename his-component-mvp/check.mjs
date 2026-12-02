@@ -92,5 +92,23 @@ test('offline review file has a browser script, catalog and tokens, with no exte
   assert.doesNotThrow(() => new Script(match[1]));
   assert.ok(artifact.includes('--his-brand:' + tokens.brand));
   assert.ok(artifact.includes('HIS_CATALOG = '));
+  assert.ok(artifact.includes('HIS_COLOR_DESIGN = '));
   assert.doesNotMatch(artifact, /<script[^>]+src=|<link[^>]+stylesheet/);
+});
+
+test('the color reference keeps Figma aliases and runtime color tokens consistent', () => {
+  const { source, families, text, inverse } = json('color-design.json');
+  assert.equal(source.mode, 'light');
+  assert.deepEqual(families.map(({ id }) => id), ['brand', 'success', 'warning', 'error']);
+  for (const { steps, roles } of families) {
+    assert.deepEqual(steps.map(({ level }) => level), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (const role of roles) {
+      const step = steps.find(({ name }) => name === role.alias);
+      assert.equal(role.value, step?.value, role.name);
+    }
+  }
+  assert.equal(families[0].roles[0].value, tokens.brand);
+  assert.deepEqual(text.slice(0, 4).map(({ value }) => value), [tokens.ink, tokens.secondary, tokens.placeholder, tokens.inkDisabled]);
+  assert.equal(text.find(({ name }) => name === '--td-text-color-anti').value, tokens.surface);
+  assert.equal(inverse[0].value, tokens.inkInverse);
 });

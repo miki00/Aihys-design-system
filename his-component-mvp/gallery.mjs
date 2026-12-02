@@ -50,21 +50,67 @@ function renderStart() {
     '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
 }
 
+function colorInk(hex) {
+  const channels = hex.slice(1).match(/../g).map((part) => parseInt(part, 16) / 255);
+  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  return luminance > 0.179 ? '#0A1011' : '#FFFFFF';
+}
+
+function colorFeature(family, primary = false) {
+  const token = family.roles[0];
+  return '<div class="color-feature' + (primary ? ' color-feature--primary' : '') +
+    '" style="--swatch:' + token.value + ';--swatch-ink:' + colorInk(token.value) + '">' +
+    '<div class="color-feature-heading"><strong>' + escapeHtml(family.label) + '</strong><code>' +
+    escapeHtml(token.value) + '</code></div><div class="color-feature-meta"><code>' +
+    escapeHtml(token.name) + '</code><p>' + escapeHtml(family.usage) + '</p></div></div>';
+}
+
+function colorRamp(family) {
+  return '<ol class="color-ramp" aria-label="' + escapeHtml(family.label) + '色阶">' +
+    family.steps.map((step) =>
+      '<li title="' + escapeHtml(step.name) + '"><span class="color-ramp-paint" style="--swatch:' +
+      step.value + '"></span><div class="color-ramp-caption"><span>' + step.level +
+      '</span><code>' + step.value + '</code></div></li>',
+    ).join('') + '</ol>';
+}
+
+function colorRoleTable(family) {
+  return '<details class="color-details"><summary>查看' + escapeHtml(family.label) + '语义变量</summary>' +
+    table(['用途', '语义变量', '引用色阶', '色值'],
+      family.roles.map((item) => [item.label, item.name, item.alias, item.value])) + '</details>';
+}
+
+function colorTextCards(items, dark = false) {
+  return '<div class="text-color-grid' + (dark ? ' text-color-grid--inverse' : '') + '">' +
+    items.map((item) => '<article class="text-color-card"><div class="text-color-sample" aria-hidden="true" style="--swatch:' +
+      escapeHtml(item.value) + '">Aa</div><div class="text-color-meta"><h4>' + escapeHtml(item.label) +
+      '</h4><code class="text-color-value">' + escapeHtml(item.value) + '</code><code class="text-color-token">' +
+      escapeHtml(item.name) + '</code></div></article>').join('') + '</div>';
+}
+
 function renderTokens() {
-  const names = {
-    brand:'品牌主色', brandHover:'品牌悬停', brandActive:'品牌按下', brandDisabled:'品牌禁用',
-    brandLight:'品牌浅色', ink:'主要文字', secondary:'次要文字', placeholder:'占位文字',
-    inkDisabled:'禁用文字', inkInverse:'反色文字', border:'边框', disabledSurface:'禁用背景',
-    buttonNeutral:'按钮中性填充', buttonSurfaceHover:'浅色悬停填充', buttonNeutralActive:'中性按下填充',
-    buttonDanger:'危险默认', buttonDangerHover:'危险悬停', buttonDangerActive:'危险按下',
-    buttonDangerDisabled:'危险禁用', buttonGhostHover:'反白悬停填充', buttonGhostActive:'反白按下填充',
-    buttonInverseDisabled:'反白禁用文字与描边',
-  };
-  const palette = Object.entries(names).map(([key, label]) =>
-    '<div class="swatch"><i aria-hidden="true" style="background:' + HIS_TOKENS[key] + '"></i><span>' +
-    label + '<code>' + HIS_TOKENS[key] + '</code></span></div>').join('');
+  const { source, families, text, inverse, neutral } = HIS_COLOR_DESIGN;
+  const [brand, ...secondary] = families;
+  const neutralCards = neutral.map((item) => '<div class="neutral-color"><span aria-hidden="true" style="--swatch:' +
+    item.value + '"></span><div><strong>' + escapeHtml(item.label) + '</strong><code>' + item.value +
+    '</code><small>' + escapeHtml(item.name) + '</small></div></div>').join('');
   return '<p class="breadcrumb">文档 / 设计变量</p><h1>设计变量 <span>Tokens</span></h1>' +
-    '<p class="intro">HIS 浅色模式中，本次试点用到的视觉变量。</p><h2>颜色</h2><div class="swatches">' + palette + '</div>' +
+    '<p class="intro">HIS 浅色主题的色彩、尺寸与排版变量。</p>' +
+    '<div class="color-sources"><a href="' + figmaLink(source.palette) + '" target="_blank" rel="noreferrer">Figma 浅色色板 ↗</a>' +
+    '<a href="' + figmaLink(source.semantics) + '" target="_blank" rel="noreferrer">Figma 语义变量 ↗</a></div>' +
+    '<div class="color-reference"><section class="color-section" aria-labelledby="brand-colors"><h2 id="brand-colors">主色</h2>' +
+    colorFeature(brand, true) + colorRamp(brand) + colorRoleTable(brand) + '</section>' +
+    '<section class="color-section" aria-labelledby="functional-colors"><h2 id="functional-colors">辅助色</h2>' +
+    '<div class="color-functional-grid">' + secondary.map((family) => colorFeature(family)).join('') + '</div>' +
+    secondary.map((family) => '<div class="color-family-row"><h3>' + escapeHtml(family.label) +
+      '色阶</h3>' + colorRamp(family) + colorRoleTable(family) + '</div>').join('') +
+    '<details class="color-details neutral-details"><summary>中性底色与边框</summary><div class="neutral-color-grid">' +
+    neutralCards + '</div></details></section>' +
+    '<section class="color-section" aria-labelledby="text-colors"><h2 id="text-colors">文本色</h2>' +
+    '<h3>常用文字与图标</h3>' + colorTextCards(text.slice(0, 4)) +
+    '<h3>反色文字与反白样式</h3>' + colorTextCards([text[4], ...inverse], true) +
+    '<h3>品牌、链接与水印</h3>' + colorTextCards(text.slice(5)) + '</section></div>' +
     '<section class="section"><h2>按钮尺寸</h2>' +
     table(['尺寸','高度','字号 / 行高','图标尺寸','图标间距','横向内距'],
       Object.entries(buttonDesign.geometry).map(([key, value]) => [buttonDesign.options.size[key], value.height + ' px',

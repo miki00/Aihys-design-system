@@ -96,6 +96,7 @@ export function AppointmentFilters() {
 | `figma-inventory.json` | Figma 页面与组件集数量的只读盘点 |
 | `catalog.json` | 组件、状态、使用条件、API 与 Figma 节点的结构化索引 |
 | `tokens.js`、`styles.css` | HIS 主题、按钮状态样式和日期面板局部样式 |
+| `color-design.json` | Figma 浅色色阶、语义变量及文字色的来源映射 |
 | `button-design.js`、`button-icons.json` | 按钮变体映射、变量来源和展厅示例图标 |
 | `components.js`、`components.d.ts` | 可安装的 React 导出及类型 |
 | `gallery.*`、`live.jsx` | 展厅界面与 React 演示入口 |
