@@ -27,30 +27,38 @@ jobs:
       - run: npm pack
       - name: Verify installation in a fresh React project
         run: |
-          archive="$PWD/aihys-his-ui-0.1.0.tgz"
+          archive="$PWD/aihys-his-ui-$(node -p 'require("./package.json").version').tgz"
           consumer="$(mktemp -d)"
           cd "$consumer"
           npm init -y > /dev/null
-          npm install --no-audit --no-fund "$archive" react@18.3.1 react-dom@18.3.1 antd@5.29.3 dayjs@1.11.21
+          npm install --no-audit --no-fund "$archive" react@18.3.1 react-dom@18.3.1 tdesign-react@1.19.0 antd@4.17.4 dayjs@1.11.21
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import { createElement as h } from 'react';
           import { renderToStaticMarkup } from 'react-dom/server';
           import { Button, DatePicker } from '@aihys/his-ui';
+          import { createRequire } from 'node:module';
+          const require = createRequire(import.meta.url);
+          const { Button: LegacyButton } = require('antd');
           const markup = renderToStaticMarkup(h('div', null,
+            h(LegacyButton, null, '原有按钮'),
             h(Button, { disabled: true }, '保存'),
+            h(Button, { loading: true, htmlType: 'submit' }, '提交中'),
             h(DatePicker, { 'aria-label': '就诊日期' }),
             h(DatePicker, { locale: 'en-US', 'aria-label': 'Appointment date' }),
           ));
           assert.match(markup, /disabled=""/);
+          assert.match(markup, /class="ant-btn[^"]*"/);
+          assert.match(markup, /his-button t-button/);
+          assert.match(markup, /aria-busy="true"/);
           assert.match(markup, /保存/);
           assert.match(markup, /请选择日期/);
           assert.match(markup, /Select date/);
           NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: aihys-his-ui-0.1.0
-          path: his-component-mvp/aihys-his-ui-0.1.0.tgz
+          name: aihys-his-ui-tdesign
+          path: his-component-mvp/aihys-his-ui-*.tgz
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
