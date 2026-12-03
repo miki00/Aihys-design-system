@@ -1,4 +1,4 @@
-import type { ForwardRefExoticComponent, MouseEventHandler, ReactNode, RefAttributes } from 'react';
+import type { AriaAttributes, ForwardRefExoticComponent, MouseEventHandler, ReactNode, RefAttributes } from 'react';
 
 type ButtonTheme = 'primary' | 'default' | 'danger';
 
@@ -14,6 +14,9 @@ type ButtonContent =
 export type ButtonProps = ButtonAppearance & ButtonContent & {
   size?: 'small' | 'medium' | 'large';
   'aria-label'?: string;
+  'aria-haspopup'?: AriaAttributes['aria-haspopup'];
+  'aria-expanded'?: AriaAttributes['aria-expanded'];
+  'aria-current'?: AriaAttributes['aria-current'];
   disabled?: boolean;
   loading?: boolean;
   htmlType?: 'button' | 'submit' | 'reset';

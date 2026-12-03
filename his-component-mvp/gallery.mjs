@@ -15,11 +15,17 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const buttonSections = [
-  ...buttonExamples.map(({ id, title }) => ({ id, title, anchor: 'button-example-' + id })),
-  { id: 'usage', title: sections.usage, anchor: 'button-usage' },
-  { id: 'code', title: sections.code, anchor: 'button-code' },
-];
+const exampleGroups = { button: buttonExamples, switch: switchExamples, ...galleryComponentExamples };
+
+function componentSections(id) {
+  return [
+    ...exampleGroups[id].map(({ id: exampleId, title }) => ({
+      id: exampleId, title, anchor: id + '-example-' + exampleId,
+    })),
+    { id: 'usage', title: sections.usage, anchor: id + '-usage' },
+    { id: 'code', title: sections.code, anchor: id + '-code' },
+  ];
+}
 const settings = { locale: 'zh-CN', state: 'default' };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
@@ -37,7 +43,7 @@ const jsxSyntax = new RegExp([
 ].map((pattern) => pattern.source).join('|'), 'g');
 let page = '';
 let unmountLive;
-let buttonOutline;
+let componentOutline;
 
 function highlightJSX(source) {
   let end = 0;
@@ -243,14 +249,19 @@ function renderComponent(component, entry, tab) {
   const heading = componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.label) + '</h1>';
   const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
     '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
-  if (component.id === 'button') {
+  const id = component.id;
+  if (Object.hasOwn(exampleGroups, id)) {
+    const [examples, exampleCode] = id === 'button' ? [renderButtonExamples(), basicButtonCode]
+      : id === 'switch' ? [renderSwitchExamples(), basicSwitchCode]
+      : [renderGalleryComponentExamples(component), galleryComponentCode(component, exampleGroups[id][0])];
     return '<div class="button-page"><div class="button-page-intro">' + heading +
-      '<p class="intro button-intro">' + component.summary + source + '</p></div>' + renderButtonOutline() +
-      '<div class="button-page-content">' + renderButtonExamples() +
-      '<section class="section button-doc-section" aria-labelledby="button-usage"><h2 id="button-usage" tabindex="-1">' + sections.usage + '</h2>' +
-      renderRules(component) + '</section>' +
-      '<section class="section button-doc-section" aria-labelledby="button-code"><h2 id="button-code" tabindex="-1">' + sections.code + '</h2>' +
-      '<h3>React 示例</h3>' + codeBlock(basicButtonCode) +
+      '<p class="intro button-intro">' + component.summary + source + '</p></div>' + renderComponentOutline(component) +
+      '<div class="button-page-content">' + examples +
+      '<section class="section button-doc-section" aria-labelledby="' + id + '-usage"><h2 id="' + id +
+      '-usage" tabindex="-1">' + sections.usage + '</h2>' + renderRules(component) + '</section>' +
+      '<section class="section button-doc-section" aria-labelledby="' + id + '-code"><h2 id="' + id +
+      '-code" tabindex="-1">' + sections.code + '</h2>' +
+      '<h3>React 示例</h3>' + codeBlock(exampleCode) +
       '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) + '</section></div></div>';
   }
   const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + entry.name + '/' + key +
@@ -304,18 +315,97 @@ function renderButtonExamples() {
     codeBlock(buttonExampleCode(group)) + '</details></div></section>').join('');
 }
 
-function renderButtonOutline() {
-  return '<nav class="button-outline" aria-label="Button 页面目录"><ul>' + buttonSections.map(({ id, title }) =>
-    '<li><a href="#HysButton/' + id + '" data-button-section="' + id + '">' + escapeHtml(title) + '</a></li>'
+const switchImports = "import { Switch } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n";
+const basicSwitchCode = "import { useState } from 'react';\n" + switchImports +
+  'export function Example() {\n  const [checked, setChecked] = useState(false);\n' +
+  '  return <Switch aria-label="消息提醒" checked={checked} onChange={setChecked} />;\n}';
+
+function switchExampleCode({ examples }) {
+  const jsx = examples.map(({ name, defaultChecked, size, label, loading, disabled }) =>
+    '      <Switch aria-label=' + JSON.stringify(name) +
+    (defaultChecked ? ' defaultChecked' : '') + (size ? ' size="' + size + '"' : '') +
+    (label ? ' label="' + label + '"' : '') + (loading ? ' loading' : '') + (disabled ? ' disabled' : '') + ' />',
+  );
+  return switchImports + 'export function Example() {\n  return (\n    <>\n' +
+    jsx.join('\n') + '\n    </>\n  );\n}';
+}
+
+function renderSwitchExamples() {
+  return switchExamples.map((group) => {
+    const anchor = 'switch-example-' + group.id;
+    const specimens = group.examples.map(({ name, defaultChecked, size, label, loading, disabled }) =>
+      '<div class="switch-specimen" data-switch-sample><button type="button" class="his-switch" role="switch"' +
+      ' aria-label="' + escapeHtml(name) + '" aria-checked="' + defaultChecked + '" data-size="' + (size ?? 'medium') +
+      '" data-label="' + (label ?? 'none') + '"' + (loading ? ' aria-busy="true"' : '') +
+      (disabled || loading ? ' disabled' : '') + '></button></div>',
+    ).join('');
+    return '<section class="section button-example" aria-labelledby="' + anchor + '">' +
+      '<h2 id="' + anchor + '" tabindex="-1">' + escapeHtml(group.title) + '</h2>' +
+      '<div class="button-example-panel"><div class="button-example-preview switch-example-preview">' +
+      specimens + '</div><details class="button-example-code"><summary>代码<span class="code-chevron" aria-hidden="true"></span></summary>' +
+      codeBlock(switchExampleCode(group)) + '</details></div></section>';
+  }).join('');
+}
+
+function mountOfflineSwitchExamples(container) {
+  container.onclick = (event) => {
+    const control = event.target.closest('button.his-switch');
+    if (!control || control.disabled) return;
+    control.setAttribute('aria-checked', String(control.getAttribute('aria-checked') === 'false'));
+  };
+  return () => { container.onclick = null; };
+}
+
+function galleryComponentCode(component, { examples }) {
+  const name = component.export;
+  const lines = examples.map(({ sampleLabel, withIcon, withPrefix, ...props }) => {
+    if (withIcon) props.items = props.items.map((item) => ({ ...item, icon: null }));
+    const pairs = Object.entries(props).filter(([key]) => key !== 'label' || name !== 'Dropdown');
+    const attributes = pairs.map(([key, value]) => {
+      if (typeof value === 'string') return key + '=' + JSON.stringify(value);
+      if (value === true) return key;
+      let expression = JSON.stringify(value, null, 2);
+      if (key === 'items' && withIcon) {
+        expression = expression.replaceAll('"icon": null', 'icon: <span className="his-dropdown-home" />');
+      }
+      return key + '={' + expression + '}';
+    });
+    if (withPrefix) attributes.push('prefixIcon={<span className="his-cascader-user" />}');
+    const start = '      <' + name + ' ' + attributes.join(' ');
+    return name === 'Dropdown' ? start + '>' + props.label + '</Dropdown>' : start + ' />';
+  });
+  return "import { " + name + " } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+    'export function Example() {\n  return (\n    <>\n' + lines.join('\n') + '\n    </>\n  );\n}';
+}
+
+function renderGalleryComponentExamples(component) {
+  return exampleGroups[component.id].map((group) => {
+    const anchor = component.id + '-example-' + group.id;
+    const hosts = group.examples.map(({ sampleLabel }) => '<div class="gallery-component-sample">' +
+      (sampleLabel ? '<span class="gallery-sample-label">' + escapeHtml(sampleLabel) + '</span>' : '') +
+      '<div data-gallery-sample></div></div>').join('');
+    return '<section class="section button-example" aria-labelledby="' + anchor + '">' +
+      '<h2 id="' + anchor + '" tabindex="-1">' + escapeHtml(group.title) + '</h2>' +
+      '<div class="button-example-panel"><div class="button-example-preview gallery-component-preview">' + hosts +
+      '</div><details class="button-example-code"><summary>代码<span class="code-chevron" aria-hidden="true"></span></summary>' +
+      codeBlock(galleryComponentCode(component, group)) + '</details></div></section>';
+  }).join('');
+}
+
+function renderComponentOutline({ id, directoryName, export: name }) {
+  return '<nav class="button-outline" aria-label="' + name + ' 页面目录"><ul>' + componentSections(id).map((section) =>
+    '<li><a href="#' + directoryName + '/' + section.id + '" data-' + id + '-section="' + section.id + '">' +
+    escapeHtml(section.title) + '</a></li>',
   ).join('') + '</ul></nav>';
 }
 
-function mountButtonOutline(content) {
+function mountComponentOutline(content, componentId) {
   const outline = $('.button-outline', content);
   if (!outline) return;
   const topbar = $('.topbar');
-  const entries = buttonSections.map(({ id, anchor }) => ({
-    id, heading: $('#' + anchor, content), link: $('[data-button-section="' + id + '"]', outline),
+  const attribute = 'data-' + componentId + '-section';
+  const entries = componentSections(componentId).map(({ id, anchor }) => ({
+    id, heading: $('#' + anchor, content), link: $('[' + attribute + '="' + id + '"]', outline),
   }));
   let current;
   let frame;
@@ -349,11 +439,11 @@ function mountButtonOutline(content) {
   }
 
   outline.addEventListener('click', (event) => {
-    const link = event.target.closest('[data-button-section]');
+    const link = event.target.closest('[' + attribute + ']');
     if (link && link.getAttribute('href') === location.hash && event.button === 0 &&
         !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      reveal(link.dataset.buttonSection);
+      reveal(link.getAttribute(attribute));
     }
   });
   window.addEventListener('scroll', scheduleSync, { passive: true });
@@ -516,14 +606,14 @@ function route(event) {
   const component = documented.get(entry?.name);
   const tab = Object.hasOwn(sections, active) ? active : 'states';
   const next = entry?.name ?? (requested === 'tokens' ? 'tokens' : 'start');
-  if (event?.type === 'hashchange' && next === page && buttonOutline) {
-    if (!buttonOutline.reveal(active)) window.scrollTo({ top: 0 });
+  if (event?.type === 'hashchange' && next === page && componentOutline) {
+    if (!componentOutline.reveal(active)) window.scrollTo({ top: 0 });
     return;
   }
   unmountLive?.();
   unmountLive = undefined;
-  buttonOutline?.dispose();
-  buttonOutline = undefined;
+  componentOutline?.dispose();
+  componentOutline = undefined;
   if (next !== page) settings.state = 'default';
   page = next;
   renderNavigation();
@@ -536,6 +626,14 @@ function route(event) {
     mount(content, page === 'tokens' ? renderTokens() : renderStart());
   }
   if (!component) return;
+  if (component.id === 'switch') {
+    unmountLive = typeof window.HISLiveSwitchExamples === 'function'
+      ? window.HISLiveSwitchExamples(content, switchExamples.flatMap(({ examples }) => examples))
+      : mountOfflineSwitchExamples(content);
+    componentOutline = mountComponentOutline(content, component.id);
+    componentOutline?.reveal(active);
+    return;
+  }
   if (component.id === 'button') {
     if (typeof window.HISLiveButtonExamples === 'function') {
       const samples = buttonExamples.flatMap(({ examples }) => examples.map(buttonDemoSettings));
@@ -543,8 +641,14 @@ function route(event) {
     } else {
       unmountLive = mountOfflineButtonLoading(content);
     }
-    buttonOutline = mountButtonOutline(content);
-    buttonOutline?.reveal(active);
+    componentOutline = mountComponentOutline(content, component.id);
+    componentOutline?.reveal(active);
+    return;
+  }
+  if (Object.hasOwn(galleryComponentExamples, component.id)) {
+    unmountLive = window.HISLiveGalleryExamples?.(content, component.id, exampleGroups[component.id].flatMap(({ examples }) => examples));
+    componentOutline = mountComponentOutline(content, component.id);
+    componentOutline?.reveal(active);
     return;
   }
   if (tab !== 'states') return;
@@ -600,4 +704,7 @@ document.addEventListener('click', async (event) => {
 });
 window.addEventListener('hashchange', route);
 window.addEventListener('his-live-ready', route);
+window.addEventListener('his-gallery-components-ready', () => {
+  if (Object.hasOwn(galleryComponentExamples, documented.get(page)?.id)) route();
+});
 route();

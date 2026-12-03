@@ -1,9 +1,10 @@
+import { mountGalleryExamples } from './gallery-components.jsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import dayjs from 'dayjs';
 import './styles.css';
-import { Button, DatePicker } from './components.js';
+import { Button, DatePicker, Switch } from './components.js';
 import { buttonLoadingDemoDuration } from './UI-PC/Components/通用组件/HysButton/button-examples.js';
 
 function LiveButton({ label, button, glyphUrl, iconOnly, disabled, loading, demoLoad }) {
@@ -58,4 +59,16 @@ window.HISLiveButtonExamples = (container, samples) => {
   root.render(portals);
   return () => root.unmount();
 };
+window.HISLiveSwitchExamples = (container, samples) => {
+  const hosts = Array.from(container.querySelectorAll('[data-switch-sample]'));
+  const root = createRoot(document.createElement('div'));
+  const portals = hosts.map((host, index) => {
+    const { name, ...props } = samples[index];
+    host.replaceChildren();
+    return createPortal(<Switch {...props} aria-label={name} />, host, String(index));
+  });
+  root.render(portals);
+  return () => root.unmount();
+};
+window.HISLiveGalleryExamples = mountGalleryExamples;
 window.dispatchEvent(new Event('his-live-ready'));

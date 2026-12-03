@@ -26,3 +26,12 @@ export interface DatePickerRef {
 }
 
 export declare const DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<DatePickerRef>>;
+
+export { Switch } from './UI-PC/Components/数据录入/HysSwitch/index.js';
+export type { SwitchProps } from './UI-PC/Components/数据录入/HysSwitch/index.js';
+export { Dropdown } from './UI-PC/Components/导航组件/HysDropdown/index.js';
+export type { DropdownProps, DropdownOption } from './UI-PC/Components/导航组件/HysDropdown/index.js';
+export { Pagination } from './UI-PC/Components/导航组件/HysPagination/index.js';
+export type { PaginationProps, PaginationPageInfo } from './UI-PC/Components/导航组件/HysPagination/index.js';
+export { Cascader } from './UI-PC/Components/数据录入/HysCascader/index.js';
+export type { CascaderProps } from './UI-PC/Components/数据录入/HysCascader/index.js';

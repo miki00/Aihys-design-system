@@ -195,3 +195,30 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
 @media(max-width:760px){:root{--sidebar-inset:20px;--topbar-height:54px}.layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none;padding-block:14px;border-right:0;border-bottom:1px solid var(--line)}#navigation{display:flex;gap:4px 8px;flex-wrap:wrap;max-height:38dvh;margin:8px 0 0}.nav-group{display:none}.nav-directory{flex:0 0 100%;min-width:0;margin-top:4px}.nav-link{font-size:13px;padding:7px 9px}.search{max-width:280px}main{padding-top:25px}.tabs{gap:16px;overflow:auto}.tiles,.tile-list,.rules{grid-template-columns:1fr}.identity{font-size:16px;gap:10px}.top-actions{gap:12px}.panel-toolbar,.preview-footer{padding-inline:13px}.canvas{padding-inline:10px}}
 @media(max-width:440px){.top-actions .version{display:none}.top-start{gap:8px}}
 .calendar td[aria-selected=true] .calendar-day{background:var(--his-brand);color:var(--his-inkInverse)}
+
+.switch-example-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 76px));
+  justify-items: start;
+  align-items: center;
+  gap: 16px 12px;
+}
+.switch-specimen {
+  display: flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+
+.gallery-component-preview {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.gallery-component-sample { min-width: 0; }
+.gallery-sample-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.gallery-dropdown-result { margin-inline-start: 12px; color: var(--muted); font-size: 13px; }

@@ -8,6 +8,7 @@ const variants = { base: 'base', outline: 'outline', ghost: 'outline', dash: 'da
 export const Button = forwardRef(function Button({
   children, disabled, loading = false, htmlType = 'button', onClick, variant, theme, size, shape,
   icon, iconPosition = 'prefix', 'aria-label': ariaLabel,
+  'aria-haspopup': hasPopup, 'aria-expanded': expanded, 'aria-current': current,
 }, ref) {
   const config = getButtonConfig({ variant, theme, size, shape, iconPosition: icon ? iconPosition : 'none' });
   const position = config.iconPosition;
@@ -24,7 +25,8 @@ export const Button = forwardRef(function Button({
   return createElement(ConfigProvider, { globalConfig: buttonConfig, notSet: true },
     createElement(TDesignButton, {
       ref, tag: 'button', disabled, type: loading ? 'button' : htmlType, onClick: handleClick,
-      'aria-label': ariaLabel, 'aria-busy': loading || undefined, 'aria-disabled': loading || undefined,
+      'aria-label': ariaLabel, 'aria-haspopup': hasPopup, 'aria-expanded': expanded, 'aria-current': current,
+      'aria-busy': loading || undefined, 'aria-disabled': loading || undefined,
       variant: variants[config.variant], theme: config.theme === 'text' ? 'default' : config.theme,
       ghost: config.variant === 'ghost', size: config.size, shape: config.shape,
       className: 'his-button', style: getButtonStyle(config),

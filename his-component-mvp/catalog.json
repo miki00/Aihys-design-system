@@ -69,6 +69,132 @@
         ["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],
         ["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]
       ]
+    },
+    {
+      "id": "switch",
+      "export": "Switch",
+      "name": "开关",
+      "group": "输入",
+      "directoryName": "HysSwitch",
+      "summary": "用于在开启和关闭之间切换，适合立即生效的二元设置。",
+      "figmaNode": "45757:378284",
+      "scope": "浅色 · 3 种尺寸 · 30 个 Figma 变体",
+      "states": [
+        {"id": "default", "label": "关闭", "node": "45757:378315", "description": "开关处于关闭状态。"},
+        {"id": "checked", "label": "开启", "node": "45757:378295", "description": "开关处于开启状态。"},
+        {"id": "loading", "label": "加载", "node": "45757:378301", "description": "等待操作完成，暂停切换。"},
+        {"id": "disabled", "label": "禁用", "node": "45757:378303", "description": "保留当前状态，禁止操作。"}
+      ],
+      "rules": [
+        ["即时生效", "适用于消息提醒、自动同步等即时生效的设置。"],
+        ["固定名称", "用固定标签描述被控制的设置，例如「消息提醒」。开关状态通过 aria-checked 表达。"],
+        ["异步更新", "等待请求时传 loading，成功后更新 checked，失败时保留原状态并反馈原因。"],
+        ["禁用条件", "权限或业务条件禁止修改时使用 disabled，并在附近说明恢复条件。"]
+      ],
+      "props": [
+        ["checked", "boolean", "—", "由父组件控制的开启状态。"],
+        ["defaultChecked", "boolean", "false", "非受控模式的初始状态。"],
+        ["onChange", "(checked: boolean) => void", "—", "触发切换时收到下一状态。"],
+        ["size", "'small' | 'medium' | 'large'", "'medium'", "基础宽高分别为 28 × 16、32 × 20、39 × 24 px。"],
+        ["label", "'none' | 'text' | 'icon'", "'none'", "显示「开／关」文字或勾叉图标。加载或禁用时收起。"],
+        ["loading", "boolean", "false", "显示加载动效并暂停切换。"],
+        ["disabled", "boolean", "false", "禁用交互。"],
+        ["id", "string", "—", "开关元素 ID。"],
+        ["aria-label / aria-labelledby", "string", "—", "提供固定可访问名称或关联可见标签，至少传入一个。"]
+      ]
+    },
+    {
+      "id": "dropdown",
+      "export": "Dropdown",
+      "name": "下拉菜单",
+      "group": "导航",
+      "directoryName": "HysDropdown",
+      "summary": "将次要操作收纳在下拉菜单中，支持图标、分隔线和多层操作。",
+      "figmaNode": "29659:91099",
+      "scope": "浅色 · 基础、图标、分组和多级菜单",
+      "states": [
+        {"id": "default", "label": "默认", "node": "29376:88549", "description": "点击触发器可打开菜单。"},
+        {"id": "active", "label": "选中", "node": "29376:88558", "description": "用选中样式标记当前选项。"},
+        {"id": "disabled", "label": "禁用", "node": "29391:88787", "description": "禁用的选项无法触发。"}
+      ],
+      "rules": [
+        ["操作收纳", "将低频操作放入菜单。同一组操作按频率或业务顺序排列。"],
+        ["层级与分组", "有关联的操作可以放在子菜单或用分隔线分组。"],
+        ["风险与可用性", "危险动作使用 error 主题，禁用选项时说明恢复条件。"],
+        ["键盘", "方向键浏览菜单和子菜单，Enter 或空格执行，Esc 返回触发器。"]
+      ],
+      "props": [
+        ["items", "DropdownOption[]", "必填", "选项包含唯一 value 和 label，可配 icon、divider、theme、active、disabled 和 children。"],
+        ["children", "ReactNode", "必填", "触发按钮内容。"],
+        ["disabled", "boolean", "false", "禁用整个菜单。"],
+        ["onSelect", "(value, item, event) => void", "—", "执行可用的末级选项时触发。"]
+      ]
+    },
+    {
+      "id": "pagination",
+      "export": "Pagination",
+      "name": "分页",
+      "group": "导航",
+      "directoryName": "HysPagination",
+      "summary": "用于切换列表或表格中的分页数据，可显示总量、切换每页条数和快速跳转。",
+      "figmaNode": "45617:338270",
+      "scope": "浅色 · 默认与极简 · 中、小尺寸",
+      "states": [
+        {"id": "default", "label": "默认", "node": "45617:338299", "description": "显示当前页、页码和上下页。"},
+        {"id": "simple", "label": "极简", "node": "45714:375185", "description": "用跳转输入和上一页、下一页节省空间。"},
+        {"id": "disabled", "label": "禁用", "node": "45678:373512", "description": "禁用页码、容量和跳转。"}
+      ],
+      "rules": [
+        ["适用场景", "用于有明确总量的列表。将分页放在对应数据区域末尾。"],
+        ["每页条数", "切换每页条数后回到第一页。"],
+        ["快捷跳转", "大页数使用跳转。输入页码后按 Enter 或离开输入框确认。"],
+        ["数据联动", "服务端分页传入 total、current 和 pageSize，并在 onChange 中请求所需页。"]
+      ],
+      "props": [
+        ["total", "number", "必填", "数据总条数。"],
+        ["current / defaultCurrent", "number", "— / 1", "受控页码或非受控初始页码。"],
+        ["pageSize / defaultPageSize", "number", "— / 10", "受控每页条数或非受控初始每页条数。"],
+        ["pageSizeOptions", "number[]", "[10, 20, 50, 100]", "每页条数选项。"],
+        ["showTotal / showPageSize / showJumper", "boolean", "false", "显示总量、条数选择或快速跳转。"],
+        ["theme", "'default' | 'simple'", "'default'", "选择数字页码或极简布局。"],
+        ["size", "'small' | 'medium'", "'medium'", "控制高度为 24 或 32 px。"],
+        ["disabled", "boolean", "false", "禁用整个分页。"],
+        ["aria-label", "string", "分页", "为同页的不同分页区域提供可访问名称。"],
+        ["onChange", "(page: PaginationPageInfo) => void", "—", "返回 current、previous 和 pageSize。"]
+      ]
+    },
+    {
+      "id": "cascader",
+      "export": "Cascader",
+      "name": "级联选择器",
+      "group": "输入",
+      "directoryName": "HysCascader",
+      "summary": "用于选择具有清晰层级关系的数据，支持单选、多选和禁用选项。",
+      "figmaNode": "46236:331768",
+      "scope": "浅色 · 单选与多选 · 小、中、大尺寸",
+      "states": [
+        {"id": "default", "label": "默认", "node": "46279:339550", "description": "输入框未选择时显示占位文案。"},
+        {"id": "open", "label": "展开", "node": "46279:339191", "description": "按层级显示可选项。"},
+        {"id": "multiple", "label": "多选", "node": "46279:339280", "description": "复选框支持选中与半选。"},
+        {"id": "disabled", "label": "禁用", "node": "46279:339698", "description": "输入框不可操作。"}
+      ],
+      "rules": [
+        ["层级结构", "适用于院区、科室等父子关系明确的数据，为所有节点提供唯一 value。"],
+        ["单选", "逐级浏览，在末级确认选择。"],
+        ["多选", "选中父级时联动可用子项，部分选择时显示半选。"],
+        ["可访问名称", "通过 aria-label 或 aria-labelledby 提供固定名称。"]
+      ],
+      "props": [
+        ["options", "CascaderOption[]", "必填", "含 label、value、children 和可选 disabled 的树形数据。"],
+        ["value / defaultValue", "string | number | (string | number)[]", "—", "受控值或初始值。多选时传数组。"],
+        ["onChange", "(value, context) => void", "—", "选择或清空时返回值及触发上下文。"],
+        ["multiple / filterable / disabled", "boolean", "false", "开启多选、搜索或禁用。"],
+        ["clearable", "boolean", "true", "允许清空选择。"],
+        ["size", "'small' | 'medium' | 'large'", "'medium'", "输入框高度为 24、32 或 40 px。"],
+        ["placeholder", "string", "请选择内容", "空值提示。"],
+        ["prefixIcon", "ReactElement", "—", "输入框前置图标。"],
+        ["aria-label / aria-labelledby", "string", "—", "给输入控件提供可访问名称。"]
+      ]
     }
   ]
 }

@@ -12,10 +12,14 @@ const catalog = json('catalog.json');
 const registry = json('package.json');
 const componentRoot = 'UI-PC/Components';
 const buttonRoot = componentRoot + '/通用组件/HysButton';
+const switchRoot = componentRoot + '/数据录入/HysSwitch';
 
 test('catalog entries have code exports, Figma evidence, rules and unique state IDs', () => {
-  const modules = read('components.js') + read(buttonRoot + '/index.js');
-  const types = read('components.d.ts') + read(buttonRoot + '/index.d.ts');
+  const roots = [buttonRoot, switchRoot, ...[
+    '导航组件/HysDropdown', '导航组件/HysPagination', '数据录入/HysCascader',
+  ].map((path) => componentRoot + '/' + path)];
+  const modules = read('components.js') + roots.map((root) => read(root + '/index.js')).join('\n');
+  const types = read('components.d.ts') + roots.map((root) => read(root + '/index.d.ts')).join('\n');
   assert.equal(catalog.package, registry.name);
   assert.equal(catalog.components.length, new Set(catalog.components.map(({ id }) => id)).size);
   for (const { id, export: name, states, props, rules, figmaNode } of catalog.components) {
@@ -227,9 +231,42 @@ test('the directory matches disk and the gallery opens documented and empty entr
   }
   assert.equal(scrolledTo, '#button-code');
 
+  for (const [component, heading] of [
+    ['Dropdown', '下拉菜单'], ['Pagination', '分页'], ['Cascader', '级联选择器'],
+  ]) {
+    location.hash = '#Hys' + component + '/code';
+    listeners.get('hashchange')({ type: 'hashchange' });
+    assert.match(content.innerHTML, new RegExp('<h1>' + component + ' ' + heading + '</h1>'));
+    assert.match(content.innerHTML, /data-gallery-sample/);
+    assert.match(content.innerHTML, /使用规范[\s\S]+组件 API/);
+    assert.equal(scrolledTo, '#' + component.toLowerCase() + '-code');
+  }
+
+  location.hash = '#HysSwitch/code';
+  listeners.get('hashchange')({ type: 'hashchange' });
+  assert.match(content.innerHTML, /<h1>Switch 开关<\/h1>/);
+  assert.match(content.innerHTML, /data-switch-section="loading">加载状态/);
+  assert.equal(scrolledTo, '#switch-code');
+  assert.equal([...content.innerHTML.matchAll(/role="switch"/g)].length, 16);
+  assert.equal([...content.innerHTML.matchAll(/aria-busy="true" disabled>/g)].length, 2);
+  assert.match(content.innerHTML, /defaultChecked/);
+  const control = {
+    disabled: false,
+    value: 'false',
+    getAttribute() { return this.value; },
+    setAttribute(_name, value) { this.value = value; },
+  };
+  const event = { target: { closest: () => control } };
+  content.onclick(event);
+  assert.equal(control.value, 'true');
+  control.disabled = true;
+  content.onclick(event);
+  assert.equal(control.value, 'true');
+
   location.hash = '#HysButton/states';
   listeners.get('hashchange')();
   const html = content.innerHTML;
+  assert.equal(content.onclick, null);
   const groups = [...html.matchAll(/<section class="section button-example" aria-labelledby="button-example-([^"]+)">([\s\S]*?)<\/section>/g)];
   assert.deepEqual(groups.map(([, name]) => name), ['basic', 'disabled', 'text', 'icon', 'loading', 'size']);
   assert.match(html, /<nav class="button-outline" aria-label="Button 页面目录">/);

@@ -1,5 +1,9 @@
 @import "tdesign-react/es/style/index.css";
 @import "./UI-PC/Components/通用组件/HysButton/button.css";
+@import "./UI-PC/Components/数据录入/HysSwitch/switch.css";
+@import "./UI-PC/Components/导航组件/HysDropdown/dropdown.css";
+@import "./UI-PC/Components/导航组件/HysPagination/pagination.css";
+@import "./UI-PC/Components/数据录入/HysCascader/cascader.css";
 
 .his-button .t-button__text {
   min-inline-size: 0;

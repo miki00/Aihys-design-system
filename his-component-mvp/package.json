@@ -2,7 +2,7 @@
   "name": "@aihys/his-ui",
   "version": "0.2.0-tdesign.0",
   "private": true,
-  "description": "基于 TDesign React 的 AiHYS Button 与 DatePicker",
+  "description": "基于 TDesign React 的 AiHYS React 组件库",
   "type": "module",
   "files": [
     "components.js",
@@ -10,6 +10,10 @@
     "styles.css",
     "tokens.js",
     "UI-PC/Components/通用组件/HysButton",
+    "UI-PC/Components/数据录入/HysSwitch",
+    "UI-PC/Components/导航组件/HysDropdown",
+    "UI-PC/Components/导航组件/HysPagination",
+    "UI-PC/Components/数据录入/HysCascader",
     "catalog.json",
     "README.md"
   ],

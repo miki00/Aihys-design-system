@@ -1,6 +1,6 @@
 # HIS 组件展厅 MVP
 
-TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton 和 HysDatePicker 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
+TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton、HysDatePicker、HysSwitch、HysDropdown、HysPagination 和 HysCascader 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
 
 ## 打开和验收
 
@@ -11,7 +11,7 @@ TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 �
 | 共享部署 | 执行 `npm run build` | 将 `dist/` 交给有访问控制的静态站点。部署到子路径时可用 `npm run build -- --base=./` |
 | 重新生成离线版 | 执行 `npm run gallery:offline` | 生成可直接双击的 `HIS-Gallery.html`，无联网依赖 |
 
-本地开发使用 Node.js 20+。展厅开发使用 React 18.3.1、TDesign React 1.19.0 和 Day.js 1.11.21。离线页面与 React 展厅使用同一份状态清单和主题数据。React 展厅直接使用包中封装的 TDesign Button、DatePicker 和正式样式。HIS 主题应用于组件和日期弹层。日期格式、星期顺序、尺寸和交互按 Figma 与展厅规范验收。
+本地开发使用 Node.js 20+。展厅开发使用 React 18.3.1、TDesign React 1.19.0 和 Day.js 1.11.21。离线页面与 React 展厅使用同一份状态清单和主题数据。React 展厅直接使用包中封装组件和正式样式。HIS 主题应用于组件和日期弹层。日期格式、星期顺序、尺寸和交互按 Figma 与展厅规范验收。
 
 ## 研发安装
 
@@ -60,9 +60,19 @@ export function AppointmentFilters() {
 
 沿用 `import '@aihys/his-ui/styles.css'` 引入完整按钮主题。`button-design.js` 记录颜色变量来源、尺寸、Figma 节点映射和同组填充差异。虚线边框使用浏览器的 `dashed` 描边，节距随浏览器渲染而变化。
 
+## HysSwitch 开关
+
+展厅提供基础开关、禁用、文字、图标、加载和三种尺寸的交互示例。用 `checked` 和 `onChange` 接入受控状态，或用 `defaultChecked` 设置非受控初始状态。请用 `aria-label` 或 `aria-labelledby` 为开关提供固定的可访问名称。[Figma 开关组件集](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=45757-378284)
+
+## Dropdown、Pagination 和 Cascader
+
+- `Dropdown` 收纳操作，支持图标、分隔线、主题、禁用和多级菜单。通过 `onSelect` 接收末级选项。
+- `Pagination` 支持默认与极简布局、总条数、页大小和页码跳转。服务端分页通过 `onChange` 收到新页码和页大小。
+- `Cascader` 用于单选或多选层级数据，支持禁用选项、搜索、清空和三种尺寸。各选项需提供唯一的 `value`。
+
 ## Figma 核查
 
-[Figma HIS 组件库](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK) 基于 TDesign 组织组件，本试点用 TDesign React 实现 Button 和 DatePicker。本次只读扫到 80 个页面、272 个组件集、2,386 个独立组件和 5 个变量集合，共 331 个本地变量。统计包含图标、内部零件和演示页面，用于盘点文件结构。按钮一个组件集即有 1,920 个组合，应按真实业务切片封装。
+[Figma HIS 组件库](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK) 基于 TDesign 组织组件，本试点使用 TDesign React 作为组件底座。本次只读扫到 80 个页面、272 个组件集、2,386 个独立组件和 5 个变量集合，共 331 个本地变量。统计包含图标、内部零件和演示页面，用于盘点文件结构。按钮一个组件集即有 1,920 个组合，应按真实业务切片封装。
 
 | 设计项 | Figma 读数 | MVP 映射 |
 | --- | --- | --- |
