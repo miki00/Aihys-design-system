@@ -23,13 +23,13 @@ button.his-button[data-his-shape="square"] {
   inline-size: var(--his-btn-height);
   --his-btn-inline-padding: 0;
 }
-button.his-button:not(:disabled):hover,
+button.his-button:not(:disabled):not([aria-busy="true"]):hover,
 [data-button-preview="hover"] > button.his-button:not(:disabled) {
   --his-btn-bg: var(--his-btn-bg-hover);
   --his-btn-border: var(--his-btn-border-hover);
   --his-btn-text: var(--his-btn-text-hover);
 }
-button.his-button:not(:disabled):active,
+button.his-button:not(:disabled):not([aria-busy="true"]):active,
 [data-button-preview="active"] > button.his-button:not(:disabled) {
   --his-btn-bg: var(--his-btn-bg-active);
   --his-btn-border: var(--his-btn-border-active);
@@ -63,4 +63,23 @@ button.his-button[data-his-variant][data-his-theme][data-his-shape]:focus-visibl
 .his-button-icon > img {
   inline-size: var(--his-btn-icon);
   block-size: var(--his-btn-icon);
+}
+button.his-button[aria-busy="true"] {
+  cursor: wait;
+}
+.his-button-spinner::after {
+  content: "";
+  inline-size: calc(var(--his-btn-icon) - 3px);
+  block-size: calc(var(--his-btn-icon) - 3px);
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: his-button-spin .8s linear infinite;
+}
+@keyframes his-button-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .his-button-spinner::after { animation: none; }
 }
