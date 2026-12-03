@@ -1,20 +1,22 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import dayjs from 'dayjs';
 import { Button, DatePicker } from './components.js';
+import { buttonLoadingDemoDuration } from './UI-PC/Components/通用组件/HysButton/button-examples.js';
 
-function LiveButton({ state, label, button, glyphUrl, iconOnly }) {
-  const [count, setCount] = useState(0);
+function LiveButton({ label, button, glyphUrl, iconOnly, disabled, loading, demoLoad }) {
+  const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => setRunning(false), buttonLoadingDemoDuration);
+    return () => clearTimeout(timer);
+  }, [running]);
   const icon = glyphUrl ? <span className="demo-glyph" style={{ maskImage: 'url("' + glyphUrl + '")' }} /> : undefined;
-  return <>
-    <div className="button-demo" data-button-preview={state}>
-      <Button {...button} icon={icon} aria-label={iconOnly ? '搜索' : undefined}
-        disabled={state === 'disabled'} onClick={() => setCount((value) => value + 1)}>
-        {iconOnly ? undefined : label}
-      </Button>
-    </div>
-    <p role="status" className="result">{state === 'disabled' ? '当前操作不可用' : count ? '已触发 ' + count + ' 次' : '可点击或通过键盘激活'}</p>
-  </>;
+  return <Button {...button} icon={icon} aria-label={iconOnly ? label : undefined}
+    disabled={disabled} loading={loading || running} onClick={demoLoad ? () => setRunning(true) : undefined}>
+    {iconOnly ? undefined : running ? '加载中' : label}
+  </Button>;
 }
 
 function LiveDate({ state, locale }) {
@@ -39,9 +41,20 @@ function LiveDate({ state, locale }) {
   </>;
 }
 
-window.HISLiveDemo = (container, id, settings) => {
+window.HISLiveDemo = (container, _id, settings) => {
   const root = createRoot(container);
-  root.render(id === 'button' ? <LiveButton {...settings} /> : <LiveDate {...settings} />);
+  root.render(<LiveDate {...settings} />);
+  return () => root.unmount();
+};
+
+window.HISLiveButtonExamples = (container, samples) => {
+  const hosts = Array.from(container.querySelectorAll('[data-button-sample]'));
+  const root = createRoot(document.createElement('div'));
+  const portals = hosts.map((host, index) => {
+    host.replaceChildren();
+    return createPortal(<LiveButton {...samples[index]} />, host, String(index));
+  });
+  root.render(portals);
   return () => root.unmount();
 };
 window.dispatchEvent(new Event('his-live-ready'));

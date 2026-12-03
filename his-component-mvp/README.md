@@ -6,7 +6,7 @@
 
 | 方式 | 操作 | 展示内容 |
 | --- | --- | --- |
-| 设计评审 | 下载并双击 `HIS-Gallery.html` | 离线交互预览。可组合按钮变体、切换状态、查看设计变量并复制代码 |
+| 设计评审 | 下载并双击 `HIS-Gallery.html` | 离线预览。可对照按钮状态、查看设计变量并复制代码 |
 | 研发验收 | 在本目录运行 `npm install`，再执行 `npm run dev` | 访问终端显示的本地地址，展厅使用包内真实 React 组件 |
 | 共享部署 | 执行 `npm run build` | 将 `dist/` 交给有访问控制的静态站点。部署到子路径时可用 `npm run build -- --base=./` |
 | 重新生成离线版 | 执行 `npm run gallery:offline` | 生成可直接双击的 `HIS-Gallery.html`，无联网依赖 |
@@ -42,7 +42,7 @@ export function AppointmentFilters() {
 
 ## HysButton 按钮
 
-[Figma 按钮组件集](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22709-32356) 包含 1,920 个变体。展厅用样式、主题、尺寸、形状和图标位置筛选，经由「Figma 状态」打开当前组合的精确节点。
+[Figma 按钮组件集](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=22709-32356) 包含 1,920 个变体。展厅纵向展示基础用法、禁用状态、文字按钮、图标按钮、加载中、不同尺寸，随后是使用规范和代码与 API。可用鼠标或键盘查看交互效果，点击「代码」展开当前示例，从代码块底部复制。
 
 | 维度 | 支持范围 |
 | --- | --- |
@@ -52,6 +52,7 @@ export function AppointmentFilters() {
 | 形状 | `rectangle` 矩形、`round` 圆角矩形、`square` 方形、`circle` 圆形 |
 | 图标 | 矩形与圆角矩形支持 `prefix` 和 `suffix`。方形与圆形支持短字符或 `only` 独立图标。独立图标需要 `aria-label` |
 | 状态 | 默认、悬停、按下、禁用来自 Figma。键盘聚焦由浏览器 `:focus-visible` 驱动，可用 Tab 验证 |
+| 加载 | `loading` 由调用方在异步操作期间控制，显示加载指示并阻止重复触发 |
 
 ```tsx
 <Button variant="outline" theme="danger" size="small">删除</Button>
@@ -94,6 +95,10 @@ Info 的浅色背景、边框和文字分别引用第 1、3、7 级。完整色�
 
 ## 扩充组件
 
+展厅页面以「Button 按钮」为样板。页头展示组件名称和用途，Figma 链接紧跟组件说明，间距 8 px。按各组件的实际用法纵向排列可交互示例，最后依次展示「使用规范」和「代码与 API」。
+
+示例代码默认收起，用「代码」和箭头展开。代码区统一采用浅灰背景、近黑色等宽正文和常规字重，用主题色突出关键语法。底行左侧标注代码语言，右侧用图标和文字提供「复制代码」。
+
 1. 在 `UI-PC/Components/` 下找到分类和组件目录，新入口登记到 `directory.json`。从 Figma 找到组件集及目标变体，在 `figma-inventory.json` 可查页面节点，组件和状态节点写入 `catalog.json`，并用 `directoryName` 关联展厅入口。
 2. 确定最小支持的业务场景，复用已有设计变量。新增主题值时同时记录 Figma 来源。
 3. 封装 Ant Design 组件，补充 TypeScript 声明、使用条件、状态预览及可复制示例。
@@ -109,7 +114,7 @@ Info 的浅色背景、边框和文字分别引用第 1、3、7 级。完整色�
 | `catalog.json` | 组件、状态、使用条件、API 与 Figma 节点的结构化索引 |
 | `tokens.js`、`styles.css` | HIS 主题及组件包样式入口 |
 | `color-design.json` | Figma 浅色色阶、语义变量及文字色的来源映射 |
-| `UI-PC/Components/通用组件/HysButton/` | 按钮源码、类型、样式、变体映射与示例图标 |
+| `UI-PC/Components/通用组件/HysButton/` | 按钮源码、类型、样式、变体映射、展厅示例与图标 |
 | `components.js`、`components.d.ts` | 可安装的 React 导出及类型 |
 | `gallery.*`、`live.jsx` | 展厅界面与 React 演示入口 |
 | `HIS-Gallery.html` | 可双击打开的离线评审版 |

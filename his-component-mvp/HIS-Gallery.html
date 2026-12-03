@@ -50,13 +50,13 @@ button.his-button[data-his-shape="square"] {
   inline-size: var(--his-btn-height);
   --his-btn-inline-padding: 0;
 }
-button.his-button:not(:disabled):hover,
+button.his-button:not(:disabled):not([aria-busy="true"]):hover,
 [data-button-preview="hover"] > button.his-button:not(:disabled) {
   --his-btn-bg: var(--his-btn-bg-hover);
   --his-btn-border: var(--his-btn-border-hover);
   --his-btn-text: var(--his-btn-text-hover);
 }
-button.his-button:not(:disabled):active,
+button.his-button:not(:disabled):not([aria-busy="true"]):active,
 [data-button-preview="active"] > button.his-button:not(:disabled) {
   --his-btn-bg: var(--his-btn-bg-active);
   --his-btn-border: var(--his-btn-border-active);
@@ -90,6 +90,25 @@ button.his-button[data-his-variant][data-his-theme][data-his-shape]:focus-visibl
 .his-button-icon > img {
   inline-size: var(--his-btn-icon);
   block-size: var(--his-btn-icon);
+}
+button.his-button[aria-busy="true"] {
+  cursor: wait;
+}
+.his-button-spinner::after {
+  content: "";
+  inline-size: calc(var(--his-btn-icon) - 3px);
+  block-size: calc(var(--his-btn-icon) - 3px);
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: his-button-spin .8s linear infinite;
+}
+@keyframes his-button-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .his-button-spinner::after { animation: none; }
 }
 
 :root{font-family:var(--his-fontFamily);color:#17282d;background:#f7f9fa;font-synthesis:none;--line:#e2eaed;--muted:#567078;--action:#176b78;--sidebar-inset:24px;--content-gutter:clamp(24px,3vw,48px);--topbar-height:68px}
@@ -141,6 +160,7 @@ p{line-height:1.65}
 .intro{color:var(--muted);font-size:15px;margin:0 0 17px}
 .scope{font-size:13px;margin:0;color:var(--muted)}
 .source{font-size:13px;display:inline-block;margin-top:12px}
+.button-intro .source{margin-block-start:0;margin-inline-start:8px;font-size:inherit;white-space:nowrap}
 .tabs{margin:29px 0 24px;display:flex;gap:24px;border-bottom:1px solid var(--line)}
 .tabs a{position:relative;white-space:nowrap;padding:12px 2px;color:var(--muted);font-size:14px;font-weight:560}
 .tabs a[aria-current=true]{color:var(--action);font-weight:700}
@@ -150,7 +170,7 @@ p{line-height:1.65}
 .panel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;flex-wrap:wrap}
 .panel-toolbar h2{font-size:15px;margin:0}
 .state-list{display:flex;gap:6px;flex-wrap:wrap}
-.state-list button,.secondary-button{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:#34515a;font-size:13px;cursor:pointer}
+.state-list button{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:#34515a;font-size:13px;cursor:pointer}
 .state-list button[aria-pressed=true]{color:#115c68;border-color:#a9d6dc;background:#eaf7f8;font-weight:650}
 .canvas{position:relative;display:grid;place-items:center;min-height:255px;padding:22px;background-color:#f6fafb;background-image:radial-gradient(#d5e3e6 1px,transparent 1px);background-size:15px 15px}
 .canvas[data-tall=true]{min-height:386px;align-items:start;padding-top:22px}
@@ -173,9 +193,42 @@ td,th{padding:12px 14px;border-bottom:1px solid var(--line);white-space:normal}
 th{background:#f2f7f8;font-weight:650}
 tr:last-child td{border:0}
 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
-.code-block{position:relative;background:#132e35;color:#dfedee;border-radius:12px;overflow:hidden}
-.code-block .secondary-button{position:absolute;top:11px;right:12px;background:#24464f;color:#fff;border-color:#41616a}
-pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size:2}
+.code-block{background:#f4f5f6;color:var(--his-ink);border:1px solid var(--his-border);border-radius:12px;overflow:hidden}
+.code-block pre{overflow:auto;padding:16px 20px;margin:0;tab-size:2;font:13px/21px ui-monospace,SFMono-Regular,Menlo,monospace}
+.code-block pre:focus-visible{outline:2px solid var(--action);outline-offset:-2px}
+.code-block code{font:inherit}
+.code-block code ::selection,.code-block code::selection{background:#cbeef0;color:#17282d}
+.syntax-keyword,.syntax-tag{color:var(--his-brandActive)}
+.syntax-string,.syntax-number{color:#38624d}
+.syntax-comment{color:#536066}
+.code-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 20px;border-block-start:1px solid var(--his-border);background:#fafbfc}
+.code-language{color:var(--muted);font-size:12px}
+.copy{display:inline-flex;align-items:center;gap:7px;min-block-size:32px;padding:5px 10px;border:1px solid #bbd5da;border-radius:6px;background:var(--his-surface);color:var(--action);font-size:13px;cursor:pointer}
+.copy:hover{background:#edf7f8;border-color:var(--action)}
+.copy-icon{position:relative;inline-size:14px;block-size:14px;flex:none}
+.copy-icon::before,.copy-icon::after{content:"";position:absolute;inline-size:8px;block-size:9px;border:1px solid currentColor;border-radius:2px}
+.copy-icon::before{inset:0 auto auto 0}
+.copy-icon::after{inset:auto 0 0 auto;background:var(--his-surface)}
+.copy:hover .copy-icon::after{background:#edf7f8}
+.button-example{margin-top:30px}
+.button-example h2{margin-bottom:12px}
+.button-example-panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.button-example-preview{display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-block-size:86px;padding:20px clamp(14px,3vw,24px)}
+.button-example-preview .his-button{transition:background-color .14s,border-color .14s,color .14s,transform .12s}
+.button-example-preview .his-button:not(:disabled):not([aria-busy=true]):active{transform:translateY(1px)}
+.button-example-code{border-block-start:1px solid var(--line)}
+.button-example-code summary{display:flex;align-items:center;justify-content:center;gap:9px;min-block-size:38px;background:#f8fbfc;color:var(--action);font-size:13px;cursor:pointer;list-style:none}
+.button-example-code summary::-webkit-details-marker{display:none}
+.button-example-code summary:hover{background:#edf6f8}
+.button-example-code summary:focus-visible{outline:2px solid var(--action);outline-offset:-3px}
+.button-example-code .code-chevron{inline-size:6px;block-size:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+.button-example-code[open] .code-chevron{transform:translateY(2px) rotate(225deg)}
+.button-example-code .code-block{border:0;border-block-start:1px solid var(--his-border);border-radius:0}
+.button-example-code pre{max-block-size:260px}
+.button-doc-section{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.button-doc-section h2{scroll-margin-top:calc(var(--topbar-height) + 20px)}
+.button-doc-section .button-api-title{margin-top:24px}
+@media(prefers-reduced-motion:reduce){.button-example-preview .his-button{transition:none}.button-example-preview .his-button:not(:disabled):not([aria-busy=true]):active{transform:none}}
 /* Color reference */
 .color-sources{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 30px;font-size:13px}
 .color-section{border-top:1px solid var(--line);padding:25px 0 0;margin:0 0 31px}
@@ -212,14 +265,8 @@ pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size
 @media(max-width:1070px){.color-ramp{grid-template-columns:repeat(5,minmax(0,1fr))}.color-ramp li:nth-child(5){border-inline-end:0}.color-ramp li:nth-child(-n+5){border-block-end:1px solid var(--line)}}
 @media(max-width:620px){.color-functional-grid .color-feature{min-height:88px}.color-feature--primary{min-height:108px}.color-ramp-caption{padding:5px 4px}.color-ramp-caption code{font-size:10px}}
 .sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.his-button:not(:disabled){cursor:pointer}
-.button-demo{display:grid;max-inline-size:100%;justify-items:center}
-.canvas[data-ghost=true]{background-color:#151819;background-image:radial-gradient(#374244 1px,transparent 1px)}
-.canvas[data-ghost=true] .result{color:#c1d1d3}
+.his-button:not(:disabled):not([aria-busy=true]){cursor:pointer}
 .demo-glyph{display:block;inline-size:var(--his-btn-icon);block-size:var(--his-btn-icon);background:currentColor;mask-position:center;mask-repeat:no-repeat}
-.preview-token-list{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;color:var(--muted);font-size:12px}
-.preview-token-list div{display:flex;gap:6px;align-items:baseline}
-.preview-token-list dd{margin:0;color:#24434b}
 .his-date-field{position:relative;width:min(100%,var(--his-inputWidth))}
 .his-date-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;height:var(--his-controlHeight);padding:0 10px;border:1px solid var(--his-border);border-radius:var(--his-radius);background:#fff;color:var(--his-ink);font-size:var(--his-fontSize);text-align:left;cursor:pointer}
 .his-date-trigger[data-empty=true]{color:var(--his-placeholder)}
@@ -266,7 +313,7 @@ pre{overflow:auto;line-height:1.55;padding:22px 64px 19px 19px;margin:0;tab-size
   <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
   <script>
 const HIS_TOKENS = {"brand":"#1C8DA0","brandHover":"#3AA5B3","brandActive":"#12758B","brandDisabled":"#5DBDC6","brandLight":"#E8FFFF","ink":"rgba(21, 24, 25, 0.90)","secondary":"rgba(21, 24, 25, 0.60)","placeholder":"rgba(21, 24, 25, 0.40)","inkDisabled":"rgba(21, 24, 25, 0.26)","inkInverse":"rgba(255, 255, 255, 0.90)","buttonInverseDisabled":"rgba(255, 255, 255, 0.22)","border":"#DFE2E8","disabledSurface":"#EAEFF0","surface":"#FFFFFF","buttonNeutral":"#E7EBF2","buttonSurfaceHover":"#F0F4F4","buttonNeutralActive":"#9CA8AA","buttonDanger":"#FA5151","buttonDangerHover":"#FC948D","buttonDangerActive":"#A31A24","buttonDangerDisabled":"#FDB3AB","buttonGhostHover":"#272D2E","buttonGhostActive":"#424C4E","radius":6,"radiusLarge":8,"panelRadius":12,"popupRadius":8,"controlHeight":32,"inputWidth":240,"popupWidth":280,"daySize":24,"fontSize":14,"lineHeight":22,"buttonPaddingInline":16,"popupShadow":"0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10)","fontFamily":"\"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif"};
-const HIS_CATALOG = {"schemaVersion":"1.0.0","package":"@aihys/his-ui","figma":"https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK","components":[{"id":"button","export":"Button","name":"按钮","group":"通用","directoryName":"HysButton","summary":"用清晰的文字或图标触发保存、确认、搜索等操作。","figmaNode":"22709:32356","scope":"浅色设计库 · 5 种样式 · 16 组样式与主题 · 1,920 个 Figma 变体","designMatrix":"UI-PC/Components/通用组件/HysButton/button-design.js","states":[{"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},{"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},{"id":"active","label":"按下","node":"22709:33317","description":"指针按住时生效。"},{"id":"disabled","label":"禁用","node":"22709:33245","description":"操作条件未满足，阻止交互。"},{"id":"focus","label":"键盘聚焦","source":"browser","description":"按 Tab 聚焦按钮时显示焦点环。此状态由网页实现。"}],"rules":[["主操作","保存和确认等主操作用基础填充 + 主要主题。同一区域优先突出一个主按钮。"],["次要操作","返回和取消可用描边按钮。文字按钮适合低强调操作，虚线边框适合添加条目。"],["危险操作","删除、作废等破坏性操作用危险主题，提供清楚的操作文案。"],["幽灵按钮","用于有色或深色背景，需在实际背景上检查文字和描边的可读性。反白文字主题属于幽灵样式。"],["形状与图标","矩形和圆角矩形可配前置或后置图标。方形和圆形用短字符或独立图标，独立图标需提供 aria-label。"],["表单和禁用","表单提交用 htmlType=submit。不可操作时传 disabled，并就近说明恢复条件。"]],"props":[["variant","'base' | 'outline' | 'ghost' | 'dash' | 'text'","'base'","基础填充、描边、幽灵、虚线边框和文字。"],["theme","'primary' | 'default' | 'danger' | 'text'","'primary'","反白文字 text 限 ghost 样式。"],["size","'small' | 'medium' | 'large'","'medium'","高度分别为 24、32、40 px。"],["shape","'rectangle' | 'round' | 'square' | 'circle'","'rectangle'","仅图标时默认方形。"],["children","ReactNode","—","文字或标签内容。仅图标时省略。"],["icon / iconPosition","ReactNode / 'prefix' | 'suffix' | 'only'","— / 'prefix'","使用业务图标。前后置图标适用于矩形和圆角矩形。"],["aria-label","string","—","仅图标时必填。"],["disabled","boolean","false","原生禁用状态。"],["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],["onClick","MouseEventHandler\u003cHTMLButtonElement>","—","处理动作回调。"]]},{"id":"date-picker","export":"DatePicker","name":"日期选择器","group":"输入","directoryName":"HysDatePicker","summary":"选择一个自然日，适用于日期筛选、排班和日期信息录入。","figmaNode":"30345:106262","scope":"浅色 · 单日期 · 中尺寸 · 无页脚","states":[{"id":"default","label":"默认","node":"36058:296424","description":"日期尚未填写。"},{"id":"open","label":"展开","node":"37035:305085","description":"展示单日期面板。"},{"id":"selected","label":"已选择","node":"36058:296432","description":"输入框显示已选日期。"},{"id":"disabled","label":"禁用","node":"36058:296421","description":"整个字段不可编辑。"},{"id":"restricted","label":"限制日期","node":"36381:297693","description":"按业务规则禁用部分日期。"}],"rules":[["选择单日","用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],["禁用与限制","整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],["表单与查询","表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],["本地化","中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]],"props":[["locale","'zh-CN' | 'en-US'","'zh-CN'","切换内置日历语言。"],["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],["disabled","boolean","false","禁用整个字段。"],["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]]}]};
+const HIS_CATALOG = {"schemaVersion":"1.0.0","package":"@aihys/his-ui","figma":"https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK","components":[{"id":"button","export":"Button","name":"按钮","group":"通用","directoryName":"HysButton","summary":"用清晰的文字或图标触发保存、确认、搜索等操作。","figmaNode":"22709:32356","scope":"浅色设计库 · 5 种样式 · 16 组样式与主题 · 1,920 个 Figma 变体","designMatrix":"UI-PC/Components/通用组件/HysButton/button-design.js","states":[{"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},{"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},{"id":"active","label":"按下","node":"22709:33317","description":"指针按住时生效。"},{"id":"disabled","label":"禁用","node":"22709:33245","description":"操作条件未满足，阻止交互。"},{"id":"focus","label":"键盘聚焦","source":"browser","description":"按 Tab 聚焦按钮时显示焦点环。此状态由网页实现。"}],"rules":[["主操作","保存和确认等主操作用基础填充 + 主要主题。同一区域优先突出一个主按钮。"],["次要操作","返回和取消可用描边按钮。文字按钮适合低强调操作，虚线边框适合添加条目。"],["危险操作","删除、作废等破坏性操作用危险主题，提供清楚的操作文案。"],["幽灵按钮","用于有色或深色背景，需在实际背景上检查文字和描边的可读性。反白文字主题属于幽灵样式。"],["形状与图标","矩形和圆角矩形可配前置或后置图标。方形和圆形用短字符或独立图标，独立图标需提供 aria-label。"],["表单和禁用","表单提交用 htmlType=submit。不可操作时传 disabled，并就近说明恢复条件。"]],"props":[["variant","'base' | 'outline' | 'ghost' | 'dash' | 'text'","'base'","基础填充、描边、幽灵、虚线边框和文字。"],["theme","'primary' | 'default' | 'danger' | 'text'","'primary'","反白文字 text 限 ghost 样式。"],["size","'small' | 'medium' | 'large'","'medium'","高度分别为 24、32、40 px。"],["shape","'rectangle' | 'round' | 'square' | 'circle'","'rectangle'","仅图标时默认方形。"],["children","ReactNode","—","文字或标签内容。仅图标时省略。"],["icon / iconPosition","ReactNode / 'prefix' | 'suffix' | 'only'","— / 'prefix'","使用业务图标。前后置图标适用于矩形和圆角矩形。"],["aria-label","string","—","仅图标时必填。"],["disabled","boolean","false","原生禁用状态。"],["loading","boolean","false","展示加载动效，等待期间阻止重复触发。"],["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],["onClick","MouseEventHandler\u003cHTMLButtonElement>","—","处理动作回调。"]]},{"id":"date-picker","export":"DatePicker","name":"日期选择器","group":"输入","directoryName":"HysDatePicker","summary":"选择一个自然日，适用于日期筛选、排班和日期信息录入。","figmaNode":"30345:106262","scope":"浅色 · 单日期 · 中尺寸 · 无页脚","states":[{"id":"default","label":"默认","node":"36058:296424","description":"日期尚未填写。"},{"id":"open","label":"展开","node":"37035:305085","description":"展示单日期面板。"},{"id":"selected","label":"已选择","node":"36058:296432","description":"输入框显示已选日期。"},{"id":"disabled","label":"禁用","node":"36058:296421","description":"整个字段不可编辑。"},{"id":"restricted","label":"限制日期","node":"36381:297693","description":"按业务规则禁用部分日期。"}],"rules":[["选择单日","用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],["禁用与限制","整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],["表单与查询","表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],["本地化","中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]],"props":[["locale","'zh-CN' | 'en-US'","'zh-CN'","切换内置日历语言。"],["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],["disabled","boolean","false","禁用整个字段。"],["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]]}]};
 const HIS_DIRECTORY = [{"group":"通用组件","components":["HysButton","HysButtonGroup","HysDeleteIcon","HysIcon","HysLink","HysScrollbar"]},{"group":"布局控制","components":["HysCard","HysDivider","HysFlex","HysGrid","HysLayout","HysSpace"]},{"group":"导航组件","components":["HysButtonPagination","HysDropdown","HysMenu","HysPagination","HysTabs","HysTabsV2"]},{"group":"数据录入","components":["HysAddressSelector","HysAutocomplete","HysCascader","HysCertificatesType","HysCheckbox","HysCheckboxButton","HysDatePagination","HysDatePicker","HysDatePickerBar","HysEditDiv","HysForm","HysFormItem","HysFormItemGroup","HysInput","HysInputMobile","HysInputNumber","HysInputPassword","HysInputStyle","HysInputTag","HysRadio","HysSelect","HysSelectInput","HysSwitch","HysTextarea","HysUpload","HysVirtualSelect"]},{"group":"数据展示","components":["HysAudio","HysBadge","HysContentEmpty","HysDescriptions","HysFileView","HysFileViewV2","HysFormLabel","HysGridSelectorPanel","HysImage","HysList","HysOptionCard","HysPreview","HysResult","HysStatistic","HysSuggestionsPanel","HysTable","HysTableCommon","HysTableFixed2","HysTag","HysTagV2","HysText"]},{"group":"交互反馈","components":["HysCollapse","HysDialog","HysLoading","HysModal","HysNotice","HysPopover","HysProgress","HysStep","HysSteps","HysTips","HysTipsCard","HysTipsCardV2","HysToast","HysTooltip","HysTooltipInfo","HysTransfer","HysTree","HysChart","HysBarChart"]},{"group":"其他","components":["HysQrCode","HysSearchIcon"]}];
 const HIS_COMPONENT_NAMES = {"HysButton":"按钮","HysButtonGroup":"按钮组","HysDeleteIcon":"删除图标","HysIcon":"图标","HysLink":"链接","HysScrollbar":"滚动条","HysCard":"卡片","HysDivider":"分割线","HysFlex":"弹性布局","HysGrid":"栅格","HysLayout":"布局","HysSpace":"间距","HysButtonPagination":"按钮分页","HysDropdown":"下拉菜单","HysMenu":"菜单","HysPagination":"分页","HysTabs":"标签页","HysTabsV2":"标签页新版","HysAddressSelector":"地址选择器","HysAutocomplete":"自动补全","HysCascader":"级联选择器","HysCertificatesType":"证件类型","HysCheckbox":"复选框","HysCheckboxButton":"复选按钮","HysDatePagination":"日期分页","HysDatePicker":"日期选择器","HysDatePickerBar":"日期选择栏","HysEditDiv":"可编辑区域","HysForm":"表单","HysFormItem":"表单项","HysFormItemGroup":"表单项组","HysInput":"输入框","HysInputMobile":"手机号输入框","HysInputNumber":"数字输入框","HysInputPassword":"密码输入框","HysInputStyle":"输入框样式","HysInputTag":"标签输入框","HysRadio":"单选框","HysSelect":"选择器","HysSelectInput":"可输入选择器","HysSwitch":"开关","HysTextarea":"多行文本框","HysUpload":"上传","HysVirtualSelect":"虚拟滚动选择器","HysAudio":"音频","HysBadge":"徽标","HysContentEmpty":"空内容","HysDescriptions":"描述列表","HysFileView":"文件查看","HysFileViewV2":"文件查看新版","HysFormLabel":"表单标签","HysGridSelectorPanel":"网格选择面板","HysImage":"图片","HysList":"列表","HysOptionCard":"选项卡片","HysPreview":"预览","HysResult":"结果","HysStatistic":"统计数值","HysSuggestionsPanel":"建议面板","HysTable":"表格","HysTableCommon":"通用表格","HysTableFixed2":"固定表格","HysTag":"标签","HysTagV2":"标签新版","HysText":"文本","HysCollapse":"折叠面板","HysDialog":"对话框","HysLoading":"加载","HysModal":"模态框","HysNotice":"通知","HysPopover":"气泡卡片","HysProgress":"进度条","HysStep":"步骤项","HysSteps":"步骤条","HysTips":"提示","HysTipsCard":"提示卡片","HysTipsCardV2":"提示卡片新版","HysToast":"轻提示","HysTooltip":"文字提示","HysTooltipInfo":"信息提示","HysTransfer":"穿梭框","HysTree":"树形控件","HysChart":"图表","HysBarChart":"柱状图","HysQrCode":"二维码","HysSearchIcon":"搜索图标"};
 const HIS_BUTTON_ICONS = {"small/prefix":{"source":"22709:32358","svg":"\u003csvg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M7.5835 1.75L7.5835 7.34171L9.62516 5.30004L10.4501 6.125L7.00016 9.57496L3.55021 6.125L4.37516 5.30004L6.41683 7.34171L6.41683 1.75L7.5835 1.75ZM2.62516 8.16667V11.0833H11.3752V8.16667H12.5418V12.25H1.4585V8.16667H2.62516Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"medium/prefix":{"source":"22709:32394","svg":"\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M8.66675 2L8.66675 8.39052L11.0001 6.05719L11.9429 7L8.00008 10.9428L4.05727 7L5.00008 6.05719L7.33342 8.39052L7.33342 2L8.66675 2ZM3.00008 9.33333V12.6667H13.0001V9.33333H14.3334V14H1.66675V9.33333H3.00008Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"large/prefix":{"source":"22709:32430","svg":"\u003csvg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M9.75 2.25L9.75 9.43934L12.375 6.81434L13.4357 7.875L9 12.3107L4.56434 7.875L5.625 6.81434L8.25 9.43934L8.25 2.25L9.75 2.25ZM3.375 10.5V14.25H14.625V10.5H16.125V15.75H1.875V10.5H3.375Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"small/suffix":{"source":"22709:32467","svg":"\u003csvg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M10.2084 4.71669L7.00009 7.92502L3.79175 4.71669L2.9668 5.54165L7.00009 9.57494L11.0334 5.54165L10.2084 4.71669Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"medium/suffix":{"source":"22709:32503","svg":"\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M11.6668 5.3905L8.0001 9.05717L4.33343 5.3905L3.39062 6.33331L8.0001 10.9428L12.6096 6.33331L11.6668 5.3905Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"large/suffix":{"source":"22709:32539","svg":"\u003csvg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M13.1251 6.06432L9.00011 10.1893L4.87511 6.06432L3.81445 7.12498L9.00011 12.3106L14.1858 7.12498L13.1251 6.06432Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"small/only":{"source":"22709:34001","svg":"\u003csvg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M8.80595 3.44388C7.32521 1.96314 4.92446 1.96314 3.44372 3.44388C1.96299 4.92461 1.96299 7.32536 3.44372 8.8061C4.92446 10.2868 7.32521 10.2868 8.80595 8.8061C10.2867 7.32536 10.2867 4.92461 8.80595 3.44388ZM2.61877 2.61892C4.55512 0.682569 7.69456 0.682569 9.63091 2.61892C11.4277 4.41572 11.5572 7.24846 10.0194 9.19457L13.137 12.3122L12.312 13.1371L9.19442 10.0195C7.24831 11.5574 4.41557 11.4279 2.61877 9.63106C0.682417 7.69471 0.682417 4.55527 2.61877 2.61892Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"medium/only":{"source":"22709:34112","svg":"\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M10.0638 3.93587C8.37153 2.24359 5.62782 2.24359 3.93555 3.93587C2.24327 5.62814 2.24327 8.37185 3.93555 10.0641C5.62782 11.7564 8.37153 11.7564 10.0638 10.0641C11.7561 8.37185 11.7561 5.62814 10.0638 3.93587ZM2.99274 2.99306C5.20571 0.780086 8.79364 0.780086 11.0066 2.99306C13.0601 5.04654 13.2081 8.28396 11.4506 10.5081L15.0135 14.0711L14.0707 15.0139L10.5078 11.4509C8.28364 13.2084 5.04622 13.0604 2.99274 11.0069C0.779765 8.79396 0.779765 5.20603 2.99274 2.99306Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"},"large/only":{"source":"22709:34223","svg":"\u003csvg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\u003cpath d=\"M11.3221 4.42785C9.41834 2.52405 6.33166 2.52405 4.42785 4.42785C2.52405 6.33166 2.52405 9.41834 4.42785 11.3221C6.33166 13.226 9.41834 13.226 11.3221 11.3221C13.226 9.41834 13.226 6.33166 11.3221 4.42785ZM3.36719 3.36719C5.85679 0.877602 9.89321 0.877602 12.3828 3.36719C14.693 5.67737 14.8595 9.31946 12.8823 11.8216L16.8906 15.83L15.83 16.8906L11.8216 12.8823C9.31946 14.8595 5.67737 14.693 3.36719 12.3828C0.877602 9.89321 0.877602 5.85679 3.36719 3.36719Z\" fill=\"white\" fill-opacity=\"0.9\"/>\n\u003c/svg>\n"}};
@@ -749,6 +796,72 @@ function getButtonStyle(config) {
   return style;
 }
 
+
+function example(label, options, flags = {}) {
+  return { label, button: getButtonConfig(options), ...flags };
+}
+
+const buttonLoadingDemoDuration = 1200;
+
+const buttonExamples = [
+  {
+    id: 'basic',
+    title: '基础用法',
+    examples: [
+      example('默认按钮', { theme: 'default' }),
+      example('主要按钮', { theme: 'primary' }),
+      example('危险按钮', { theme: 'danger' }),
+      example('描边按钮', { variant: 'outline' }),
+      example('虚线按钮', { variant: 'dash' }),
+    ],
+  },
+  {
+    id: 'disabled',
+    title: '禁用状态',
+    examples: [
+      example('默认按钮', { theme: 'default' }, { disabled: true }),
+      example('主要按钮', { theme: 'primary' }, { disabled: true }),
+      example('危险按钮', { theme: 'danger' }, { disabled: true }),
+    ],
+  },
+  {
+    id: 'text',
+    title: '文字按钮',
+    examples: [
+      example('查看详情', { variant: 'text', theme: 'primary' }),
+      example('取消', { variant: 'text', theme: 'default' }),
+      example('删除', { variant: 'text', theme: 'danger' }),
+      example('禁用文字按钮', { variant: 'text' }, { disabled: true }),
+    ],
+  },
+  {
+    id: 'icon',
+    title: '图标按钮',
+    examples: [
+      example('下载', { iconPosition: 'prefix' }),
+      example('展开', { variant: 'outline', iconPosition: 'suffix' }),
+      example('搜索', { shape: 'square', iconPosition: 'only' }),
+    ],
+  },
+  {
+    id: 'loading',
+    title: '加载中',
+    examples: [
+      example('加载中', undefined, { loading: true }),
+      example('点击加载', { variant: 'outline' }, { demoLoad: true }),
+    ],
+  },
+  {
+    id: 'size',
+    title: '不同尺寸',
+    examples: [
+      example('大尺寸 · 40px', { size: 'large' }),
+      example('中尺寸 · 32px', { size: 'medium' }),
+      example('小尺寸 · 24px', { size: 'small' }),
+    ],
+  },
+];
+
 const { components, figma } = HIS_CATALOG;
 const documented = new Map(components.map((component) => [component.directoryName, component]));
 const hiddenComponents = new Set(['HysTabsV2', 'HysFileViewV2', 'HysTagV2', 'HysTipsCardV2']);
@@ -766,7 +879,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const settings = { label: '保存', locale: 'zh-CN', state: 'default', button: getButtonConfig() };
+const settings = { locale: 'zh-CN', state: 'default' };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
 const componentLink = (name) => '#' + name + (documented.has(name) ? '/states' : '');
@@ -774,10 +887,35 @@ const table = (columns, rows) => '<div class="table-wrap"><table><thead><tr>' +
   columns.map((column) => '<th scope="col">' + escapeHtml(column) + '</th>').join('') +
   '</tr></thead><tbody>' + rows.map((row) => '<tr>' + row.map((cell) =>
     '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-const codeBlock = (value) => '<div class="code-block"><button type="button" class="secondary-button copy">复制</button><pre><code>' +
-  escapeHtml(value) + '</code></pre></div>';
+const jsxSyntax = new RegExp([
+  /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)/,
+  /(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/,
+  /(?<tag><\/?[A-Za-z][\w.:-]*)/,
+  /(?<keyword>\b(?:import|from|export|function|return|const|if|false|true|undefined)\b)/,
+  /(?<number>\b\d+(?:\.\d+)?\b)/,
+].map((pattern) => pattern.source).join('|'), 'g');
 let page = '';
 let unmountLive;
+
+function highlightJSX(source) {
+  let end = 0;
+  let html = '';
+  for (const match of source.matchAll(jsxSyntax)) {
+    const kind = Object.keys(match.groups).find((key) => match.groups[key] !== undefined);
+    html += escapeHtml(source.slice(end, match.index)) +
+      '<span class="syntax-' + kind + '">' + escapeHtml(match[0]) + '</span>';
+    end = match.index + match[0].length;
+  }
+  return html + escapeHtml(source.slice(end));
+}
+
+function codeBlock(value, language = 'JSX') {
+  const code = language === 'JSX' ? highlightJSX(value) : escapeHtml(value);
+  return '<div class="code-block"><pre tabindex="0"><code>' + code + '</code></pre>' +
+    '<div class="code-footer"><span class="code-language">' + escapeHtml(language) + '</span>' +
+    '<button type="button" class="copy"><span class="copy-icon" aria-hidden="true"></span>' +
+    '<span class="copy-label">复制代码</span></button></div></div>';
+}
 
 function announce(message) { $('#announcement').textContent = message; }
 
@@ -815,7 +953,7 @@ function renderStart() {
     '<p class="intro">查看组件状态、业务使用条件与 React 接入代码。</p>' +
     '<section class="section"><h2>试点组件</h2><div class="tile-list">' + entries + '</div></section>' +
     '<section class="section"><h2>安装组件包</h2>' +
-    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz') +
+    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz', 'Shell') +
     '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
 }
 
@@ -882,16 +1020,15 @@ function renderTokens() {
       ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
 }
 
-function demoGlyph() {
-  const { size, iconPosition } = settings.button;
+function demoGlyph({ size, iconPosition }) {
   return HIS_BUTTON_ICONS[size + '/' + iconPosition]?.svg;
 }
 
-function buttonCode() {
-  const { variant, theme, size, shape, iconPosition } = settings.button;
-  const iconOnly = iconPosition === 'only';
-  const compact = shape === 'square' || shape === 'circle';
-  const label = compact ? '查' : settings.label.trim() || '保存';
+const buttonImports = "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n";
+const basicButtonCode = buttonImports + 'export function Example() {\n  return <Button>保存</Button>;\n}';
+
+function buttonExampleJSX({ button, label, disabled, loading, demoLoad }) {
+  const { variant, theme, size, shape, iconPosition } = button;
   const attributes = [];
   for (const [name, value, initial] of [
     ['variant', variant, 'base'], ['theme', theme, 'primary'], ['size', size, 'medium'],
@@ -899,19 +1036,33 @@ function buttonCode() {
   ]) {
     if (value !== initial) attributes.push(name + '=' + JSON.stringify(value));
   }
-  if (iconOnly) attributes.push('aria-label="搜索"');
-  if (settings.state === 'disabled') attributes.push('disabled');
-  const svg = demoGlyph();
+  if (disabled) attributes.push('disabled');
+  if (loading) attributes.push('loading');
+  if (demoLoad) attributes.push('loading={loading}', 'onClick={() => setLoading(true)}');
+  if (iconPosition === 'only') attributes.push('aria-label=' + JSON.stringify(label));
+  const svg = demoGlyph(button);
   if (svg) attributes.push('icon={' + svg.trim().replace(/>\s+</g, '><')
     .replace('xmlns="http://www.w3.org/2000/svg"', 'aria-hidden="true"')
     .replace('fill="white"', 'fill="currentColor"').replace(/ fill-opacity="[^"]+"/g, '') + '}');
-  const tag = '<Button' + (attributes.length ? ' ' + attributes.join(' ') : '');
-  return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
-    'export function Example() {\n  return ' + (iconOnly ? tag + ' />' : tag + '>{' + JSON.stringify(label) + '}</Button>') + ';\n}';
+  const tag = attributes.length ? '<Button ' + attributes.join(' ') : '<Button';
+  const children = demoLoad ? '{loading ? "加载中" : ' + JSON.stringify(label) + '}' : label;
+  return iconPosition === 'only' ? tag + ' />' : tag + '>' + children + '</Button>';
 }
 
-function getCode(component) {
-  if (component.id === 'button') return buttonCode();
+function buttonExampleCode({ examples }) {
+  const demo = examples.some(({ demoLoad }) => demoLoad);
+  const loadingCode = '  const [loading, setLoading] = useState(false);\n' +
+    '  useEffect(() => {\n    if (!loading) return;\n' +
+    '    const timer = setTimeout(() => setLoading(false), ' + buttonLoadingDemoDuration + ');\n' +
+    '    return () => clearTimeout(timer);\n  }, [loading]);\n\n';
+  return (demo ? "import { useEffect, useState } from 'react';\n" : '') + buttonImports +
+    'export function Example() {\n' + (demo ? loadingCode : '') +
+    '  return (\n    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>\n' +
+    examples.map((example) => '      ' + buttonExampleJSX(example)).join('\n') +
+    '\n    </div>\n  );\n}';
+}
+
+function dateCode() {
   const state = settings.state === 'disabled' ? '\n      disabled' :
     settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
     settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
@@ -923,35 +1074,49 @@ function getCode(component) {
     settings.locale + '"' + state + '\n      onChange={(_, date) => console.log(date)}\n    />\n  );\n}';
 }
 
-function previewPanel(component) {
+function datePreviewPanel(component) {
   const stateButtons = component.states.map((state) => '<button type="button" data-state-id="' + state.id +
     '" aria-pressed="' + (settings.state === state.id) + '">' + state.label + '</button>').join('');
   return '<section class="panel"><div class="panel-toolbar"><h2>交互预览</h2><div class="state-list" aria-label="组件状态">' +
     stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
     '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
-    '<div class="controls">' + (component.id === 'button' ?
-      buttonControls() :
-      '<label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label>') +
-    '</div>' + (component.id === 'button' ? '<dl id="preview-tokens" class="preview-token-list" aria-label="当前按钮变量"></dl>' : '') +
-    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
+    '<div class="controls"><label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label></div>' +
+    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(dateCode()) + '</div></section>';
 }
 
 function componentBreadcrumb(entry) {
   return '<p class="breadcrumb">UI-PC / Components / ' + escapeHtml(entry.group) + '</p>';
 }
 
+function renderRules(component) {
+  return '<div class="rules">' + component.rules.map(([title, body]) =>
+    '<article class="rule"><h3>' + title + '</h3><p>' + escapeHtml(body) + '</p></article>').join('') + '</div>';
+}
+
+function renderComponentApi(component) {
+  return table(['属性','类型','默认值','说明'], component.props);
+}
+
 function renderComponent(component, entry, tab) {
+  const heading = componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.label) + '</h1>';
+  const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
+    '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
+  if (component.id === 'button') {
+    return heading + '<p class="intro button-intro">' + component.summary + source + '</p>' + renderButtonExamples() +
+      '<section class="section button-doc-section" aria-labelledby="button-usage"><h2 id="button-usage">使用规范</h2>' +
+      renderRules(component) + '</section>' +
+      '<section class="section button-doc-section" aria-labelledby="button-code"><h2 id="button-code">代码与 API</h2>' +
+      '<h3>React 示例</h3>' + codeBlock(basicButtonCode) +
+      '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) + '</section>';
+  }
   const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + entry.name + '/' + key +
     '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
-  const heading = componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.label) +
-    '</h1><p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
-    '</p><a class="source" href="' + figmaLink(component.figmaNode) + '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>' +
-    '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
-  if (tab === 'usage') return heading + '<div class="rules">' + component.rules.map(([title, body]) =>
-    '<article class="rule"><h3>' + title + '</h3><p>' + escapeHtml(body) + '</p></article>').join('') + '</div>';
-  if (tab === 'code') return heading + '<h2>React 示例</h2>' + codeBlock(getCode(component)) +
-    '<section class="section"><h2>组件 API</h2>' + table(['属性','类型','默认值','说明'], component.props) + '</section>';
-  return heading + previewPanel(component);
+  const header = heading + '<p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
+    '</p>' + source + '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
+  if (tab === 'usage') return header + renderRules(component);
+  if (tab === 'code') return header + '<h2>React 示例</h2>' + codeBlock(dateCode()) +
+    '<section class="section"><h2>组件 API</h2>' + renderComponentApi(component) + '</section>';
+  return header + datePreviewPanel(component);
 }
 
 function renderPlaceholder(entry) {
@@ -959,66 +1124,61 @@ function renderPlaceholder(entry) {
     '</h1><p class="intro">组件内容待补充。</p>';
 }
 
-function buttonControls() {
-  const labels = { variant: '样式', theme: '主题', size: '尺寸', shape: '形状', iconPosition: '图标位置' };
-  const selectors = Object.keys(labels).map((key) => '<label class="control">' + labels[key] +
-    '<select data-button-option="' + key + '"></select></label>').join('');
-  return selectors + '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' +
-    escapeHtml(settings.label) + '"></label>';
-}
-
-function syncButtonControls() {
-  const config = settings.button;
-  for (const select of document.querySelectorAll('[data-button-option]')) {
-    const key = select.dataset.buttonOption;
-    const entries = Object.entries(buttonDesign.options[key]).filter(([value]) => {
-      if (key === 'theme') return Object.hasOwn(buttonDesign.appearances, config.variant + '/' + value);
-      if (key === 'iconPosition') return buttonDesign.layouts.includes([config.size, config.shape, value].join('/'));
-      return true;
-    });
-    const previous = select.value;
-    const options = entries.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join('');
-    if (Array.from(select.options, (option) => option.value).join() !== entries.map(([value]) => value).join()) {
-      mount(select, options);
-    }
-    if (previous !== config[key] || select.value !== config[key]) select.value = config[key];
-  }
-  $('#control-label').disabled = config.shape === 'square' || config.shape === 'circle';
-}
-
-function buttonDemoSettings() {
-  const svg = demoGlyph();
-  const { shape, iconPosition } = settings.button;
+function buttonDemoSettings(example) {
+  const svg = demoGlyph(example.button);
   const glyphUrl = svg && 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/ fill-opacity="[^"]+"/g, ''));
-  const label = shape === 'square' || shape === 'circle' ? '查' : settings.label.trim() || '保存';
-  return { ...settings, label, glyphUrl, iconOnly: iconPosition === 'only' };
+  return { ...example, glyphUrl, iconOnly: example.button.iconPosition === 'only' };
 }
 
-function renderButton(container, { state, button, label, glyphUrl, iconOnly }) {
-  const { variant, theme, shape, size, iconPosition } = button;
+function buttonContent({ button, label, glyphUrl, iconOnly, loading }) {
+  const spinner = '<span class="his-button-icon his-button-spinner" aria-hidden="true"></span>';
   const glyph = glyphUrl ? '<span class="his-button-icon" aria-hidden="true"><span class="demo-glyph" style="mask-image:url(&quot;' +
     escapeHtml(glyphUrl) + '&quot;)"></span></span>' : '';
   const content = iconOnly ? '' : '<span class="his-button-label">' + escapeHtml(label) + '</span>';
-  const style = Object.entries(getButtonStyle(button)).map(([name, value]) => name + ':' + value).join(';');
-  mount(container, '<div class="button-demo" data-button-preview="' + state + '"><button type="button" class="his-button"' +
-    ' data-his-variant="' + variant + '" data-his-theme="' + theme + '" data-his-shape="' + shape + '" data-his-size="' + size +
-    '" style="' + escapeHtml(style) + '"' + (iconOnly ? ' aria-label="搜索"' : '') +
-    (state === 'disabled' ? ' disabled' : '') + '>' + (iconPosition === 'suffix' ? content + glyph : glyph + content) +
-    '</button></div><p class="result" role="status">' + (state === 'disabled' ? '当前操作不可用' : '可点击或通过键盘激活') + '</p>');
-  let count = 0;
-  $('button', container).onclick = () => { $('.result', container).textContent = '已触发 ' + (++count) + ' 次'; };
+  if (loading) return spinner + content;
+  return button.iconPosition === 'suffix' ? content + glyph : glyph + content;
 }
 
-function renderButtonTokens(state) {
-  const css = getButtonStyle(settings.button);
-  const surfaceState = state === 'focus' ? 'default' : state;
-  const items = [
-    ['背景', css['--his-btn-bg-' + surfaceState]], ['边框', css['--his-btn-border-' + surfaceState]],
-    ['文字', css['--his-btn-text-' + surfaceState]], ['高度', css['--his-btn-height']], ['圆角', css['--his-btn-radius']],
-  ];
-  if (state === 'focus') items.push(['焦点环', css['--his-btn-focus']]);
-  mount($('#preview-tokens'), items.map(([name, value]) => '<div><dt>' + name + '</dt><dd><code>' +
-    escapeHtml(value) + '</code></dd></div>').join(''));
+function buttonSpecimen(sample) {
+  const { button, label, loading, disabled, demoLoad, iconOnly } = sample;
+  const { variant, theme, shape, size } = button;
+  const style = Object.entries(getButtonStyle(button)).map(([name, value]) => name + ':' + value).join(';');
+  return '<div class="button-specimen" data-button-sample><button type="button" class="his-button"' +
+    ' data-his-variant="' + variant + '" data-his-theme="' + theme + '" data-his-shape="' + shape + '" data-his-size="' + size +
+    '" style="' + escapeHtml(style) + '"' + (iconOnly ? ' aria-label="' + escapeHtml(label) + '"' : '') +
+    (disabled ? ' disabled' : '') + (loading ? ' aria-busy="true" aria-disabled="true"' : '') +
+    (demoLoad ? ' data-button-demo-load' : '') + '>' + buttonContent(sample) + '</button></div>';
+}
+
+function renderButtonExamples() {
+  return buttonExamples.map((group) =>
+    '<section class="section button-example" aria-labelledby="button-example-' + group.id + '">' +
+    '<h2 id="button-example-' + group.id + '">' + escapeHtml(group.title) + '</h2>' +
+    '<div class="button-example-panel"><div class="button-example-preview">' +
+    group.examples.map((example) => buttonSpecimen(buttonDemoSettings(example))).join('') + '</div>' +
+    '<details class="button-example-code"><summary>代码<span class="code-chevron" aria-hidden="true"></span></summary>' +
+    codeBlock(buttonExampleCode(group)) + '</details></div></section>').join('');
+}
+
+function mountOfflineButtonLoading(container) {
+  const button = $('[data-button-demo-load]', container);
+  if (!button) return;
+  const sample = buttonExamples.find(({ id }) => id === 'loading').examples.find(({ demoLoad }) => demoLoad);
+  let timer;
+  button.onclick = () => {
+    if (timer !== undefined) return;
+    button.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
+    mount(button, buttonContent({ ...sample, label: '加载中', loading: true }));
+    timer = setTimeout(() => {
+      button.removeAttribute('aria-busy');
+      button.removeAttribute('aria-disabled');
+      mount(button, buttonContent(sample));
+      announce('加载完成');
+      timer = undefined;
+    }, buttonLoadingDemoDuration);
+  };
+  return () => clearTimeout(timer);
 }
 
 function renderDate(container) {
@@ -1115,35 +1275,26 @@ function renderDate(container) {
   display();
 }
 
-function renderDemo(component) {
+function renderDateDemo(component) {
   unmountLive?.();
   unmountLive = undefined;
   const state = component.states.find((entry) => entry.id === settings.state);
-  const isButton = component.id === 'button';
-  const node = isButton ? getButtonNode(settings.button, state.id) : state.node;
+  const node = state.node;
   const stateSource = $('#state-source');
   $('#state-description').textContent = state.description;
   stateSource.hidden = !node;
   if (node) stateSource.href = figmaLink(node);
   else stateSource.removeAttribute('href');
-  $('#canvas').dataset.tall = !isButton && state.id !== 'disabled';
-  $('#canvas').dataset.ghost = isButton && settings.button.variant === 'ghost';
-  const effectiveSettings = isButton ? buttonDemoSettings() : { ...settings };
-  if (isButton) {
-    syncButtonControls();
-    renderButtonTokens(state.id);
-  }
+  $('#canvas').dataset.tall = state.id !== 'disabled';
   for (const control of document.querySelectorAll('[data-state-id]')) {
     control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
   }
   if (runtime()) {
-    unmountLive = window.HISLiveDemo($('#demo'), component.id, effectiveSettings);
-  } else if (isButton) {
-    renderButton($('#demo'), effectiveSettings);
+    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
   } else {
     renderDate($('#demo'));
   }
-  mount($('#state-code'), codeBlock(getCode(component)));
+  mount($('#state-code'), codeBlock(dateCode()));
 }
 
 function route() {
@@ -1166,22 +1317,26 @@ function route() {
   } else {
     mount(content, page === 'tokens' ? renderTokens() : renderStart());
   }
-  if (!component || tab !== 'states') return;
+  if (!component) return;
+  if (component.id === 'button') {
+    if (typeof window.HISLiveButtonExamples === 'function') {
+      const samples = buttonExamples.flatMap(({ examples }) => examples.map(buttonDemoSettings));
+      unmountLive = window.HISLiveButtonExamples(content, samples);
+    } else {
+      unmountLive = mountOfflineButtonLoading(content);
+    }
+    if (tab !== 'states') $('#button-' + tab)?.scrollIntoView();
+    return;
+  }
+  if (tab !== 'states') return;
   const locale = $('#control-locale');
   if (locale) locale.value = settings.locale;
   content.querySelector('.state-list').onclick = (event) => {
     const button = event.target.closest('[data-state-id]');
-    if (button) { settings.state = button.dataset.stateId; renderDemo(component); }
+    if (button) { settings.state = button.dataset.stateId; renderDateDemo(component); }
   };
-  $('#control-label')?.addEventListener('input', (event) => { settings.label = event.target.value; renderDemo(component); });
-  for (const select of content.querySelectorAll('[data-button-option]')) {
-    select.onchange = () => {
-      settings.button = getButtonConfig({ ...settings.button, [select.dataset.buttonOption]: select.value });
-      renderDemo(component);
-    };
-  }
-  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDemo(component); });
-  renderDemo(component);
+  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDateDemo(component); });
+  renderDateDemo(component);
 }
 
 const sidebar = $('#gallery-sidebar');
@@ -1209,17 +1364,18 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('button.copy');
   if (!button) return;
-  const code = button.parentElement.querySelector('code');
+  const code = $('code', button.closest('.code-block'));
+  const label = $('.copy-label', button);
   try {
     await navigator.clipboard.writeText(code.textContent);
-    button.textContent = '已复制';
+    label.textContent = '已复制';
     announce('代码已复制');
   } catch {
     const range = document.createRange();
     range.selectNodeContents(code);
     getSelection().removeAllRanges();
     getSelection().addRange(range);
-    button.textContent = '已选中';
+    label.textContent = '已选中';
     announce('代码已选中，可按系统复制快捷键');
   }
 });

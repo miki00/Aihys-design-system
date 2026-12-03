@@ -34,6 +34,7 @@
         ["icon / iconPosition","ReactNode / 'prefix' | 'suffix' | 'only'","— / 'prefix'","使用业务图标。前后置图标适用于矩形和圆角矩形。"],
         ["aria-label","string","—","仅图标时必填。"],
         ["disabled","boolean","false","原生禁用状态。"],
+        ["loading","boolean","false","展示加载动效，等待期间阻止重复触发。"],
         ["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],
         ["onClick","MouseEventHandler<HTMLButtonElement>","—","处理动作回调。"]
       ]

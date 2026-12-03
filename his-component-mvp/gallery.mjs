@@ -15,7 +15,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const settings = { label: '保存', locale: 'zh-CN', state: 'default', button: getButtonConfig() };
+const settings = { locale: 'zh-CN', state: 'default' };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
 const componentLink = (name) => '#' + name + (documented.has(name) ? '/states' : '');
@@ -23,10 +23,35 @@ const table = (columns, rows) => '<div class="table-wrap"><table><thead><tr>' +
   columns.map((column) => '<th scope="col">' + escapeHtml(column) + '</th>').join('') +
   '</tr></thead><tbody>' + rows.map((row) => '<tr>' + row.map((cell) =>
     '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-const codeBlock = (value) => '<div class="code-block"><button type="button" class="secondary-button copy">复制</button><pre><code>' +
-  escapeHtml(value) + '</code></pre></div>';
+const jsxSyntax = new RegExp([
+  /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)/,
+  /(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/,
+  /(?<tag><\/?[A-Za-z][\w.:-]*)/,
+  /(?<keyword>\b(?:import|from|export|function|return|const|if|false|true|undefined)\b)/,
+  /(?<number>\b\d+(?:\.\d+)?\b)/,
+].map((pattern) => pattern.source).join('|'), 'g');
 let page = '';
 let unmountLive;
+
+function highlightJSX(source) {
+  let end = 0;
+  let html = '';
+  for (const match of source.matchAll(jsxSyntax)) {
+    const kind = Object.keys(match.groups).find((key) => match.groups[key] !== undefined);
+    html += escapeHtml(source.slice(end, match.index)) +
+      '<span class="syntax-' + kind + '">' + escapeHtml(match[0]) + '</span>';
+    end = match.index + match[0].length;
+  }
+  return html + escapeHtml(source.slice(end));
+}
+
+function codeBlock(value, language = 'JSX') {
+  const code = language === 'JSX' ? highlightJSX(value) : escapeHtml(value);
+  return '<div class="code-block"><pre tabindex="0"><code>' + code + '</code></pre>' +
+    '<div class="code-footer"><span class="code-language">' + escapeHtml(language) + '</span>' +
+    '<button type="button" class="copy"><span class="copy-icon" aria-hidden="true"></span>' +
+    '<span class="copy-label">复制代码</span></button></div></div>';
+}
 
 function announce(message) { $('#announcement').textContent = message; }
 
@@ -64,7 +89,7 @@ function renderStart() {
     '<p class="intro">查看组件状态、业务使用条件与 React 接入代码。</p>' +
     '<section class="section"><h2>试点组件</h2><div class="tile-list">' + entries + '</div></section>' +
     '<section class="section"><h2>安装组件包</h2>' +
-    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz') +
+    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz', 'Shell') +
     '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
 }
 
@@ -131,16 +156,15 @@ function renderTokens() {
       ['正文字号 / 行高','14 / 22 px'],['日期输入框 / 面板宽度','240 / 280 px'],['日历单元交互区域','24 × 24 px']]) + '</section>';
 }
 
-function demoGlyph() {
-  const { size, iconPosition } = settings.button;
+function demoGlyph({ size, iconPosition }) {
   return HIS_BUTTON_ICONS[size + '/' + iconPosition]?.svg;
 }
 
-function buttonCode() {
-  const { variant, theme, size, shape, iconPosition } = settings.button;
-  const iconOnly = iconPosition === 'only';
-  const compact = shape === 'square' || shape === 'circle';
-  const label = compact ? '查' : settings.label.trim() || '保存';
+const buttonImports = "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n";
+const basicButtonCode = buttonImports + 'export function Example() {\n  return <Button>保存</Button>;\n}';
+
+function buttonExampleJSX({ button, label, disabled, loading, demoLoad }) {
+  const { variant, theme, size, shape, iconPosition } = button;
   const attributes = [];
   for (const [name, value, initial] of [
     ['variant', variant, 'base'], ['theme', theme, 'primary'], ['size', size, 'medium'],
@@ -148,19 +172,33 @@ function buttonCode() {
   ]) {
     if (value !== initial) attributes.push(name + '=' + JSON.stringify(value));
   }
-  if (iconOnly) attributes.push('aria-label="搜索"');
-  if (settings.state === 'disabled') attributes.push('disabled');
-  const svg = demoGlyph();
+  if (disabled) attributes.push('disabled');
+  if (loading) attributes.push('loading');
+  if (demoLoad) attributes.push('loading={loading}', 'onClick={() => setLoading(true)}');
+  if (iconPosition === 'only') attributes.push('aria-label=' + JSON.stringify(label));
+  const svg = demoGlyph(button);
   if (svg) attributes.push('icon={' + svg.trim().replace(/>\s+</g, '><')
     .replace('xmlns="http://www.w3.org/2000/svg"', 'aria-hidden="true"')
     .replace('fill="white"', 'fill="currentColor"').replace(/ fill-opacity="[^"]+"/g, '') + '}');
-  const tag = '<Button' + (attributes.length ? ' ' + attributes.join(' ') : '');
-  return "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
-    'export function Example() {\n  return ' + (iconOnly ? tag + ' />' : tag + '>{' + JSON.stringify(label) + '}</Button>') + ';\n}';
+  const tag = attributes.length ? '<Button ' + attributes.join(' ') : '<Button';
+  const children = demoLoad ? '{loading ? "加载中" : ' + JSON.stringify(label) + '}' : label;
+  return iconPosition === 'only' ? tag + ' />' : tag + '>' + children + '</Button>';
 }
 
-function getCode(component) {
-  if (component.id === 'button') return buttonCode();
+function buttonExampleCode({ examples }) {
+  const demo = examples.some(({ demoLoad }) => demoLoad);
+  const loadingCode = '  const [loading, setLoading] = useState(false);\n' +
+    '  useEffect(() => {\n    if (!loading) return;\n' +
+    '    const timer = setTimeout(() => setLoading(false), ' + buttonLoadingDemoDuration + ');\n' +
+    '    return () => clearTimeout(timer);\n  }, [loading]);\n\n';
+  return (demo ? "import { useEffect, useState } from 'react';\n" : '') + buttonImports +
+    'export function Example() {\n' + (demo ? loadingCode : '') +
+    '  return (\n    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>\n' +
+    examples.map((example) => '      ' + buttonExampleJSX(example)).join('\n') +
+    '\n    </div>\n  );\n}';
+}
+
+function dateCode() {
   const state = settings.state === 'disabled' ? '\n      disabled' :
     settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
     settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
@@ -172,35 +210,49 @@ function getCode(component) {
     settings.locale + '"' + state + '\n      onChange={(_, date) => console.log(date)}\n    />\n  );\n}';
 }
 
-function previewPanel(component) {
+function datePreviewPanel(component) {
   const stateButtons = component.states.map((state) => '<button type="button" data-state-id="' + state.id +
     '" aria-pressed="' + (settings.state === state.id) + '">' + state.label + '</button>').join('');
   return '<section class="panel"><div class="panel-toolbar"><h2>交互预览</h2><div class="state-list" aria-label="组件状态">' +
     stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
     '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
-    '<div class="controls">' + (component.id === 'button' ?
-      buttonControls() :
-      '<label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label>') +
-    '</div>' + (component.id === 'button' ? '<dl id="preview-tokens" class="preview-token-list" aria-label="当前按钮变量"></dl>' : '') +
-    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(getCode(component)) + '</div></section>';
+    '<div class="controls"><label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label></div>' +
+    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(dateCode()) + '</div></section>';
 }
 
 function componentBreadcrumb(entry) {
   return '<p class="breadcrumb">UI-PC / Components / ' + escapeHtml(entry.group) + '</p>';
 }
 
+function renderRules(component) {
+  return '<div class="rules">' + component.rules.map(([title, body]) =>
+    '<article class="rule"><h3>' + title + '</h3><p>' + escapeHtml(body) + '</p></article>').join('') + '</div>';
+}
+
+function renderComponentApi(component) {
+  return table(['属性','类型','默认值','说明'], component.props);
+}
+
 function renderComponent(component, entry, tab) {
+  const heading = componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.label) + '</h1>';
+  const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
+    '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
+  if (component.id === 'button') {
+    return heading + '<p class="intro button-intro">' + component.summary + source + '</p>' + renderButtonExamples() +
+      '<section class="section button-doc-section" aria-labelledby="button-usage"><h2 id="button-usage">使用规范</h2>' +
+      renderRules(component) + '</section>' +
+      '<section class="section button-doc-section" aria-labelledby="button-code"><h2 id="button-code">代码与 API</h2>' +
+      '<h3>React 示例</h3>' + codeBlock(basicButtonCode) +
+      '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) + '</section>';
+  }
   const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + entry.name + '/' + key +
     '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
-  const heading = componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.label) +
-    '</h1><p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
-    '</p><a class="source" href="' + figmaLink(component.figmaNode) + '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>' +
-    '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
-  if (tab === 'usage') return heading + '<div class="rules">' + component.rules.map(([title, body]) =>
-    '<article class="rule"><h3>' + title + '</h3><p>' + escapeHtml(body) + '</p></article>').join('') + '</div>';
-  if (tab === 'code') return heading + '<h2>React 示例</h2>' + codeBlock(getCode(component)) +
-    '<section class="section"><h2>组件 API</h2>' + table(['属性','类型','默认值','说明'], component.props) + '</section>';
-  return heading + previewPanel(component);
+  const header = heading + '<p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
+    '</p>' + source + '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
+  if (tab === 'usage') return header + renderRules(component);
+  if (tab === 'code') return header + '<h2>React 示例</h2>' + codeBlock(dateCode()) +
+    '<section class="section"><h2>组件 API</h2>' + renderComponentApi(component) + '</section>';
+  return header + datePreviewPanel(component);
 }
 
 function renderPlaceholder(entry) {
@@ -208,66 +260,61 @@ function renderPlaceholder(entry) {
     '</h1><p class="intro">组件内容待补充。</p>';
 }
 
-function buttonControls() {
-  const labels = { variant: '样式', theme: '主题', size: '尺寸', shape: '形状', iconPosition: '图标位置' };
-  const selectors = Object.keys(labels).map((key) => '<label class="control">' + labels[key] +
-    '<select data-button-option="' + key + '"></select></label>').join('');
-  return selectors + '<label class="control">按钮文案<input id="control-label" maxlength="40" value="' +
-    escapeHtml(settings.label) + '"></label>';
-}
-
-function syncButtonControls() {
-  const config = settings.button;
-  for (const select of document.querySelectorAll('[data-button-option]')) {
-    const key = select.dataset.buttonOption;
-    const entries = Object.entries(buttonDesign.options[key]).filter(([value]) => {
-      if (key === 'theme') return Object.hasOwn(buttonDesign.appearances, config.variant + '/' + value);
-      if (key === 'iconPosition') return buttonDesign.layouts.includes([config.size, config.shape, value].join('/'));
-      return true;
-    });
-    const previous = select.value;
-    const options = entries.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join('');
-    if (Array.from(select.options, (option) => option.value).join() !== entries.map(([value]) => value).join()) {
-      mount(select, options);
-    }
-    if (previous !== config[key] || select.value !== config[key]) select.value = config[key];
-  }
-  $('#control-label').disabled = config.shape === 'square' || config.shape === 'circle';
-}
-
-function buttonDemoSettings() {
-  const svg = demoGlyph();
-  const { shape, iconPosition } = settings.button;
+function buttonDemoSettings(example) {
+  const svg = demoGlyph(example.button);
   const glyphUrl = svg && 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/ fill-opacity="[^"]+"/g, ''));
-  const label = shape === 'square' || shape === 'circle' ? '查' : settings.label.trim() || '保存';
-  return { ...settings, label, glyphUrl, iconOnly: iconPosition === 'only' };
+  return { ...example, glyphUrl, iconOnly: example.button.iconPosition === 'only' };
 }
 
-function renderButton(container, { state, button, label, glyphUrl, iconOnly }) {
-  const { variant, theme, shape, size, iconPosition } = button;
+function buttonContent({ button, label, glyphUrl, iconOnly, loading }) {
+  const spinner = '<span class="his-button-icon his-button-spinner" aria-hidden="true"></span>';
   const glyph = glyphUrl ? '<span class="his-button-icon" aria-hidden="true"><span class="demo-glyph" style="mask-image:url(&quot;' +
     escapeHtml(glyphUrl) + '&quot;)"></span></span>' : '';
   const content = iconOnly ? '' : '<span class="his-button-label">' + escapeHtml(label) + '</span>';
-  const style = Object.entries(getButtonStyle(button)).map(([name, value]) => name + ':' + value).join(';');
-  mount(container, '<div class="button-demo" data-button-preview="' + state + '"><button type="button" class="his-button"' +
-    ' data-his-variant="' + variant + '" data-his-theme="' + theme + '" data-his-shape="' + shape + '" data-his-size="' + size +
-    '" style="' + escapeHtml(style) + '"' + (iconOnly ? ' aria-label="搜索"' : '') +
-    (state === 'disabled' ? ' disabled' : '') + '>' + (iconPosition === 'suffix' ? content + glyph : glyph + content) +
-    '</button></div><p class="result" role="status">' + (state === 'disabled' ? '当前操作不可用' : '可点击或通过键盘激活') + '</p>');
-  let count = 0;
-  $('button', container).onclick = () => { $('.result', container).textContent = '已触发 ' + (++count) + ' 次'; };
+  if (loading) return spinner + content;
+  return button.iconPosition === 'suffix' ? content + glyph : glyph + content;
 }
 
-function renderButtonTokens(state) {
-  const css = getButtonStyle(settings.button);
-  const surfaceState = state === 'focus' ? 'default' : state;
-  const items = [
-    ['背景', css['--his-btn-bg-' + surfaceState]], ['边框', css['--his-btn-border-' + surfaceState]],
-    ['文字', css['--his-btn-text-' + surfaceState]], ['高度', css['--his-btn-height']], ['圆角', css['--his-btn-radius']],
-  ];
-  if (state === 'focus') items.push(['焦点环', css['--his-btn-focus']]);
-  mount($('#preview-tokens'), items.map(([name, value]) => '<div><dt>' + name + '</dt><dd><code>' +
-    escapeHtml(value) + '</code></dd></div>').join(''));
+function buttonSpecimen(sample) {
+  const { button, label, loading, disabled, demoLoad, iconOnly } = sample;
+  const { variant, theme, shape, size } = button;
+  const style = Object.entries(getButtonStyle(button)).map(([name, value]) => name + ':' + value).join(';');
+  return '<div class="button-specimen" data-button-sample><button type="button" class="his-button"' +
+    ' data-his-variant="' + variant + '" data-his-theme="' + theme + '" data-his-shape="' + shape + '" data-his-size="' + size +
+    '" style="' + escapeHtml(style) + '"' + (iconOnly ? ' aria-label="' + escapeHtml(label) + '"' : '') +
+    (disabled ? ' disabled' : '') + (loading ? ' aria-busy="true" aria-disabled="true"' : '') +
+    (demoLoad ? ' data-button-demo-load' : '') + '>' + buttonContent(sample) + '</button></div>';
+}
+
+function renderButtonExamples() {
+  return buttonExamples.map((group) =>
+    '<section class="section button-example" aria-labelledby="button-example-' + group.id + '">' +
+    '<h2 id="button-example-' + group.id + '">' + escapeHtml(group.title) + '</h2>' +
+    '<div class="button-example-panel"><div class="button-example-preview">' +
+    group.examples.map((example) => buttonSpecimen(buttonDemoSettings(example))).join('') + '</div>' +
+    '<details class="button-example-code"><summary>代码<span class="code-chevron" aria-hidden="true"></span></summary>' +
+    codeBlock(buttonExampleCode(group)) + '</details></div></section>').join('');
+}
+
+function mountOfflineButtonLoading(container) {
+  const button = $('[data-button-demo-load]', container);
+  if (!button) return;
+  const sample = buttonExamples.find(({ id }) => id === 'loading').examples.find(({ demoLoad }) => demoLoad);
+  let timer;
+  button.onclick = () => {
+    if (timer !== undefined) return;
+    button.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
+    mount(button, buttonContent({ ...sample, label: '加载中', loading: true }));
+    timer = setTimeout(() => {
+      button.removeAttribute('aria-busy');
+      button.removeAttribute('aria-disabled');
+      mount(button, buttonContent(sample));
+      announce('加载完成');
+      timer = undefined;
+    }, buttonLoadingDemoDuration);
+  };
+  return () => clearTimeout(timer);
 }
 
 function renderDate(container) {
@@ -364,35 +411,26 @@ function renderDate(container) {
   display();
 }
 
-function renderDemo(component) {
+function renderDateDemo(component) {
   unmountLive?.();
   unmountLive = undefined;
   const state = component.states.find((entry) => entry.id === settings.state);
-  const isButton = component.id === 'button';
-  const node = isButton ? getButtonNode(settings.button, state.id) : state.node;
+  const node = state.node;
   const stateSource = $('#state-source');
   $('#state-description').textContent = state.description;
   stateSource.hidden = !node;
   if (node) stateSource.href = figmaLink(node);
   else stateSource.removeAttribute('href');
-  $('#canvas').dataset.tall = !isButton && state.id !== 'disabled';
-  $('#canvas').dataset.ghost = isButton && settings.button.variant === 'ghost';
-  const effectiveSettings = isButton ? buttonDemoSettings() : { ...settings };
-  if (isButton) {
-    syncButtonControls();
-    renderButtonTokens(state.id);
-  }
+  $('#canvas').dataset.tall = state.id !== 'disabled';
   for (const control of document.querySelectorAll('[data-state-id]')) {
     control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
   }
   if (runtime()) {
-    unmountLive = window.HISLiveDemo($('#demo'), component.id, effectiveSettings);
-  } else if (isButton) {
-    renderButton($('#demo'), effectiveSettings);
+    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
   } else {
     renderDate($('#demo'));
   }
-  mount($('#state-code'), codeBlock(getCode(component)));
+  mount($('#state-code'), codeBlock(dateCode()));
 }
 
 function route() {
@@ -415,22 +453,26 @@ function route() {
   } else {
     mount(content, page === 'tokens' ? renderTokens() : renderStart());
   }
-  if (!component || tab !== 'states') return;
+  if (!component) return;
+  if (component.id === 'button') {
+    if (typeof window.HISLiveButtonExamples === 'function') {
+      const samples = buttonExamples.flatMap(({ examples }) => examples.map(buttonDemoSettings));
+      unmountLive = window.HISLiveButtonExamples(content, samples);
+    } else {
+      unmountLive = mountOfflineButtonLoading(content);
+    }
+    if (tab !== 'states') $('#button-' + tab)?.scrollIntoView();
+    return;
+  }
+  if (tab !== 'states') return;
   const locale = $('#control-locale');
   if (locale) locale.value = settings.locale;
   content.querySelector('.state-list').onclick = (event) => {
     const button = event.target.closest('[data-state-id]');
-    if (button) { settings.state = button.dataset.stateId; renderDemo(component); }
+    if (button) { settings.state = button.dataset.stateId; renderDateDemo(component); }
   };
-  $('#control-label')?.addEventListener('input', (event) => { settings.label = event.target.value; renderDemo(component); });
-  for (const select of content.querySelectorAll('[data-button-option]')) {
-    select.onchange = () => {
-      settings.button = getButtonConfig({ ...settings.button, [select.dataset.buttonOption]: select.value });
-      renderDemo(component);
-    };
-  }
-  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDemo(component); });
-  renderDemo(component);
+  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDateDemo(component); });
+  renderDateDemo(component);
 }
 
 const sidebar = $('#gallery-sidebar');
@@ -458,17 +500,18 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('button.copy');
   if (!button) return;
-  const code = button.parentElement.querySelector('code');
+  const code = $('code', button.closest('.code-block'));
+  const label = $('.copy-label', button);
   try {
     await navigator.clipboard.writeText(code.textContent);
-    button.textContent = '已复制';
+    label.textContent = '已复制';
     announce('代码已复制');
   } catch {
     const range = document.createRange();
     range.selectNodeContents(code);
     getSelection().removeAllRanges();
     getSelection().addRange(range);
-    button.textContent = '已选中';
+    label.textContent = '已选中';
     announce('代码已选中，可按系统复制快捷键');
   }
 });

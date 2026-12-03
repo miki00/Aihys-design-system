@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { Script } from 'node:vm';
 import { tokens } from './tokens.js';
 import { buttonDesign, getButtonConfig, getButtonNode, getButtonStyle } from './UI-PC/Components/通用组件/HysButton/button-design.js';
+import { buttonExamples } from './UI-PC/Components/通用组件/HysButton/button-examples.js';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const json = (file) => JSON.parse(read(file));
@@ -102,7 +103,7 @@ test('offline review file has a browser script, catalog and tokens, with no exte
   assert.doesNotMatch(artifact, /<script[^>]+src=|<link[^>]+stylesheet|@import/);
 });
 
-test('the directory matches disk and the gallery opens documented and empty entries', () => {
+test('the directory matches disk and the gallery opens documented and empty entries', async () => {
   const directory = json(componentRoot + '/directory.json');
   assert.deepEqual(directory.map(({ group, components }) => [group, components.length]), [
     ['通用组件', 6], ['布局控制', 6], ['导航组件', 6], ['数据录入', 26],
@@ -124,13 +125,24 @@ test('the directory matches disk and the gallery opens documented and empty entr
   const listeners = new Map();
   const searchListeners = new Map();
   const documentListeners = new Map();
+  const loadingAttributes = new Map();
+  const loadingButton = {
+    setAttribute(name, value) { loadingAttributes.set(name, value); },
+    removeAttribute(name) { loadingAttributes.delete(name); },
+  };
+  let scheduled;
+  let schedules = 0;
+  let scrolledTo;
+  let copied;
   const document = {
     querySelector(selector) {
       if (!nodes.has(selector)) {
         nodes.set(selector, {
           value: '', hidden: false, dataset: {}, attributes: new Map(),
           addEventListener(event, handler) { searchListeners.set(event, handler); },
+          querySelector(child) { return child === '[data-button-demo-load]' ? loadingButton : null; },
           setAttribute(name, value) { this.attributes.set(name, value); },
+          scrollIntoView() { scrolledTo = selector; },
           focus() { this.focused = true; },
         });
       }
@@ -141,6 +153,8 @@ test('the directory matches disk and the gallery opens documented and empty entr
   const location = { hash: '#HysButtonGroup' };
   new Script(code).runInNewContext({
     document, location, window: { addEventListener(event, handler) { listeners.set(event, handler); } },
+    navigator: { clipboard: { async writeText(value) { copied = value; } } },
+    setTimeout(callback) { scheduled = callback; return ++schedules; }, clearTimeout() {},
   });
   const navigation = nodes.get('#navigation');
   const content = nodes.get('#content');
@@ -191,6 +205,57 @@ test('the directory matches disk and the gallery opens documented and empty entr
     assert.match(content.innerHTML, /React 示例/);
     assert.doesNotMatch(content.innerHTML, /组件内容待补充/);
   }
+  assert.equal(scrolledTo, '#button-code');
+
+  location.hash = '#HysButton/states';
+  listeners.get('hashchange')();
+  const html = content.innerHTML;
+  const groups = [...html.matchAll(/<section class="section button-example" aria-labelledby="button-example-([^"]+)">([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(groups.map(([, name]) => name), ['basic', 'disabled', 'text', 'icon', 'loading', 'size']);
+  assert.match(html, /<p class="intro button-intro">[^<]+。<a class="source" href="https:\/\/www\.figma\.com\/[^\"]+"[^>]+>打开 Figma 组件 ↗<\/a><\/p>/);
+  assert.doesNotMatch(html, /class="scope"/);
+  assert.match(read('HIS-Gallery.html'), /\.button-intro \.source\{[^}]*margin-inline-start:8px;/);
+  assert.doesNotMatch(html, /data-state-id|data-button-preview|<select| inert|class="tabs"|状态演示/);
+  assert.match(html, /不同尺寸[\s\S]+<h2 id="button-usage">使用规范<\/h2>[\s\S]+<h2 id="button-code">代码与 API<\/h2>[\s\S]+React 示例[\s\S]+组件 API/);
+  const codeBlocks = [...html.matchAll(/<div class="code-block">([\s\S]*?)<\/button>/g)];
+  assert.equal(codeBlocks.length, 7);
+  for (const [, block] of codeBlocks) {
+    assert.match(block, /^<pre tabindex="0"><code>[\s\S]+<\/code><\/pre><div class="code-footer"><span class="code-language">JSX<\/span><button[^>]+><span class="copy-icon" aria-hidden="true"><\/span><span class="copy-label">复制代码<\/span>$/);
+    assert.match(block, /class="syntax-keyword">import<\/span>/);
+    assert.match(block, /class="syntax-tag">&lt;Button<\/span>/);
+    assert.match(block, /class="syntax-string">&#39;@aihys\/his-ui&#39;<\/span>/);
+  }
+  const [, highlightedCode] = codeBlocks.at(-1)[1].match(/<code>([\s\S]+?)<\/code>/);
+  const plainCode = highlightedCode.replace(/<\/?span[^>]*>/g, '')
+    .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&#39;', "'");
+  const expectedCode = "import { Button } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+    'export function Example() {\n  return <Button>保存</Button>;\n}';
+  assert.equal(plainCode, expectedCode);
+  const copyLabel = { textContent: '复制代码' };
+  const copyBlock = { querySelector: () => ({ textContent: plainCode }) };
+  const copyButton = {
+    closest: (selector) => selector === '.code-block' ? copyBlock : null,
+    querySelector: () => copyLabel,
+  };
+  await documentListeners.get('click')({ target: { closest: () => copyButton } });
+  assert.equal(copied, expectedCode);
+  assert.equal(copyLabel.textContent, '已复制');
+  for (const [index, [, , groupHTML]] of groups.entries()) {
+    const { examples } = buttonExamples[index];
+    assert.equal([...groupHTML.matchAll(/data-button-sample/g)].length, examples.length);
+    assert.equal([...groupHTML.matchAll(/class="his-button"[^>]* disabled>/g)].length, examples.filter(({ disabled }) => disabled).length);
+    assert.match(groupHTML, /<details class="button-example-code"><summary>代码<span class="code-chevron"[\s\S]*?import<\/span> \{ Button \}/);
+  }
+  assert.match(groups[4][2], /aria-busy="true" aria-disabled="true".*his-button-spinner/);
+  assert.match(groups[4][2], /loading=\{loading\}/);
+  loadingButton.onclick();
+  assert.equal(loadingAttributes.get('aria-busy'), 'true');
+  assert.match(loadingButton.innerHTML, /his-button-spinner.*加载中/);
+  loadingButton.onclick();
+  assert.equal(schedules, 1);
+  scheduled();
+  assert.equal(loadingAttributes.has('aria-busy'), false);
+  assert.match(loadingButton.innerHTML, /点击加载/);
 });
 
 test('the color reference keeps Figma aliases and runtime color tokens consistent', () => {
