@@ -126,6 +126,7 @@ test('the directory matches disk and the gallery opens documented and empty entr
   const searchListeners = new Map();
   const documentListeners = new Map();
   const loadingAttributes = new Map();
+  const sectionPositions = new Map();
   const loadingButton = {
     setAttribute(name, value) { loadingAttributes.set(name, value); },
     removeAttribute(name) { loadingAttributes.delete(name); },
@@ -134,14 +135,29 @@ test('the directory matches disk and the gallery opens documented and empty entr
   let schedules = 0;
   let scrolledTo;
   let copied;
+  let pendingFrame;
+  const browserWindow = {
+    scrollY: 0, innerHeight: 900,
+    addEventListener(event, handler) { listeners.set(event, handler); },
+    removeEventListener(event) { listeners.delete(event); },
+    requestAnimationFrame(handler) { pendingFrame = handler; return 1; },
+    cancelAnimationFrame() { pendingFrame = undefined; },
+    scrollTo() { scrolledTo = 'top'; },
+  };
   const document = {
+    documentElement: { scrollHeight: 2200 },
     querySelector(selector) {
       if (!nodes.has(selector)) {
         nodes.set(selector, {
           value: '', hidden: false, dataset: {}, attributes: new Map(),
           addEventListener(event, handler) { searchListeners.set(event, handler); },
-          querySelector(child) { return child === '[data-button-demo-load]' ? loadingButton : null; },
+          querySelector(child) {
+            if (child === '[data-button-demo-load]') return loadingButton;
+            return document.querySelector(child);
+          },
           setAttribute(name, value) { this.attributes.set(name, value); },
+          removeAttribute(name) { this.attributes.delete(name); },
+          getBoundingClientRect() { return { top: sectionPositions.get(selector) ?? 500, bottom: 68 }; },
           scrollIntoView() { scrolledTo = selector; },
           focus() { this.focused = true; },
         });
@@ -152,7 +168,7 @@ test('the directory matches disk and the gallery opens documented and empty entr
   };
   const location = { hash: '#HysButtonGroup' };
   new Script(code).runInNewContext({
-    document, location, window: { addEventListener(event, handler) { listeners.set(event, handler); } },
+    document, location, window: browserWindow,
     navigator: { clipboard: { async writeText(value) { copied = value; } } },
     setTimeout(callback) { scheduled = callback; return ++schedules; }, clearTimeout() {},
   });
@@ -200,10 +216,14 @@ test('the directory matches disk and the gallery opens documented and empty entr
   }
   for (const route of ['#HysButton/code', '#button/code', '#HysDatePicker/code', '#date-picker/code']) {
     location.hash = route;
-    listeners.get('hashchange')();
+    listeners.get('hashchange')({ type: 'hashchange' });
     assert.match(content.innerHTML, /<h1>(?:Button 按钮|DatePicker 日期选择器)<\/h1>/);
     assert.match(content.innerHTML, /React 示例/);
     assert.doesNotMatch(content.innerHTML, /组件内容待补充/);
+    if (route.toLowerCase().includes('datepicker') || route.includes('date-picker')) {
+      assert.doesNotMatch(content.innerHTML, /button-outline/);
+      assert.equal(listeners.has('scroll'), false);
+    }
   }
   assert.equal(scrolledTo, '#button-code');
 
@@ -212,11 +232,31 @@ test('the directory matches disk and the gallery opens documented and empty entr
   const html = content.innerHTML;
   const groups = [...html.matchAll(/<section class="section button-example" aria-labelledby="button-example-([^"]+)">([\s\S]*?)<\/section>/g)];
   assert.deepEqual(groups.map(([, name]) => name), ['basic', 'disabled', 'text', 'icon', 'loading', 'size']);
+  assert.match(html, /<nav class="button-outline" aria-label="Button 页面目录">/);
+  const outlineLinks = [...html.matchAll(/data-button-section="([^"]+)">([^<]+)/g)].map(([, id, title]) => [id, title]);
+  assert.deepEqual(outlineLinks, [...buttonExamples.map(({ id, title }) => [id, title]), ['usage', '使用规范'], ['code', '代码与 API']]);
+  const outlineLink = (id) => nodes.get('[data-button-section="' + id + '"]');
+  assert.equal(outlineLink('basic').attributes.get('aria-current'), 'location');
+  const runLoading = loadingButton.onclick;
+  location.hash = '#HysButton/icon';
+  listeners.get('hashchange')({ type: 'hashchange' });
+  assert.equal(scrolledTo, '#button-example-icon');
+  assert.equal(outlineLink('basic').attributes.has('aria-current'), false);
+  assert.equal(outlineLink('icon').attributes.get('aria-current'), 'location');
+  assert.equal(loadingButton.onclick, runLoading);
+  sectionPositions.set('#button-example-size', 100);
+  listeners.get('scroll')();
+  pendingFrame();
+  assert.equal(outlineLink('size').attributes.get('aria-current'), 'location');
+  browserWindow.scrollY = 1300;
+  listeners.get('scroll')();
+  pendingFrame();
+  assert.equal(outlineLink('code').attributes.get('aria-current'), 'location');
   assert.match(html, /<p class="intro button-intro">[^<]+。<a class="source" href="https:\/\/www\.figma\.com\/[^\"]+"[^>]+>打开 Figma 组件 ↗<\/a><\/p>/);
   assert.doesNotMatch(html, /class="scope"/);
   assert.match(read('HIS-Gallery.html'), /\.button-intro \.source\{[^}]*margin-inline-start:8px;/);
   assert.doesNotMatch(html, /data-state-id|data-button-preview|<select| inert|class="tabs"|状态演示/);
-  assert.match(html, /不同尺寸[\s\S]+<h2 id="button-usage">使用规范<\/h2>[\s\S]+<h2 id="button-code">代码与 API<\/h2>[\s\S]+React 示例[\s\S]+组件 API/);
+  assert.match(html, /不同尺寸[\s\S]+<h2 id="button-usage" tabindex="-1">使用规范<\/h2>[\s\S]+<h2 id="button-code" tabindex="-1">代码与 API<\/h2>[\s\S]+React 示例[\s\S]+组件 API/);
   const codeBlocks = [...html.matchAll(/<div class="code-block">([\s\S]*?)<\/button>/g)];
   assert.equal(codeBlocks.length, 7);
   for (const [, block] of codeBlocks) {

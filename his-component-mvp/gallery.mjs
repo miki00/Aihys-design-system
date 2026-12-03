@@ -15,6 +15,11 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
+const buttonSections = [
+  ...buttonExamples.map(({ id, title }) => ({ id, title, anchor: 'button-example-' + id })),
+  { id: 'usage', title: sections.usage, anchor: 'button-usage' },
+  { id: 'code', title: sections.code, anchor: 'button-code' },
+];
 const settings = { locale: 'zh-CN', state: 'default' };
 const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
@@ -32,6 +37,7 @@ const jsxSyntax = new RegExp([
 ].map((pattern) => pattern.source).join('|'), 'g');
 let page = '';
 let unmountLive;
+let buttonOutline;
 
 function highlightJSX(source) {
   let end = 0;
@@ -238,12 +244,14 @@ function renderComponent(component, entry, tab) {
   const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
     '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
   if (component.id === 'button') {
-    return heading + '<p class="intro button-intro">' + component.summary + source + '</p>' + renderButtonExamples() +
-      '<section class="section button-doc-section" aria-labelledby="button-usage"><h2 id="button-usage">使用规范</h2>' +
+    return '<div class="button-page"><div class="button-page-intro">' + heading +
+      '<p class="intro button-intro">' + component.summary + source + '</p></div>' + renderButtonOutline() +
+      '<div class="button-page-content">' + renderButtonExamples() +
+      '<section class="section button-doc-section" aria-labelledby="button-usage"><h2 id="button-usage" tabindex="-1">' + sections.usage + '</h2>' +
       renderRules(component) + '</section>' +
-      '<section class="section button-doc-section" aria-labelledby="button-code"><h2 id="button-code">代码与 API</h2>' +
+      '<section class="section button-doc-section" aria-labelledby="button-code"><h2 id="button-code" tabindex="-1">' + sections.code + '</h2>' +
       '<h3>React 示例</h3>' + codeBlock(basicButtonCode) +
-      '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) + '</section>';
+      '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) + '</section></div></div>';
   }
   const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + entry.name + '/' + key +
     '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
@@ -289,11 +297,79 @@ function buttonSpecimen(sample) {
 function renderButtonExamples() {
   return buttonExamples.map((group) =>
     '<section class="section button-example" aria-labelledby="button-example-' + group.id + '">' +
-    '<h2 id="button-example-' + group.id + '">' + escapeHtml(group.title) + '</h2>' +
+    '<h2 id="button-example-' + group.id + '" tabindex="-1">' + escapeHtml(group.title) + '</h2>' +
     '<div class="button-example-panel"><div class="button-example-preview">' +
     group.examples.map((example) => buttonSpecimen(buttonDemoSettings(example))).join('') + '</div>' +
     '<details class="button-example-code"><summary>代码<span class="code-chevron" aria-hidden="true"></span></summary>' +
     codeBlock(buttonExampleCode(group)) + '</details></div></section>').join('');
+}
+
+function renderButtonOutline() {
+  return '<nav class="button-outline" aria-label="Button 页面目录"><ul>' + buttonSections.map(({ id, title }) =>
+    '<li><a href="#HysButton/' + id + '" data-button-section="' + id + '">' + escapeHtml(title) + '</a></li>'
+  ).join('') + '</ul></nav>';
+}
+
+function mountButtonOutline(content) {
+  const outline = $('.button-outline', content);
+  if (!outline) return;
+  const topbar = $('.topbar');
+  const entries = buttonSections.map(({ id, anchor }) => ({
+    id, heading: $('#' + anchor, content), link: $('[data-button-section="' + id + '"]', outline),
+  }));
+  let current;
+  let frame;
+
+  function markCurrent(entry) {
+    if (entry === current) return;
+    current?.link.removeAttribute('aria-current');
+    entry.link.setAttribute('aria-current', 'location');
+    current = entry;
+  }
+
+  function sync() {
+    frame = undefined;
+    const limit = topbar.getBoundingClientRect().bottom + 36;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const visible = entries.findLast(({ heading }) => heading.getBoundingClientRect().top <= limit);
+    markCurrent(atEnd ? entries.at(-1) : visible ?? entries[0]);
+  }
+
+  function scheduleSync() {
+    if (frame === undefined) frame = window.requestAnimationFrame(sync);
+  }
+
+  function reveal(id) {
+    const entry = entries.find((item) => item.id === id);
+    if (!entry) return false;
+    entry.heading.focus({ preventScroll: true });
+    entry.heading.scrollIntoView({ block: 'start' });
+    markCurrent(entry);
+    return true;
+  }
+
+  outline.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-button-section]');
+    if (link && link.getAttribute('href') === location.hash && event.button === 0 &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      reveal(link.dataset.buttonSection);
+    }
+  });
+  window.addEventListener('scroll', scheduleSync, { passive: true });
+  window.addEventListener('resize', scheduleSync);
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleSync) : null;
+  observer?.observe($('.button-page', content));
+  sync();
+  return {
+    reveal,
+    dispose() {
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      observer?.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    },
+  };
 }
 
 function mountOfflineButtonLoading(container) {
@@ -433,15 +509,21 @@ function renderDateDemo(component) {
   mount($('#state-code'), codeBlock(dateCode()));
 }
 
-function route() {
-  unmountLive?.();
-  unmountLive = undefined;
+function route(event) {
   const [requested, active] = location.hash.slice(1).split('/');
   const entry = directoryEntries.get(requested) ??
     directoryEntries.get(components.find((item) => item.id === requested)?.directoryName);
   const component = documented.get(entry?.name);
   const tab = Object.hasOwn(sections, active) ? active : 'states';
   const next = entry?.name ?? (requested === 'tokens' ? 'tokens' : 'start');
+  if (event?.type === 'hashchange' && next === page && buttonOutline) {
+    if (!buttonOutline.reveal(active)) window.scrollTo({ top: 0 });
+    return;
+  }
+  unmountLive?.();
+  unmountLive = undefined;
+  buttonOutline?.dispose();
+  buttonOutline = undefined;
   if (next !== page) settings.state = 'default';
   page = next;
   renderNavigation();
@@ -461,7 +543,8 @@ function route() {
     } else {
       unmountLive = mountOfflineButtonLoading(content);
     }
-    if (tab !== 'states') $('#button-' + tab)?.scrollIntoView();
+    buttonOutline = mountButtonOutline(content);
+    buttonOutline?.reveal(active);
     return;
   }
   if (tab !== 'states') return;
