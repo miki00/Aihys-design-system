@@ -15,6 +15,7 @@ export type ButtonProps = ButtonAppearance & ButtonContent & {
   size?: 'small' | 'medium' | 'large';
   'aria-label'?: string;
   disabled?: boolean;
+  loading?: boolean;
   htmlType?: 'button' | 'submit' | 'reset';
   onClick?: MouseEventHandler<HTMLButtonElement>;
 };
