@@ -1,6 +1,6 @@
 # HIS 组件展厅 MVP
 
-试点版本 **0.1.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton 和 HysDatePicker 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
+TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton 和 HysDatePicker 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
 
 ## 打开和验收
 
@@ -11,17 +11,17 @@
 | 共享部署 | 执行 `npm run build` | 将 `dist/` 交给有访问控制的静态站点。部署到子路径时可用 `npm run build -- --base=./` |
 | 重新生成离线版 | 执行 `npm run gallery:offline` | 生成可直接双击的 `HIS-Gallery.html`，无联网依赖 |
 
-本地开发使用 Node.js 20+。试点依赖为 React 18.3.1、Ant Design 5.29.3 和 Day.js 1.11.21。离线页面与 React 展厅使用同一份状态清单和主题数据。React 运行版复用 Ant Design 的表单交互、键盘行为和日期面板。日期输入、颜色、圆角和中文星期简称按 Figma 校准，月年导航沿用 Ant 面板交互并纳入设计验收。
+本地开发使用 Node.js 20+。展厅开发使用 React 18.3.1、TDesign React 1.19.0 和 Day.js 1.11.21。离线页面与 React 展厅使用同一份状态清单和主题数据。React 展厅直接使用包中封装的 TDesign Button、DatePicker 和正式样式。HIS 主题应用于组件和日期弹层。日期格式、星期顺序、尺寸和交互按 Figma 与展厅规范验收。
 
 ## 研发安装
 
-已有安装包时，在业务项目执行以下命令。React、Ant Design 和 Day.js 以 peer dependency 的方式接入。
+已有安装包时，在业务项目执行以下命令。React、React DOM、TDesign React 和 Day.js 以 peer dependency 的方式接入。业务项目复用已有的 React 版本，并使用试点锁定的 TDesign React 1.19.0。
 
 ```sh
-npm install ./aihys-his-ui-0.1.0.tgz
+npm install ./aihys-his-ui-0.2.0-tdesign.0.tgz tdesign-react@1.19.0
 ```
 
-团队成员也可下载仓库源码，进入 `his-component-mvp/`，运行 `npm pack` 生成同名安装包。包保留为私有。已安装的业务项目可以与原有 Ant Design 组件同时使用。
+团队成员也可下载仓库源码，进入 `his-component-mvp/`，运行 `npm pack` 生成同名安装包。包保留为私有。在 HIS 测试分支将新组件与原有 Ant Design 4.17 控件同屏测试，并执行该项目原有的生产构建。
 
 ```tsx
 import { Button, DatePicker } from '@aihys/his-ui';
@@ -62,7 +62,7 @@ export function AppointmentFilters() {
 
 ## Figma 核查
 
-[Figma HIS 组件库](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK) 基于 TDesign 组织组件，现有项目用 Ant Design 作为 React 实现层。本次只读扫到 80 个页面、272 个组件集、2,386 个独立组件和 5 个变量集合，共 331 个本地变量。统计包含图标、内部零件和演示页面，用于盘点文件结构。按钮一个组件集即有 1,920 个组合，应按真实业务切片封装。
+[Figma HIS 组件库](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK) 基于 TDesign 组织组件，本试点用 TDesign React 实现 Button 和 DatePicker。本次只读扫到 80 个页面、272 个组件集、2,386 个独立组件和 5 个变量集合，共 331 个本地变量。统计包含图标、内部零件和演示页面，用于盘点文件结构。按钮一个组件集即有 1,920 个组合，应按真实业务切片封装。
 
 | 设计项 | Figma 读数 | MVP 映射 |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ Info 的浅色背景、边框和文字分别引用第 1、3、7 级。完整色�
 
 1. 在 `UI-PC/Components/` 下找到分类和组件目录，新入口登记到 `directory.json`。从 Figma 找到组件集及目标变体，在 `figma-inventory.json` 可查页面节点，组件和状态节点写入 `catalog.json`，并用 `directoryName` 关联展厅入口。
 2. 确定最小支持的业务场景，复用已有设计变量。新增主题值时同时记录 Figma 来源。
-3. 封装 Ant Design 组件，补充 TypeScript 声明、使用条件、状态预览及可复制示例。
+3. 封装 TDesign React 组件，补充 TypeScript 声明、使用条件、状态预览及可复制示例。
 4. 运行 `npm run check`、`npm run gallery:offline` 和 `npm run build`。在展厅验收状态、视觉、键盘、禁用、清空与本地化。
 5. 用 `npm pack` 生成安装包，在 HIS 测试项目验证依赖版本和实际表单接入。设计和研发确认后，再纳入批量迁移。
 

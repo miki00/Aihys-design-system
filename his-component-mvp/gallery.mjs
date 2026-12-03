@@ -89,8 +89,8 @@ function renderStart() {
     '<p class="intro">查看组件状态、业务使用条件与 React 接入代码。</p>' +
     '<section class="section"><h2>试点组件</h2><div class="tile-list">' + entries + '</div></section>' +
     '<section class="section"><h2>安装组件包</h2>' +
-    codeBlock('npm install ./aihys-his-ui-0.1.0.tgz', 'Shell') +
-    '<p class="scope">适配 React 18、Ant Design 5 和 Day.js。安装包与开发命令见仓库说明。</p></section>';
+    codeBlock('npm install ./aihys-his-ui-' + HIS_PACKAGE_VERSION + '.tgz', 'Shell') +
+    '<p class="scope">组件实现基于 TDesign React。安装包与开发命令见仓库说明。</p></section>';
 }
 
 function colorFeature({ label, value, usage }, modifier = '') {

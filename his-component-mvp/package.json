@@ -1,16 +1,30 @@
 {
   "name": "@aihys/his-ui",
-  "version": "0.1.0",
+  "version": "0.2.0-tdesign.0",
   "private": true,
-  "description": "HIS React 组件试点，包含多变体按钮和单日期选择器",
+  "description": "基于 TDesign React 的 AiHYS Button 与 DatePicker",
   "type": "module",
-  "files": ["components.js", "components.d.ts", "styles.css", "tokens.js", "UI-PC/Components/通用组件/HysButton", "catalog.json", "README.md"],
+  "files": [
+    "components.js",
+    "components.d.ts",
+    "styles.css",
+    "tokens.js",
+    "UI-PC/Components/通用组件/HysButton",
+    "catalog.json",
+    "README.md"
+  ],
   "exports": {
-    ".": { "types": "./components.d.ts", "import": "./components.js" },
+    ".": {
+      "types": "./components.d.ts",
+      "import": "./components.js"
+    },
     "./styles.css": "./styles.css",
     "./catalog.json": "./catalog.json"
   },
-  "sideEffects": ["./styles.css", "./components.js"],
+  "sideEffects": [
+    "./styles.css",
+    "./components.js"
+  ],
   "scripts": {
     "dev": "node build-gallery.mjs --react && vite --host 127.0.0.1",
     "build": "node build-gallery.mjs --react && vite build",
@@ -20,17 +34,21 @@
     "prepack": "npm run check"
   },
   "peerDependencies": {
-    "antd": "^5.29.3",
+    "tdesign-react": "1.19.0",
     "dayjs": "^1.11.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": ">=16.13.1",
+    "react-dom": ">=16.13.1"
   },
   "devDependencies": {
-    "antd": "5.29.3",
     "dayjs": "1.11.21",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "vite": "6.4.2"
+    "vite": "6.4.2",
+    "tdesign-react": "1.19.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./components.js",
+  "types": "./components.d.ts"
 }

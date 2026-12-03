@@ -1,5 +1,4 @@
-import type { ComponentRef, ForwardRefExoticComponent, RefAttributes } from 'react';
-import type { DatePicker as AntDatePicker } from 'antd';
+import type { ForwardRefExoticComponent, RefAttributes } from 'react';
 import type { Dayjs } from 'dayjs';
 
 export { Button } from './UI-PC/Components/通用组件/HysButton/index.js';
@@ -21,4 +20,9 @@ export interface DatePickerProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export declare const DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<ComponentRef<typeof AntDatePicker>>>;
+export interface DatePickerRef {
+  focus(): void;
+  blur(): void;
+}
+
+export declare const DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<DatePickerRef>>;
