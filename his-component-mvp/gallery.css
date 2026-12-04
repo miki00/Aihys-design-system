@@ -222,3 +222,7 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
   font-size: 13px;
 }
 .gallery-dropdown-result { margin-inline-start: 12px; color: var(--muted); font-size: 13px; }
+
+.select-example-preview{align-items:flex-start;gap:20px 24px}
+.select-specimen{max-inline-size:100%;min-inline-size:0}
+.select-sample-label{display:block;margin-block-end:8px;font-size:12px;line-height:20px;color:var(--muted)}

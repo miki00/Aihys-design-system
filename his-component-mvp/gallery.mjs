@@ -15,7 +15,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const exampleGroups = { button: buttonExamples, switch: switchExamples, ...galleryComponentExamples };
+const exampleGroups = { button: buttonExamples, switch: switchExamples, select: selectExamples, ...galleryComponentExamples };
 
 function componentSections(id) {
   return [
@@ -250,6 +250,7 @@ function renderComponent(component, entry, tab) {
   const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
     '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
   const id = component.id;
+  if (id === 'select') return renderSelectPage(component, heading, source);
   if (Object.hasOwn(exampleGroups, id)) {
     const [examples, exampleCode] = id === 'button' ? [renderButtonExamples(), basicButtonCode]
       : id === 'switch' ? [renderSwitchExamples(), basicSwitchCode]
@@ -626,6 +627,14 @@ function route(event) {
     mount(content, page === 'tokens' ? renderTokens() : renderStart());
   }
   if (!component) return;
+  if (component.id === 'select') {
+    const samples = selectExamples.flatMap(({ examples }) => examples);
+    unmountLive = typeof window.HISLiveSelectExamples === 'function'
+      ? window.HISLiveSelectExamples(content, samples) : mountOfflineSelects(content, samples);
+    componentOutline = mountComponentOutline(content, component.id);
+    componentOutline?.reveal(active);
+    return;
+  }
   if (component.id === 'switch') {
     unmountLive = typeof window.HISLiveSwitchExamples === 'function'
       ? window.HISLiveSwitchExamples(content, switchExamples.flatMap(({ examples }) => examples))

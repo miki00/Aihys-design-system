@@ -15,7 +15,8 @@
     "UI-PC/Components/导航组件/HysPagination",
     "UI-PC/Components/数据录入/HysCascader",
     "catalog.json",
-    "README.md"
+    "README.md",
+    "UI-PC/Components/数据录入/HysSelect"
   ],
   "exports": {
     ".": {

@@ -10,6 +10,7 @@ export const tokens = Object.freeze({
   inkDisabled: 'rgba(21, 24, 25, 0.26)',
   inkInverse: 'rgba(255, 255, 255, 0.90)',
   buttonInverseDisabled: 'rgba(255, 255, 255, 0.22)',
+  inputFocus: '#B4EBEC',
   border: '#DFE2E8',
   disabledSurface: '#EAEFF0',
   surface: '#FFFFFF',

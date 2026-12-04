@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import dayjs from 'dayjs';
 import './styles.css';
-import { Button, DatePicker, Switch } from './components.js';
+import { Button, DatePicker, Switch, Select } from './components.js';
+import { selectOptions } from './UI-PC/Components/数据录入/HysSelect/select-examples.js';
 import { buttonLoadingDemoDuration } from './UI-PC/Components/通用组件/HysButton/button-examples.js';
 
 function LiveButton({ label, button, glyphUrl, iconOnly, disabled, loading, demoLoad }) {
@@ -71,4 +72,16 @@ window.HISLiveSwitchExamples = (container, samples) => {
   return () => root.unmount();
 };
 window.HISLiveGalleryExamples = mountGalleryExamples;
+window.HISLiveSelectExamples = (container, samples) => {
+  const hosts = Array.from(container.querySelectorAll('[data-select-sample]'));
+  const root = createRoot(document.createElement('div'));
+  const portals = hosts.map((host, index) => {
+    const { label, node, options = selectOptions, ...props } = samples[index];
+    const id = host.dataset.selectId;
+    host.replaceChildren();
+    return createPortal(<Select {...props} id={id} aria-label={label} options={options} />, host, String(index));
+  });
+  root.render(portals);
+  return () => root.unmount();
+};
 window.dispatchEvent(new Event('his-live-ready'));

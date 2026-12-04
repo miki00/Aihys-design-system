@@ -6,6 +6,13 @@ const componentRoot = 'UI-PC/Components';
 const buttonRoot = componentRoot + '/通用组件/HysButton';
 const buttonStyle = buttonRoot + '/button.css';
 const switchRoot = componentRoot + '/数据录入/HysSwitch';
+const selectRoot = componentRoot + '/数据录入/HysSelect';
+const [selectCSS, selectModule, selectExamples, selectGallery] = await Promise.all([
+  selectRoot + '/select.css', selectRoot + '/select-design.js', selectRoot + '/select-examples.js', 'select-gallery.js',
+].map(read));
+const selectAssets = Object.fromEntries(await Promise.all([
+  'down-small', 'up-small', 'down-medium', 'up-medium', 'down-large', 'up-large', 'down-disabled', 'tag-close', 'checked', 'user', 'clear',
+].map(async (name) => [name, 'data:image/svg+xml;base64,' + (await readFile(new URL(selectRoot + '/assets/' + name + '.svg', import.meta.url))).toString('base64')])));
 const [template, css, js, catalog, componentCSS, buttonCSS, buttonModule, buttonExamples, iconCatalog, colorDesign, directory, names, manifest, switchCSS, switchExamples, galleryExamples] =
   await Promise.all([
     'gallery.html', 'gallery.css', 'gallery.mjs', 'catalog.json', 'styles.css', buttonStyle,
@@ -37,7 +44,8 @@ const script = 'const HIS_TOKENS = ' + literal(tokens) + ';\n' +
   'const HIS_COMPONENT_NAMES = ' + literal(JSON.parse(names)) + ';\n' +
   'const HIS_BUTTON_ICONS = ' + literal(JSON.parse(iconCatalog)) + ';\n' +
   'const HIS_COLOR_DESIGN = ' + literal(JSON.parse(colorDesign)) + ';\n' +
-  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, galleryExamples].map(inlineModule).join('\n') + '\n' + js;
+  'const HIS_SELECT_ASSETS = ' + literal(selectAssets) + ';\n' +
+  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, galleryExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + selectGallery + '\n' + js;
 async function buildStandaloneExamples() {
   const { build } = await import('vite');
   const { fileURLToPath } = await import('node:url');
@@ -71,9 +79,15 @@ const entry = template
   .replace('<!-- package version -->', () => 'v' + version)
   .replace('src="./aihys-logo.png"', () => logo ? 'src="data:image/png;base64,' + logo.toString('base64') + '"' : 'src="./aihys-logo.png"')
   .replace('<!-- styles -->', () => '<style>:root{' + tokenCSS + '}\n' +
-    componentCSS.replace(/^@import [^\n]+\n/gm, '') + '\n' + buttonCSS + '\n' + embeddedSwitchCSS + '\n' + (standalone?.style ?? '') + '\n' + css + '</style>')
+    componentCSS.replace(/^@import [^\n]+\n/gm, '') + '\n' + buttonCSS + '\n' + selectCSS + '\n' + embeddedSwitchCSS + '\n' + (standalone?.style ?? '') + '\n' + css + '</style>')
   .replace('<!-- scripts -->', () => '<script>\n' + script + '\n</script>' +
     (react ? '\n<script type="module" src="./live.jsx"></script>' : '\n<script>\n' + standalone.script + '\n' + standalone.start + '\n</script>'));
 const target = react ? 'index.html' : 'HIS-Gallery.html';
 await writeFile(new URL(target, import.meta.url), entry);
 console.log('Built ' + target);
+
+if (!react) {
+  const preview = entry.replace('<script>\n', '<script>\nif (!location.hash) location.hash = "HysSelect/states";\n');
+  await writeFile(new URL('HIS-Select-Preview.html', import.meta.url), preview);
+  console.log('Built HIS-Select-Preview.html');
+}

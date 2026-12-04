@@ -195,6 +195,143 @@
         ["prefixIcon", "ReactElement", "—", "输入框前置图标。"],
         ["aria-label / aria-labelledby", "string", "—", "给输入控件提供可访问名称。"]
       ]
+    },
+    {
+      "id": "select",
+      "export": "Select",
+      "name": "选择器",
+      "group": "输入",
+      "directoryName": "HysSelect",
+      "summary": "从一组选项中选择一项或多项，支持分组、搜索和清空。",
+      "figmaNode": "30450:105768",
+      "scope": "浅色 · 单选、多选、分割线分组 · 三档尺寸",
+      "designMatrix": "UI-PC/Components/数据录入/HysSelect/select-design.js",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "30477:106258",
+          "description": "等待选择内容。"
+        },
+        {
+          "id": "filled",
+          "label": "已选择",
+          "node": "30601:106922",
+          "description": "单选显示文字，多选显示标签。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "30510:106338",
+          "description": "指针移入显示品牌色边框。"
+        },
+        {
+          "id": "open",
+          "label": "展开",
+          "node": "30829:112821",
+          "description": "展示菜单与圆角聚焦光晕。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "30521:106436",
+          "description": "整个字段不可操作。"
+        }
+      ],
+      "rules": [
+        [
+          "单选与多选",
+          "只允许一个结果时使用单选，允许多个结果时设置 multiple。已选多项通过标签呈现，可移除标签或在菜单中取消选中。"
+        ],
+        [
+          "分组与禁用项",
+          "相关选项可按业务分类分组，用分割线隔开。停用选项设置 disabled，保留文案供用户识别，并跳过键盘选择。"
+        ],
+        [
+          "搜索与清空",
+          "选项较多时可设置 filterable 按名称搜索。clearable 支持清空当前选择；搜索无匹配项时显示就近反馈。"
+        ],
+        [
+          "字段标签",
+          "保留可见标签，用 id 关联 label，或提供 aria-label。占位文案用于说明期望内容，不能替代字段名称。"
+        ],
+        [
+          "键盘操作",
+          "Tab 进入字段，方向键展开与移动，Enter 确认，Escape 收起，Tab 继续到下一个控件。多选支持移除标签。"
+        ],
+        [
+          "尺寸与受控值",
+          "small、medium、large 高度分别为 24、32、40 px。单选清空返回 null，多选清空返回 []。浮层使用与输入框一致的尺寸和主题。"
+        ]
+      ],
+      "props": [
+        [
+          "options",
+          "Array<SelectOption | SelectOptionGroup>",
+          "[]",
+          "选项含 label、value、disabled；分组含 group、children 和可选 label、divider。"
+        ],
+        [
+          "value / defaultValue",
+          "string | number | Array<string | number> | null",
+          "—",
+          "受控值与非受控初始值，单选为空用 null，多选为空用 []。"
+        ],
+        [
+          "onChange",
+          "(value: SelectValue, context?) => void",
+          "—",
+          "选择、取消、标签移除或清空后触发。"
+        ],
+        [
+          "multiple / disabled",
+          "boolean",
+          "false",
+          "开启多选，或禁用整个字段。"
+        ],
+        [
+          "filterable / clearable",
+          "boolean",
+          "false",
+          "按选项名称搜索，或允许清空当前值。"
+        ],
+        [
+          "placeholder",
+          "string",
+          "请选择内容",
+          "空值时显示的占位文案。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "'medium'",
+          "控件高度 24 / 32 / 40 px，默认宽度 240 / 280 / 320 px。"
+        ],
+        [
+          "prefixIcon",
+          "ReactNode | 'user'",
+          "—",
+          "业务图标，或 Figma 中的 16 px 用户图标。"
+        ],
+        [
+          "id / aria-label / aria-describedby",
+          "string",
+          "—",
+          "原生输入框的标签和补充说明。"
+        ],
+        [
+          "open / defaultOpen / onOpenChange",
+          "boolean / boolean / (open: boolean) => void",
+          "— / false / —",
+          "控制或监听菜单展开；禁用时不会展开。"
+        ],
+        [
+          "ref",
+          "SelectRef",
+          "—",
+          "提供原生输入框的 focus()、blur()。"
+        ]
+      ]
     }
   ]
 }
