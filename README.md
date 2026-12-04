@@ -1,6 +1,6 @@
 # AiHYS Design System
 
-面向医院信息系统（HIS）的设计系统与 React 组件展厅，连接 Figma 设计规范、设计变量、组件实现与交付验收。
+面向HIS设计系统与 React 组件展厅，连接 Figma 设计规范、设计变量、组件实现与交付验收。
 
 [组件展厅源码](https://github.com/miki00/Aihys-design-system/tree/mvp-his-component-gallery/his-component-mvp) · [完整 HTML 展厅](https://github.com/miki00/Aihys-design-system/blob/mvp-his-component-gallery/his-component-mvp/HIS-Gallery.html) · [Figma 设计源](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK/Aihys-Design) · [构建记录](https://github.com/miki00/Aihys-design-system/actions/workflows/his-component-mvp.yml?query=branch%3Amvp-his-component-gallery)
 
