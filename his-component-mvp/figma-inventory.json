@@ -1,0 +1,533 @@
+{
+  "source": {
+    "file": "https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK",
+    "auditDate": "2026-12-02",
+    "method": "read-only Figma Plugin API traversal"
+  },
+  "counts": {
+    "pages": 80,
+    "componentSets": 272,
+    "standaloneComponents": 2386,
+    "localVariables": 331
+  },
+  "collections": [
+    {
+      "name": "color 色彩",
+      "variables": 124,
+      "modes": [
+        "Mode 1"
+      ]
+    },
+    {
+      "name": "font 字体",
+      "variables": 38,
+      "modes": [
+        "Mode 1"
+      ]
+    },
+    {
+      "name": "radius 圆角",
+      "variables": 6,
+      "modes": [
+        "Mode 1"
+      ]
+    },
+    {
+      "name": "size 尺寸",
+      "variables": 55,
+      "modes": [
+        "Mode 1"
+      ]
+    },
+    {
+      "name": "basic 基础",
+      "variables": 108,
+      "modes": [
+        "light",
+        "dark"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "Welcome 欢迎使用",
+      "nodeId": "750:23479",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Changelog 更新日志",
+      "nodeId": "22414:33911",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "---",
+      "nodeId": "134452:66357",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "▾  Pro Component 高阶组件",
+      "nodeId": "128289:165242",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "List 列表",
+      "nodeId": "44408:311307",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Button 按钮",
+      "nodeId": "30382:113576",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Swiper 轮播框",
+      "nodeId": "72265:226133",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "✨ AIChat 🎨🌟",
+      "nodeId": "147316:31294",
+      "componentSets": 16,
+      "standaloneComponents": 1
+    },
+    {
+      "name": "---",
+      "nodeId": "134452:58218",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "▾  Base 基础",
+      "nodeId": "22709:32187",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Divider 分割线",
+      "nodeId": "30445:122549",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Layout 布局",
+      "nodeId": "48218:528564",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Link 链接",
+      "nodeId": "69043:216748",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Typography 排版",
+      "nodeId": "110218:1211",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "---",
+      "nodeId": "134452:55852",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "▾  Navigation 导航",
+      "nodeId": "134696:53238",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Anchor 锚点",
+      "nodeId": "44474:319685",
+      "componentSets": 3,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "BackTop 返回顶部",
+      "nodeId": "87935:157505",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Breadcrumb 面包屑",
+      "nodeId": "43652:307932",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Dropdown 下拉菜单",
+      "nodeId": "24901:36226",
+      "componentSets": 4,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Menu 导航菜单",
+      "nodeId": "35282:32783",
+      "componentSets": 29,
+      "standaloneComponents": 13
+    },
+    {
+      "name": "Pagination 分页",
+      "nodeId": "45562:332659",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Steps 步骤条",
+      "nodeId": "43752:306570",
+      "componentSets": 7,
+      "standaloneComponents": 1
+    },
+    {
+      "name": "StickyTool 侧边栏",
+      "nodeId": "87128:156921",
+      "componentSets": 5,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Tabs 选项卡",
+      "nodeId": "35336:295539",
+      "componentSets": 26,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "---",
+      "nodeId": "134452:72848",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "▾  Entry 输入",
+      "nodeId": "48635:523975",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Cascader 级联选择器",
+      "nodeId": "46236:328290",
+      "componentSets": 20,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Checkbox 多选框",
+      "nodeId": "43626:307824",
+      "componentSets": 3,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "ColorPicker 颜色选择器",
+      "nodeId": "74957:229661",
+      "componentSets": 4,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "DatePicker 日期选择器",
+      "nodeId": "30345:106262",
+      "componentSets": 11,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Form 表单",
+      "nodeId": "39306:305660",
+      "componentSets": 5,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Input 输入框",
+      "nodeId": "24929:36227",
+      "componentSets": 4,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "InputAdornment 输入装饰器",
+      "nodeId": "115409:3186",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "InputNumber 数字输入框",
+      "nodeId": "42459:300256",
+      "componentSets": 7,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Radio 单选框",
+      "nodeId": "43606:304677",
+      "componentSets": 5,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Search 搜索",
+      "nodeId": "72086:226133",
+      "componentSets": 3,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Select 选择器",
+      "nodeId": "30450:105768",
+      "componentSets": 13,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Slider 滑块",
+      "nodeId": "46618:337304",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Switch 开关",
+      "nodeId": "45757:378235",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Transfer 穿梭框",
+      "nodeId": "46709:352686",
+      "componentSets": 4,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "TimePicker 时间选择器",
+      "nodeId": "30344:105678",
+      "componentSets": 6,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Upload 上传",
+      "nodeId": "43937:309296",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "---",
+      "nodeId": "134452:74204",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "▾  Data Display 数据展示",
+      "nodeId": "48638:523974",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Avatar 头像",
+      "nodeId": "48508:519809",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Badge 徽标",
+      "nodeId": "46283:335213",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Calendar 日历",
+      "nodeId": "45690:372729",
+      "componentSets": 3,
+      "standaloneComponents": 2
+    },
+    {
+      "name": "Card 卡片",
+      "nodeId": "73982:226298",
+      "componentSets": 5,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Collapse 折叠面板",
+      "nodeId": "27782:86747",
+      "componentSets": 8,
+      "standaloneComponents": 1
+    },
+    {
+      "name": "Comment 评论",
+      "nodeId": "48167:516148",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Descriptions 描述",
+      "nodeId": "94093:157152",
+      "componentSets": 3,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Empty 空状态",
+      "nodeId": "134323:63004",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "ImageViewer 图片预览",
+      "nodeId": "98004:157568",
+      "componentSets": 5,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Loading 加载中",
+      "nodeId": "45921:328218",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Progress 进度条",
+      "nodeId": "45334:322289",
+      "componentSets": 1,
+      "standaloneComponents": 2
+    },
+    {
+      "name": "QRCode 二维码",
+      "nodeId": "147916:3568",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Rate 评分",
+      "nodeId": "30938:112261",
+      "componentSets": 5,
+      "standaloneComponents": 1
+    },
+    {
+      "name": "Skeleton 骨架屏",
+      "nodeId": "42210:300233",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Statistic 统计数值",
+      "nodeId": "91847:157166",
+      "componentSets": 2,
+      "standaloneComponents": 2
+    },
+    {
+      "name": "Table 表格",
+      "nodeId": "46868:353120",
+      "componentSets": 11,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Tag 标签",
+      "nodeId": "31256:112577",
+      "componentSets": 3,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Timeline 时间轴",
+      "nodeId": "73586:226339",
+      "componentSets": 9,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Tooltip 文字提示",
+      "nodeId": "44907:322227",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Tree 树结构",
+      "nodeId": "49473:473352",
+      "componentSets": 9,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Watermark 水印",
+      "nodeId": "74762:227461",
+      "componentSets": 0,
+      "standaloneComponents": 2
+    },
+    {
+      "name": "---",
+      "nodeId": "134452:74240",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "▾  Notification 消息提醒",
+      "nodeId": "48641:523975",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Alert 警告",
+      "nodeId": "50063:541914",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Icon 图标",
+      "nodeId": "22069:32294",
+      "componentSets": 0,
+      "standaloneComponents": 2359
+    },
+    {
+      "name": "Styles 全局样式",
+      "nodeId": "0:1",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Dialog 对话框",
+      "nodeId": "41952:300048",
+      "componentSets": 2,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Drawer 抽屉",
+      "nodeId": "45841:327431",
+      "componentSets": 2,
+      "standaloneComponents": 2
+    },
+    {
+      "name": "Guide 用户引导",
+      "nodeId": "134607:52908",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Message 全局提示",
+      "nodeId": "46808:353123",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Template 页面模版 📑",
+      "nodeId": "63959:213876",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Notification 消息通知",
+      "nodeId": "45829:327191",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "Popconfirm 气泡确认框",
+      "nodeId": "45434:322799",
+      "componentSets": 1,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "页面模板",
+      "nodeId": "23965:16420",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    },
+    {
+      "name": "HIS · AI 组件索引",
+      "nodeId": "25708:2",
+      "componentSets": 0,
+      "standaloneComponents": 0
+    }
+  ]
+}

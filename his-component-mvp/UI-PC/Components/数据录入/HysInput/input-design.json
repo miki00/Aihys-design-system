@@ -1,0 +1,25 @@
+{
+  "source": "https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=24929-36227",
+  "componentSets": {"input":"25535:53727", "password":"27133:84519", "group":"26742:74878", "textarea":"26786:74773"},
+  "geometry": {
+    "small": {"node":"25406:43069", "height":24, "width":224, "fontSize":12, "lineHeight":20, "paddingInline":8},
+    "medium": {"node":"25406:43065", "height":32, "width":240, "fontSize":14, "lineHeight":22, "paddingInline":8},
+    "large": {"node":"25406:43066", "height":40, "width":262, "fontSize":16, "lineHeight":24, "paddingInline":12},
+    "radius":6, "iconSize":16, "iconGap":8, "groupGap":8, "textareaWidth":400, "textareaHeight":54
+  },
+  "states": {"default":"25406:43065", "filled":"26871:84583", "hover":"25406:43072", "focus":"25406:43085", "disabled":"25406:43106"},
+  "tokens": {
+    "focus":{"node":"25406:43085", "token":"--td-brand-color-focus", "value":"#B4EBEC", "spread":2},
+    "success":{"node":"27023:84660", "token":"--td-success-color-6", "value":"#07C160"},
+    "warning":{"node":"27023:84661", "token":"--td-warning-color-6", "value":"#FF7D00"},
+    "error":{"node":"27023:84662", "token":"--td-error-color-6", "value":"#FA5151"},
+    "tips":{"node":"25337:43780", "token":"--td-font-gray-3", "value":"rgba(21,24,25,0.40)", "fontSize":12, "lineHeight":20}
+  },
+  "assets": [
+    {"file":"assets/user.svg", "node":"25406:43116", "layer":"83740:202419", "width":16, "height":16},
+    {"file":"assets/lock.svg", "node":"27143:84489", "layer":"83744:196890", "width":16, "height":16},
+    {"file":"assets/browse.svg", "node":"27143:84489", "layer":"83744:196892", "width":16, "height":16},
+    {"file":"assets/clear.svg", "node":"25412:43101", "layer":"83740:209927", "width":16, "height":16},
+    {"file":"assets/resizer.svg", "node":"26786:74749", "layer":"83744:199110", "width":8, "height":8}
+  ]
+}

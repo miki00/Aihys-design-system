@@ -1,0 +1,123 @@
+[
+  {
+    "group": "通用组件",
+    "components": [
+      "HysButton",
+      "HysButtonGroup",
+      "HysDeleteIcon",
+      "HysIcon",
+      "HysLink",
+      "HysScrollbar"
+    ]
+  },
+  {
+    "group": "布局控制",
+    "components": [
+      "HysCard",
+      "HysDivider",
+      "HysFlex",
+      "HysGrid",
+      "HysLayout",
+      "HysSpace"
+    ]
+  },
+  {
+    "group": "导航组件",
+    "components": [
+      "HysButtonPagination",
+      "HysDropdown",
+      "HysMenu",
+      "HysPagination",
+      "HysTabs",
+      "HysTabsV2"
+    ]
+  },
+  {
+    "group": "数据录入",
+    "components": [
+      "HysAddressSelector",
+      "HysAutocomplete",
+      "HysCascader",
+      "HysCertificatesType",
+      "HysCheckbox",
+      "HysCheckboxButton",
+      "HysDatePagination",
+      "HysDatePicker",
+      "HysDatePickerBar",
+      "HysEditDiv",
+      "HysForm",
+      "HysFormItem",
+      "HysFormItemGroup",
+      "HysInput",
+      "HysInputMobile",
+      "HysInputNumber",
+      "HysInputPassword",
+      "HysInputStyle",
+      "HysInputTag",
+      "HysRadio",
+      "HysSelect",
+      "HysSelectInput",
+      "HysSwitch",
+      "HysTextarea",
+      "HysUpload",
+      "HysVirtualSelect"
+    ]
+  },
+  {
+    "group": "数据展示",
+    "components": [
+      "HysAudio",
+      "HysBadge",
+      "HysContentEmpty",
+      "HysDescriptions",
+      "HysFileView",
+      "HysFileViewV2",
+      "HysFormLabel",
+      "HysGridSelectorPanel",
+      "HysImage",
+      "HysList",
+      "HysOptionCard",
+      "HysPreview",
+      "HysResult",
+      "HysStatistic",
+      "HysSuggestionsPanel",
+      "HysTable",
+      "HysTableCommon",
+      "HysTableFixed2",
+      "HysTag",
+      "HysTagV2",
+      "HysText"
+    ]
+  },
+  {
+    "group": "交互反馈",
+    "components": [
+      "HysCollapse",
+      "HysDialog",
+      "HysLoading",
+      "HysModal",
+      "HysNotice",
+      "HysPopover",
+      "HysProgress",
+      "HysStep",
+      "HysSteps",
+      "HysTips",
+      "HysTipsCard",
+      "HysTipsCardV2",
+      "HysToast",
+      "HysTooltip",
+      "HysTooltipInfo",
+      "HysTransfer",
+      "HysTree",
+      "HysChart",
+      "HysBarChart"
+    ]
+  },
+  {
+    "group": "其他",
+    "components": [
+      "HysQrCode",
+      "HysSearchIcon"
+    ]
+  }
+]

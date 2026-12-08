@@ -1,0 +1,76 @@
+{
+  "source": "https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=30450-105768",
+  "componentSet": "30477:106261",
+  "demoFrame": "30856:112056",
+  "geometry": {
+    "small": {
+      "node": "30887:112873",
+      "width": 240,
+      "height": 24,
+      "optionHeight": 22,
+      "menuPadding": 4,
+      "iconSize": 14
+    },
+    "medium": {
+      "node": "30890:112229",
+      "width": 280,
+      "height": 32,
+      "optionHeight": 28,
+      "menuPadding": 6,
+      "iconSize": 16
+    },
+    "large": {
+      "node": "30890:112294",
+      "width": 320,
+      "height": 40,
+      "optionHeight": 36,
+      "menuPadding": 8,
+      "iconSize": 18
+    }
+  },
+  "geometryNote": "Gallery geometry follows the size examples in the Figma demo frame, including their option-height overrides.",
+  "states": {
+    "default": "30477:106258",
+    "filled": "30601:106922",
+    "hover": "30510:106338",
+    "open": "30829:112821",
+    "disabled": "30521:106436"
+  },
+  "optionStates": {
+    "default": "30818:108972",
+    "hover": "30818:108975",
+    "active": "30818:108978",
+    "selected": "30829:115242",
+    "disabled": "30818:108981"
+  },
+  "multiple": [
+    "30661:107773",
+    "30829:112869"
+  ],
+  "grouping": "30867:112340",
+  "prefix": "30503:106271",
+  "icons": {
+    "arrows": [
+      "assets/down-small.svg",
+      "assets/up-small.svg",
+      "assets/down-medium.svg",
+      "assets/up-medium.svg",
+      "assets/down-large.svg",
+      "assets/up-large.svg",
+      "assets/down-disabled.svg"
+    ],
+    "checkbox": "assets/checked.svg",
+    "tagClose": "assets/tag-close.svg",
+    "shared": [
+      "assets/user.svg",
+      "assets/clear.svg"
+    ],
+    "usage": "Original Figma SVGs, embedded as data URLs in the offline gallery.",
+    "sharedSource": "复用已核查的 HysInput Figma 原始 SVG，随 Select 独立打包。"
+  },
+  "extensions": [
+    "科室名称为演示数据",
+    "搜索、无结果提示及清空示例沿用基础设计样式",
+    "键盘聚焦保留圆角外层聚焦环，移除内层原生矩形轮廓"
+  ]
+}

@@ -2,13 +2,13 @@
 
 面向HIS设计系统与 React 组件展厅，连接 Figma 设计规范、设计变量、组件实现与交付验收。
 
-[组件展厅源码](https://github.com/miki00/Aihys-design-system/tree/mvp-his-component-gallery/his-component-mvp) · [完整 HTML 展厅](https://github.com/miki00/Aihys-design-system/blob/mvp-his-component-gallery/his-component-mvp/HIS-Gallery.html) · [Figma 设计源](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK/Aihys-Design) · [构建记录](https://github.com/miki00/Aihys-design-system/actions/workflows/his-component-mvp.yml?query=branch%3Amvp-his-component-gallery)
+[组件展厅源码](https://github.com/miki00/Aihys-design-system/tree/main/his-component-mvp) · [完整 HTML 展厅](https://github.com/miki00/Aihys-design-system/blob/main/his-component-mvp/HIS-Gallery.html) · [Figma 设计源](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK/Aihys-Design) · [构建记录](https://github.com/miki00/Aihys-design-system/actions/workflows/his-component-mvp.yml?query=branch%3Amain)
 
 ## 项目概述
 
 AiHYS Design System 以 Figma HIS 组件库为视觉依据，基于 TDesign React 封装组件，并通过统一展厅展示使用方式、交互状态、示例代码与 API。项目为设计、研发和验收提供共同的参考入口，也为 AI 辅助开发提供可读取的组件目录与来源信息。
 
-当前版本为 **`0.2.0-tdesign.0`**，处于 MVP 持续扩充阶段。组件目录包含 **7 个分类、86 个入口**，其中 **7 个组件已接入实现与展厅文档**。目录入口数量表示规划范围，其余组件仍待补充。
+当前版本为 **`0.2.0-tdesign.0`**，处于 MVP 持续扩充阶段。组件目录包含 **7 个分类、86 个入口**，其中 **9 个组件已接入实现与展厅文档**。目录入口数量表示规划范围，其余组件仍待补充。
 
 ## 核心能力
 
@@ -23,10 +23,10 @@ AiHYS Design System 以 Figma HIS 组件库为视觉依据，基于 TDesign Reac
 
 | 分支 | 当前内容 |
 | --- | --- |
-| `main` | 仓库首页及早期设计系统试点文档 |
-| `mvp-his-component-gallery` | 当前组件实现、完整展厅、离线 HTML 和构建工作流 |
+| `main` | 默认分支，提供组件实现、完整展厅、离线 HTML、构建流程和设计系统试点文档 |
+| `mvp-his-component-gallery` | 组件展厅 MVP 的开发分支 |
 
-开发、预览或下载当前展厅时，请使用 **`mvp-his-component-gallery`** 分支。下文命令均以该分支为准。
+从 **`main`** 获取当前组件库和展厅。下文命令均以主分支为准。
 
 ## 已实现组件
 
@@ -38,6 +38,8 @@ AiHYS Design System 以 Figma HIS 组件库为视觉依据，基于 TDesign Reac
 | Dropdown 下拉菜单 | `Dropdown` | 基础操作、图标、分隔线、主题、禁用及多级菜单 |
 | Pagination 分页 | `Pagination` | 基础与极简分页、总条数、每页条数及快速跳转 |
 | Cascader 级联选择器 | `Cascader` | 层级单选与多选、禁用选项、搜索、清空及三种尺寸 |
+| Input 输入框 | `Input`、`InputGroup`、`Textarea` | 基础输入、清空、密码显隐、分隔组合、多行文本、状态及三种尺寸 |
+| Link 链接 | `Link` | 五种主题、禁用、下划线、前后图标及三种尺寸 |
 | Select 选择器 | `Select` | 单选、多选、分组、搜索、清空、前置图标、禁用及三种尺寸，共 8 组展示 |
 
 具体属性、支持边界与使用条件，以组件展厅中的 API 和 `catalog.json` 为准。日期区间、日期时间和暗色模式尚未纳入当前交付范围。
@@ -59,7 +61,7 @@ AiHYS Design System 以 Figma HIS 组件库为视觉依据，基于 TDesign Reac
 ### 本地运行
 
 ```bash
-git clone --branch mvp-his-component-gallery --single-branch https://github.com/miki00/Aihys-design-system.git
+git clone --branch main --single-branch https://github.com/miki00/Aihys-design-system.git
 cd Aihys-design-system/his-component-mvp
 npm install
 npm run dev
@@ -69,11 +71,11 @@ npm run dev
 
 ### 无开发环境的评审方式
 
-1. 下载 [HIS-Gallery.html](https://github.com/miki00/Aihys-design-system/blob/mvp-his-component-gallery/his-component-mvp/HIS-Gallery.html) 的原始文件。
+1. 下载 [HIS-Gallery.html](https://github.com/miki00/Aihys-design-system/blob/main/his-component-mvp/HIS-Gallery.html) 的原始文件。
 2. 用浏览器打开下载后的 HTML。
 3. 通过左侧目录切换组件，检查状态、交互、示例代码与使用规范。
 
-也可下载 [HIS-Select-Preview.html](https://github.com/miki00/Aihys-design-system/blob/mvp-his-component-gallery/his-component-mvp/HIS-Select-Preview.html)，直接进入 Select 页。该文件同样保留完整展厅导航。
+也可下载 [HIS-Select-Preview.html](https://github.com/miki00/Aihys-design-system/blob/main/his-component-mvp/HIS-Select-Preview.html)，直接进入 Select 页。该文件同样保留完整展厅导航。
 
 离线版用于展示与评审；业务接入仍需验证 React 组件、依赖版本和宿主项目样式。
 
@@ -194,7 +196,7 @@ AI 辅助开发时，应先读取目录、API 与来源记录，再使用实际�
 
 ## 构建与交付
 
-[HIS Component MVP 工作流](https://github.com/miki00/Aihys-design-system/actions/workflows/his-component-mvp.yml?query=branch%3Amvp-his-component-gallery) 在展厅分支的组件目录或工作流文件发生推送更新时运行，主要步骤包括：
+[HIS Component MVP 工作流](https://github.com/miki00/Aihys-design-system/actions/workflows/his-component-mvp.yml?query=branch%3Amain) 在 `main` 或展厅开发分支的组件目录或工作流文件发生推送更新时运行，主要步骤包括：
 
 1. 安装依赖，重新生成离线 HTML。
 2. 执行仓库一致性检查与生产构建。
@@ -223,4 +225,4 @@ AI 辅助开发时，应先读取目录、API 与来源记录，再使用实际�
 
 ---
 
-文档依据：`mvp-his-component-gallery` 分支，提交 [`914cbe8`](https://github.com/miki00/Aihys-design-system/commit/914cbe827567f5820121687b0d78d79a2c5a24e6)，核对日期为 **2026-12-04**。
+组件展厅 MVP 合并基线为提交 [`8c44d9a`](https://github.com/miki00/Aihys-design-system/commit/8c44d9aaecc24c39a1780f0bdaecc26e07c040d5)。

@@ -1,0 +1,610 @@
+{
+  "schemaVersion": "1.0.0",
+  "package": "@aihys/his-ui",
+  "figma": "https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK",
+  "components": [
+    {
+      "id": "button", "export": "Button", "name": "按钮", "group": "通用",
+      "directoryName": "HysButton",
+      "summary": "用清晰的文字或图标触发保存、确认、搜索等操作。",
+      "figmaNode": "22709:32356",
+      "scope": "浅色设计库 · 5 种样式 · 16 组样式与主题 · 1,920 个 Figma 变体",
+      "designMatrix": "UI-PC/Components/通用组件/HysButton/button-design.js",
+      "states": [
+        {"id":"default","label":"默认","node":"22709:33461","description":"组件可用，等待点击。"},
+        {"id":"hover","label":"悬停","node":"22709:33389","description":"指针移入。"},
+        {"id":"active","label":"按下","node":"22709:33317","description":"指针按住时生效。"},
+        {"id":"disabled","label":"禁用","node":"22709:33245","description":"操作条件未满足，阻止交互。"},
+        {"id":"focus","label":"键盘聚焦","source":"browser","description":"按 Tab 聚焦按钮时显示焦点环。此状态由网页实现。"}
+      ],
+      "rules": [
+        ["主操作","保存和确认等主操作用基础填充 + 主要主题。同一区域优先突出一个主按钮。"],
+        ["次要操作","返回和取消可用描边按钮。文字按钮适合低强调操作，虚线边框适合添加条目。"],
+        ["危险操作","删除、作废等破坏性操作用危险主题，提供清楚的操作文案。"],
+        ["幽灵按钮","用于有色或深色背景，需在实际背景上检查文字和描边的可读性。反白文字主题属于幽灵样式。"],
+        ["形状与图标","矩形和圆角矩形可配前置或后置图标。方形和圆形用短字符或独立图标，独立图标需提供 aria-label。"],
+        ["表单和禁用","表单提交用 htmlType=submit。不可操作时传 disabled，并就近说明恢复条件。"]
+      ],
+      "props": [
+        ["variant","'base' | 'outline' | 'ghost' | 'dash' | 'text'","'base'","基础填充、描边、幽灵、虚线边框和文字。"],
+        ["theme","'primary' | 'default' | 'danger' | 'text'","'primary'","反白文字 text 限 ghost 样式。"],
+        ["size","'small' | 'medium' | 'large'","'medium'","高度分别为 24、32、40 px。"],
+        ["shape","'rectangle' | 'round' | 'square' | 'circle'","'rectangle'","仅图标时默认方形。"],
+        ["children","ReactNode","—","文字或标签内容。仅图标时省略。"],
+        ["icon / iconPosition","ReactNode / 'prefix' | 'suffix' | 'only'","— / 'prefix'","使用业务图标。前后置图标适用于矩形和圆角矩形。"],
+        ["aria-label","string","—","仅图标时必填。"],
+        ["disabled","boolean","false","原生禁用状态。"],
+        ["loading","boolean","false","展示加载动效，等待期间阻止重复触发。"],
+        ["htmlType","'button' | 'submit' | 'reset'","'button'","原生按钮类型。"],
+        ["onClick","MouseEventHandler<HTMLButtonElement>","—","处理动作回调。"]
+      ]
+    },
+    {
+      "id": "date-picker", "export": "DatePicker", "name": "日期选择器", "group": "输入",
+      "directoryName": "HysDatePicker",
+      "summary": "选择一个自然日，适用于日期筛选、排班和日期信息录入。",
+      "figmaNode": "30345:106262",
+      "scope": "浅色 · 单日期 · 中尺寸 · 无页脚",
+      "states": [
+        {"id":"default", "label":"默认", "node":"36058:296424", "description":"日期尚未填写。"},
+        {"id":"open", "label":"展开", "node":"37035:305085", "description":"展示单日期面板。"},
+        {"id":"selected", "label":"已选择", "node":"36058:296432", "description":"输入框显示已选日期。"},
+        {"id":"disabled", "label":"禁用", "node":"36058:296421", "description":"整个字段不可编辑。"},
+        {"id":"restricted", "label":"限制日期", "node":"36381:297693", "description":"按业务规则禁用部分日期。"}
+      ],
+      "rules": [
+        ["选择单日", "用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],
+        ["禁用与限制", "整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],
+        ["表单与查询", "表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],
+        ["本地化", "中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]
+      ],
+      "props": [
+        ["locale","'zh-CN' | 'en-US'","'zh-CN'","切换内置日历语言。"],
+        ["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],
+        ["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],
+        ["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],
+        ["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],
+        ["disabled","boolean","false","禁用整个字段。"],
+        ["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],
+        ["allowClear / placeholder","boolean / string","true / 随语言变化","控制清空与占位文案。"],
+        ["open / onOpenChange","boolean / (open: boolean) => void","—","需要把面板开合交由父级控制时使用。"]
+      ]
+    },
+    {
+      "id": "switch",
+      "export": "Switch",
+      "name": "开关",
+      "group": "输入",
+      "directoryName": "HysSwitch",
+      "summary": "用于在开启和关闭之间切换，适合立即生效的二元设置。",
+      "figmaNode": "45757:378284",
+      "scope": "浅色 · 3 种尺寸 · 30 个 Figma 变体",
+      "states": [
+        {"id": "default", "label": "关闭", "node": "45757:378315", "description": "开关处于关闭状态。"},
+        {"id": "checked", "label": "开启", "node": "45757:378295", "description": "开关处于开启状态。"},
+        {"id": "loading", "label": "加载", "node": "45757:378301", "description": "等待操作完成，暂停切换。"},
+        {"id": "disabled", "label": "禁用", "node": "45757:378303", "description": "保留当前状态，禁止操作。"}
+      ],
+      "rules": [
+        ["即时生效", "适用于消息提醒、自动同步等即时生效的设置。"],
+        ["固定名称", "用固定标签描述被控制的设置，例如「消息提醒」。开关状态通过 aria-checked 表达。"],
+        ["异步更新", "等待请求时传 loading，成功后更新 checked，失败时保留原状态并反馈原因。"],
+        ["禁用条件", "权限或业务条件禁止修改时使用 disabled，并在附近说明恢复条件。"]
+      ],
+      "props": [
+        ["checked", "boolean", "—", "由父组件控制的开启状态。"],
+        ["defaultChecked", "boolean", "false", "非受控模式的初始状态。"],
+        ["onChange", "(checked: boolean) => void", "—", "触发切换时收到下一状态。"],
+        ["size", "'small' | 'medium' | 'large'", "'medium'", "基础宽高分别为 28 × 16、32 × 20、39 × 24 px。"],
+        ["label", "'none' | 'text' | 'icon'", "'none'", "显示「开／关」文字或勾叉图标。加载或禁用时收起。"],
+        ["loading", "boolean", "false", "显示加载动效并暂停切换。"],
+        ["disabled", "boolean", "false", "禁用交互。"],
+        ["id", "string", "—", "开关元素 ID。"],
+        ["aria-label / aria-labelledby", "string", "—", "提供固定可访问名称或关联可见标签，至少传入一个。"]
+      ]
+    },
+    {
+      "id": "dropdown",
+      "export": "Dropdown",
+      "name": "下拉菜单",
+      "group": "导航",
+      "directoryName": "HysDropdown",
+      "summary": "将次要操作收纳在下拉菜单中，支持图标、分隔线和多层操作。",
+      "figmaNode": "29659:91099",
+      "scope": "浅色 · 基础、图标、分组和多级菜单",
+      "states": [
+        {"id": "default", "label": "默认", "node": "29376:88549", "description": "点击触发器可打开菜单。"},
+        {"id": "active", "label": "选中", "node": "29376:88558", "description": "用选中样式标记当前选项。"},
+        {"id": "disabled", "label": "禁用", "node": "29391:88787", "description": "禁用的选项无法触发。"}
+      ],
+      "rules": [
+        ["操作收纳", "将低频操作放入菜单。同一组操作按频率或业务顺序排列。"],
+        ["层级与分组", "有关联的操作可以放在子菜单或用分隔线分组。"],
+        ["风险与可用性", "危险动作使用 error 主题，禁用选项时说明恢复条件。"],
+        ["键盘", "方向键浏览菜单和子菜单，Enter 或空格执行，Esc 返回触发器。"]
+      ],
+      "props": [
+        ["items", "DropdownOption[]", "必填", "选项包含唯一 value 和 label，可配 icon、divider、theme、active、disabled 和 children。"],
+        ["children", "ReactNode", "必填", "触发按钮内容。"],
+        ["disabled", "boolean", "false", "禁用整个菜单。"],
+        ["onSelect", "(value, item, event) => void", "—", "执行可用的末级选项时触发。"]
+      ]
+    },
+    {
+      "id": "pagination",
+      "export": "Pagination",
+      "name": "分页",
+      "group": "导航",
+      "directoryName": "HysPagination",
+      "summary": "用于切换列表或表格中的分页数据，可显示总量、切换每页条数和快速跳转。",
+      "figmaNode": "45617:338270",
+      "scope": "浅色 · 默认与极简 · 中、小尺寸",
+      "states": [
+        {"id": "default", "label": "默认", "node": "45617:338299", "description": "显示当前页、页码和上下页。"},
+        {"id": "simple", "label": "极简", "node": "45714:375185", "description": "用跳转输入和上一页、下一页节省空间。"},
+        {"id": "disabled", "label": "禁用", "node": "45678:373512", "description": "禁用页码、容量和跳转。"}
+      ],
+      "rules": [
+        ["适用场景", "用于有明确总量的列表。将分页放在对应数据区域末尾。"],
+        ["每页条数", "切换每页条数后回到第一页。"],
+        ["快捷跳转", "大页数使用跳转。输入页码后按 Enter 或离开输入框确认。"],
+        ["数据联动", "服务端分页传入 total、current 和 pageSize，并在 onChange 中请求所需页。"]
+      ],
+      "props": [
+        ["total", "number", "必填", "数据总条数。"],
+        ["current / defaultCurrent", "number", "— / 1", "受控页码或非受控初始页码。"],
+        ["pageSize / defaultPageSize", "number", "— / 10", "受控每页条数或非受控初始每页条数。"],
+        ["pageSizeOptions", "number[]", "[10, 20, 50, 100]", "每页条数选项。"],
+        ["showTotal / showPageSize / showJumper", "boolean", "false", "显示总量、条数选择或快速跳转。"],
+        ["theme", "'default' | 'simple'", "'default'", "选择数字页码或极简布局。"],
+        ["size", "'small' | 'medium'", "'medium'", "控制高度为 24 或 32 px。"],
+        ["disabled", "boolean", "false", "禁用整个分页。"],
+        ["aria-label", "string", "分页", "为同页的不同分页区域提供可访问名称。"],
+        ["onChange", "(page: PaginationPageInfo) => void", "—", "返回 current、previous 和 pageSize。"]
+      ]
+    },
+    {
+      "id": "cascader",
+      "export": "Cascader",
+      "name": "级联选择器",
+      "group": "输入",
+      "directoryName": "HysCascader",
+      "summary": "用于选择具有清晰层级关系的数据，支持单选、多选和禁用选项。",
+      "figmaNode": "46236:331768",
+      "scope": "浅色 · 单选与多选 · 小、中、大尺寸",
+      "states": [
+        {"id": "default", "label": "默认", "node": "46279:339550", "description": "输入框未选择时显示占位文案。"},
+        {"id": "open", "label": "展开", "node": "46279:339191", "description": "按层级显示可选项。"},
+        {"id": "multiple", "label": "多选", "node": "46279:339280", "description": "复选框支持选中与半选。"},
+        {"id": "disabled", "label": "禁用", "node": "46279:339698", "description": "输入框不可操作。"}
+      ],
+      "rules": [
+        ["层级结构", "适用于院区、科室等父子关系明确的数据，为所有节点提供唯一 value。"],
+        ["单选", "逐级浏览，在末级确认选择。"],
+        ["多选", "选中父级时联动可用子项，部分选择时显示半选。"],
+        ["可访问名称", "通过 aria-label 或 aria-labelledby 提供固定名称。"]
+      ],
+      "props": [
+        ["options", "CascaderOption[]", "必填", "含 label、value、children 和可选 disabled 的树形数据。"],
+        ["value / defaultValue", "string | number | (string | number)[]", "—", "受控值或初始值。多选时传数组。"],
+        ["onChange", "(value, context) => void", "—", "选择或清空时返回值及触发上下文。"],
+        ["multiple / filterable / disabled", "boolean", "false", "开启多选、搜索或禁用。"],
+        ["clearable", "boolean", "true", "允许清空选择。"],
+        ["size", "'small' | 'medium' | 'large'", "'medium'", "输入框高度为 24、32 或 40 px。"],
+        ["placeholder", "string", "请选择内容", "空值提示。"],
+        ["prefixIcon", "ReactElement", "—", "输入框前置图标。"],
+        ["aria-label / aria-labelledby", "string", "—", "给输入控件提供可访问名称。"]
+      ]
+    },
+    {
+      "id": "input",
+      "export": "Input",
+      "name": "输入框",
+      "group": "输入",
+      "directoryName": "HysInput",
+      "summary": "用于文本信息录入，支持基础输入、密码、组合输入和多行文本。",
+      "figmaNode": "24929:36227",
+      "scope": "浅色 · 三种尺寸 · 基础、密码、组合、多行文本",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "25406:43065",
+          "description": "等待输入内容。"
+        },
+        {
+          "id": "filled",
+          "label": "已填写",
+          "node": "26871:84583",
+          "description": "显示已填写的内容。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "25406:43072",
+          "description": "移入时显示品牌色边框。"
+        },
+        {
+          "id": "focus",
+          "label": "聚焦",
+          "node": "25406:43085",
+          "description": "输入时显示品牌色边框与 2 px 聚焦光晕。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "25406:43106",
+          "description": "字段不可编辑。"
+        }
+      ],
+      "rules": [
+        [
+          "基础录入",
+          "单行内容使用 Input；较长描述使用 Textarea。每个字段保留清楚的标签，占位文案用于提供示例。"
+        ],
+        [
+          "清空与密码",
+          "可清空字段使用 clearable。密码默认隐藏，可切换显隐；清空后焦点回到输入框。"
+        ],
+        [
+          "禁用与只读",
+          "条件不满足时使用 disabled 并说明原因；允许聚焦和复制但不可编辑时使用 readOnly。"
+        ],
+        [
+          "组合输入",
+          "相关字段可使用 InputGroup 组合，每个字段需有独立标签。separate 用于 8 px 间距的分隔组合。"
+        ],
+        [
+          "提示与状态",
+          "输入要求用 tips 就近说明。success、warning、error 配合文字提示表达含义，错误时保留已输入内容。"
+        ],
+        [
+          "尺寸与交互",
+          "small / medium / large 分别为 24 / 32 / 40 px；默认中尺寸。悬停和聚焦通过真实交互查看，支持键盘 Tab 导航。"
+        ]
+      ],
+      "props": [
+        [
+          "value / defaultValue",
+          "string",
+          "— / 空字符串",
+          "受控值与非受控初始值。"
+        ],
+        [
+          "onChange",
+          "(value: string, context?) => void",
+          "—",
+          "输入或清空时返回字符串。"
+        ],
+        [
+          "id / aria-label / aria-describedby",
+          "string",
+          "—",
+          "关联标签与补充说明。"
+        ],
+        [
+          "placeholder",
+          "string",
+          "—",
+          "空值时显示的示例或提示。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "'medium'",
+          "高度分别为 24、32、40 px。"
+        ],
+        [
+          "disabled / readOnly",
+          "boolean",
+          "false",
+          "禁用编辑，或允许聚焦复制的只读状态。"
+        ],
+        [
+          "clearable",
+          "boolean",
+          "false",
+          "有值且可编辑时显示清空按钮。"
+        ],
+        [
+          "type",
+          "'text' | 'password' | 'tel' | 'url' | 'search'",
+          "'text'",
+          "密码类型带显隐按钮。"
+        ],
+        [
+          "prefixIcon / suffixIcon",
+          "ReactNode；prefixIcon 也支持 'user' | 'lock'",
+          "—",
+          "图标或业务传入的图标元素。"
+        ],
+        [
+          "status",
+          "'default' | 'success' | 'warning' | 'error'",
+          "'default'",
+          "主题边框状态；error 设置 aria-invalid。"
+        ],
+        [
+          "tips / borderless",
+          "string / boolean",
+          "— / false",
+          "额外提示语与无边框样式。"
+        ],
+        [
+          "ref",
+          "InputRef",
+          "—",
+          "提供 focus() 与 blur()。"
+        ]
+      ]
+    },
+    {
+      "id": "link",
+      "export": "Link",
+      "name": "链接",
+      "group": "通用",
+      "directoryName": "HysLink",
+      "summary": "用于页面跳转、查看详情或打开相关资源，支持文字、图标和下划线样式。",
+      "figmaNode": "69043:216748",
+      "scope": "浅色 · 5 种主题 · 3 档尺寸 · 前后置图标 · 下划线",
+      "designMatrix": "UI-PC/Components/通用组件/HysLink/link-design.js",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "22709:33763",
+          "description": "显示可访问的链接，等待用户操作。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "22709:35669",
+          "description": "指针移入时按主题改变文字与图标颜色。"
+        },
+        {
+          "id": "active",
+          "label": "按下",
+          "node": "22709:36059",
+          "description": "按住链接时显示主题按下颜色。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "22709:36447",
+          "description": "移除跳转地址，禁止跳转并从 Tab 顺序中移除。"
+        },
+        {
+          "id": "focus",
+          "label": "键盘聚焦",
+          "source": "browser",
+          "description": "Tab 聚焦时显示与圆角一致的焦点提示。"
+        }
+      ],
+      "rules": [
+        [
+          "跳转用途",
+          "Link 用于进入页面、查看详情和打开资源；保存、提交等操作使用 Button。链接文案说明目标，避免只写“点击这里”。"
+        ],
+        [
+          "主题与层级",
+          "主要主题用于强调入口，默认主题适合常规导航；危险、警告和成功主题配合明确文案表达业务语义。"
+        ],
+        [
+          "下划线与图标",
+          "正文中的链接可用 underline 加强识别。前置图标可提示链接类型，后置跳转图标可提示打开资源，图标与文字共用点击区域。"
+        ],
+        [
+          "禁用状态",
+          "不可访问时设置 disabled，并就近说明原因。禁用链接不保留 href，不响应跳转，不进入 Tab 顺序。"
+        ],
+        [
+          "新窗口",
+          "需要保留当前页面时设置 target=\"_blank\"，使用明确文案提示。组件自动补充 noopener 和 noreferrer。"
+        ],
+        [
+          "键盘与尺寸",
+          "支持 Tab 聚焦与 Enter 跳转。small、medium、large 分别为 12 / 20、14 / 22、16 / 24 px 的字号与行高。"
+        ]
+      ],
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "—",
+          "说明跳转目标的链接文案。"
+        ],
+        [
+          "href / target / rel",
+          "string",
+          "—",
+          "原生跳转地址、打开方式与关系；新窗口自动补充安全关系值。"
+        ],
+        [
+          "theme",
+          "'primary' | 'default' | 'danger' | 'warning' | 'success'",
+          "'primary'",
+          "主要、默认、危险、警告和成功五种主题。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "'medium'",
+          "字号 / 行高为 12 / 20、14 / 22、16 / 24 px。"
+        ],
+        [
+          "underline",
+          "boolean",
+          "false",
+          "在链接文字下显示下划线。"
+        ],
+        [
+          "prefixIcon / suffixIcon",
+          "ReactNode | 'link' | 'jump'",
+          "—",
+          "传入业务图标，或使用来自 Figma 的内置链接、跳转图标。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "false",
+          "禁用跳转与点击回调，移除 href 和 Tab 焦点。"
+        ],
+        [
+          "onClick",
+          "MouseEventHandler<HTMLAnchorElement>",
+          "—",
+          "链接被激活时触发，disabled 时不触发。"
+        ],
+        [
+          "aria-label / tabIndex",
+          "string / number",
+          "—",
+          "原生可访问名称和键盘顺序；禁用时 tabIndex 固定为 -1。"
+        ],
+        [
+          "ref",
+          "Ref<HTMLAnchorElement>",
+          "—",
+          "指向原生链接，可调用 focus()。"
+        ]
+      ]
+    },
+    {
+      "id": "select",
+      "export": "Select",
+      "name": "选择器",
+      "group": "输入",
+      "directoryName": "HysSelect",
+      "summary": "从一组选项中选择一项或多项，支持分组、搜索和清空。",
+      "figmaNode": "30450:105768",
+      "scope": "浅色 · 单选、多选、分割线分组 · 三档尺寸",
+      "designMatrix": "UI-PC/Components/数据录入/HysSelect/select-design.js",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "30477:106258",
+          "description": "等待选择内容。"
+        },
+        {
+          "id": "filled",
+          "label": "已选择",
+          "node": "30601:106922",
+          "description": "单选显示文字，多选显示标签。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "30510:106338",
+          "description": "指针移入显示品牌色边框。"
+        },
+        {
+          "id": "open",
+          "label": "展开",
+          "node": "30829:112821",
+          "description": "展示菜单与圆角聚焦光晕。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "30521:106436",
+          "description": "整个字段不可操作。"
+        }
+      ],
+      "rules": [
+        [
+          "单选与多选",
+          "只允许一个结果时使用单选，允许多个结果时设置 multiple。已选多项通过标签呈现，可移除标签或在菜单中取消选中。"
+        ],
+        [
+          "分组与禁用项",
+          "相关选项可按业务分类分组，用分割线隔开。停用选项设置 disabled，保留文案供用户识别，并跳过键盘选择。"
+        ],
+        [
+          "搜索与清空",
+          "选项较多时可设置 filterable 按名称搜索。clearable 支持清空当前选择；搜索无匹配项时显示就近反馈。"
+        ],
+        [
+          "字段标签",
+          "保留可见标签，用 id 关联 label，或提供 aria-label。占位文案用于说明期望内容，不能替代字段名称。"
+        ],
+        [
+          "键盘操作",
+          "Tab 进入字段，方向键展开与移动，Enter 确认，Escape 收起，Tab 继续到下一个控件。多选支持移除标签。"
+        ],
+        [
+          "尺寸与受控值",
+          "small、medium、large 高度分别为 24、32、40 px。单选清空返回 null，多选清空返回 []。浮层使用与输入框一致的尺寸和主题。"
+        ]
+      ],
+      "props": [
+        [
+          "options",
+          "Array<SelectOption | SelectOptionGroup>",
+          "[]",
+          "选项含 label、value、disabled；分组含 group、children 和可选 label、divider。"
+        ],
+        [
+          "value / defaultValue",
+          "string | number | Array<string | number> | null",
+          "—",
+          "受控值与非受控初始值，单选为空用 null，多选为空用 []。"
+        ],
+        [
+          "onChange",
+          "(value: SelectValue, context?) => void",
+          "—",
+          "选择、取消、标签移除或清空后触发。"
+        ],
+        [
+          "multiple / disabled",
+          "boolean",
+          "false",
+          "开启多选，或禁用整个字段。"
+        ],
+        [
+          "filterable / clearable",
+          "boolean",
+          "false",
+          "按选项名称搜索，或允许清空当前值。"
+        ],
+        [
+          "placeholder",
+          "string",
+          "请选择内容",
+          "空值时显示的占位文案。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "'medium'",
+          "控件高度 24 / 32 / 40 px，默认宽度 240 / 280 / 320 px。"
+        ],
+        [
+          "prefixIcon",
+          "ReactNode | 'user'",
+          "—",
+          "业务图标，或 Figma 中的 16 px 用户图标。"
+        ],
+        [
+          "id / aria-label / aria-describedby",
+          "string",
+          "—",
+          "原生输入框的标签和补充说明。"
+        ],
+        [
+          "open / defaultOpen / onOpenChange",
+          "boolean / boolean / (open: boolean) => void",
+          "— / false / —",
+          "控制或监听菜单展开；禁用时不会展开。"
+        ],
+        [
+          "ref",
+          "SelectRef",
+          "—",
+          "提供原生输入框的 focus()、blur()。"
+        ]
+      ]
+    }
+  ]
+}

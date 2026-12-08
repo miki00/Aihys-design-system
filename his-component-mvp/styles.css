@@ -1,0 +1,62 @@
+@import "tdesign-react/es/style/index.css";
+@import "./UI-PC/Components/通用组件/HysLink/link.css";
+@import "./UI-PC/Components/数据录入/HysInput/input.css";
+@import "./UI-PC/Components/数据录入/HysSelect/select.css";
+@import "./UI-PC/Components/通用组件/HysButton/button.css";
+@import "./UI-PC/Components/数据录入/HysSwitch/switch.css";
+@import "./UI-PC/Components/导航组件/HysDropdown/dropdown.css";
+@import "./UI-PC/Components/导航组件/HysPagination/pagination.css";
+@import "./UI-PC/Components/数据录入/HysCascader/cascader.css";
+
+.his-button .t-button__text {
+  min-inline-size: 0;
+  display: inline-flex;
+}
+.his-button .t-button__suffix:not(:empty) {
+  display: inline-flex;
+  margin: 0;
+}
+
+.his-date-input {
+  inline-size: 240px;
+  max-inline-size: 100%;
+}
+.his-date-input .t-select-input,
+.his-date-input .t-input__wrap {
+  inline-size: 100%;
+}
+.his-date-input .t-input.t-is-focused {
+  border-color: var(--td-brand-color);
+}
+
+.his-date-popup.t-date-picker__panel-container > .t-popup__content {
+  inline-size: 280px;
+  min-inline-size: 280px;
+  box-sizing: border-box;
+  border-radius: var(--td-radius-medium);
+  border: 1px solid var(--td-border-level-2-color);
+  box-shadow: 0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);
+}
+.his-date-popup .t-date-picker__header {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  gap: 8px;
+}
+.his-date-popup .t-date-picker__header-controller {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+}
+.his-date-popup .t-date-picker__header-controller-year { order: -1; }
+.his-date-popup .t-pagination-mini { display: contents; }
+.his-date-popup .t-pagination-mini__prev { grid-column: 1; grid-row: 1; }
+.his-date-popup .t-pagination-mini__next { grid-column: 3; grid-row: 1; }
+.his-date-popup .t-pagination-mini__current { display: none; }
+
+.his-date-popup .t-date-picker__cell-inner {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.his-date-popup .t-date-picker__table-header-cell {
+  color: var(--td-text-color-placeholder);
+}

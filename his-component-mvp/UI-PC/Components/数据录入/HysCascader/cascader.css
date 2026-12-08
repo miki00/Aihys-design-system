@@ -1,0 +1,99 @@
+.his-cascader,
+.his-cascader-popup {
+  --td-brand-color: var(--his-brand, #1c8da0);
+  --td-brand-color-light: var(--his-brandLight, #e8ffff);
+  --td-brand-color-hover: var(--his-brandHover, #3aa5b3);
+  --td-brand-color-active: var(--his-brandActive, #12758b);
+  --td-brand-color-focus: #b4ebec;
+  --td-border-level-2-color: var(--his-border, #dfe2e8);
+  --td-bg-color-container-hover: var(--his-buttonSurfaceHover, #f0f4f4);
+  --td-bg-color-container-active: var(--his-buttonNeutral, #e7ebf2);
+  --td-bg-color-component-disabled: var(--his-disabledSurface, #eaeff0);
+  --td-bg-color-container-disabled: var(--his-disabledSurface, #eaeff0);
+  --td-text-color-brand: var(--td-brand-color);
+  --td-text-color-primary: var(--his-ink, #151819);
+  --td-text-color-disabled: var(--his-inkDisabled, #9ca8aa);
+  --td-radius-default: 6px;
+  --td-radius-medium: 8px;
+}
+.his-cascader { width: min(280px, 100%); }
+.his-cascader:has(.t-input.t-size-s) { width: min(240px, 100%); }
+.his-cascader:has(.t-input.t-size-l) { width: min(320px, 100%); }
+.his-cascader .t-input__suffix .t-fake-arrow,
+.his-cascader .t-tag-input__suffix .t-fake-arrow {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: url("./assets/up.svg") center no-repeat;
+  transform: rotate(180deg);
+  fill: transparent;
+  color: transparent;
+}
+.his-cascader .t-size-s .t-fake-arrow { width: 14px; height: 14px; background-image: url("./assets/up-small.svg"); }
+.his-cascader .t-size-l .t-fake-arrow { width: 18px; height: 18px; background-image: url("./assets/up-large.svg"); }
+.his-cascader .t-fake-arrow > path { opacity: 0; }
+.his-cascader :is(.t-input__suffix,.t-tag-input__suffix) .t-fake-arrow--active { transform: none; }
+.his-cascader :is(.t-input,.t-tag-input).t-is-disabled .t-fake-arrow {
+  background-image: url("./assets/down-disabled.svg");
+  transform: none;
+}
+.his-cascader .t-tag .t-tag__icon-close > * { opacity: 0; }
+.his-cascader .t-tag .t-tag__icon-close {
+  width: 14px;
+  height: 14px;
+  color: transparent;
+  background: url("./assets/tag-close.svg") center no-repeat;
+}
+.his-cascader-popup > .t-popup__content {
+  border: 1px solid var(--td-border-level-2-color);
+  border-radius: 8px;
+  box-shadow: var(--his-popupShadow, 0 5px 12px rgba(21,24,25,.15));
+  padding: 0;
+}
+.his-cascader-popup .t-cascader__panel:is(.t-cascader--normal,.t-cascader--multiple) { height: auto; }
+.his-cascader-popup .t-cascader__panel { max-width: calc(100vw - 24px); overflow: auto; }
+.his-cascader-popup .t-cascader__menu {
+  flex: none;
+  box-sizing: border-box;
+  width: 212px;
+  min-height: 158px;
+  height: 158px;
+  padding: 6px;
+}
+.his-cascader-popup-small .t-cascader__menu { width: 208px; height: 128px; min-height: 128px; }
+.his-cascader-popup-large .t-cascader__menu { width: 216px; height: 194px; min-height: 194px; }
+.his-cascader-popup .t-cascader__menu--segment { border-inline-end: 0; }
+.his-cascader-popup .t-cascader__menu + .t-cascader__menu {
+  background: url("./assets/divider.svg") left top repeat-y var(--td-bg-color-container);
+}
+.his-cascader-popup .t-cascader__item {
+  margin-bottom: 2px;
+  min-height: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+.his-cascader-popup-small .t-cascader__item { height: 24px; min-height: 24px; }
+.his-cascader-popup-large .t-cascader__item { height: 32px; min-height: 32px; }
+.his-cascader-popup .t-cascader__item-icon.t-icon {
+  width: 16px;
+  height: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: transparent;
+  background: url("./assets/right.svg") center no-repeat;
+}
+.his-cascader-popup .t-cascader__item-icon.t-icon > * { opacity: 0; }
+.his-cascader-popup .t-cascader__item-icon.t-is-expanded { color: transparent; background-image: url("./assets/right-active.svg"); }
+.his-cascader-popup .t-cascader__item-icon.t-is-disabled { color: transparent; background-image: url("./assets/right-disabled.svg"); }
+.his-cascader-popup .t-checkbox.t-is-checked:not(.t-is-indeterminate) .t-checkbox__input {
+  background: url("./assets/checked.svg") center no-repeat;
+  border: none;
+}
+.his-cascader-popup .t-checkbox.t-is-checked:not(.t-is-indeterminate) .t-checkbox__input::after { display: none; }
+.his-cascader-user {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: url("./assets/user.svg") center no-repeat;
+}
