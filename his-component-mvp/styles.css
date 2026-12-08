@@ -1,4 +1,6 @@
 @import "tdesign-react/es/style/index.css";
+@import "./UI-PC/Components/通用组件/HysLink/link.css";
+@import "./UI-PC/Components/数据录入/HysInput/input.css";
 @import "./UI-PC/Components/数据录入/HysSelect/select.css";
 @import "./UI-PC/Components/通用组件/HysButton/button.css";
 @import "./UI-PC/Components/数据录入/HysSwitch/switch.css";

@@ -1,6 +1,6 @@
 # HIS 组件展厅 MVP
 
-TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton、HysDatePicker、HysSwitch、HysDropdown、HysPagination、HysCascader 和 HysSelect 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
+TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton、HysDatePicker、HysSwitch、HysDropdown、HysPagination、HysCascader、HysInput、HysLink 和 HysSelect 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
 
 ## 打开和验收
 
@@ -70,13 +70,21 @@ export function AppointmentFilters() {
 - `Pagination` 支持默认与极简布局、总条数、页大小和页码跳转。服务端分页通过 `onChange` 收到新页码和页大小。
 - `Cascader` 用于单选或多选层级数据，支持禁用选项、搜索、清空和三种尺寸。各选项需提供唯一的 `value`。
 
+## HysInput 输入框
+
+展厅展示基础输入、清空、密码显隐、分隔组合、多行文本、校验状态和三种尺寸。`Input`、`InputGroup` 与 `Textarea` 从包入口导出。请为各字段关联标签，`onChange` 返回当前字符串。
+
+## HysLink 链接
+
+展厅展示五种主题、禁用、下划线、前后图标和三种尺寸。`Link` 从包入口导出。通过 `href` 指定目标地址。
+
 ## HysSelect 选择器
 
 [Select Figma 来源](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=30450-105768)。展厅沿用 Button 的页头、目录、示例卡片、折叠代码、复制、规范和 API 表。提供基础单选、多选、分组、搜索、清空、前置图标、禁用和三档尺寸共 8 组示例。科室名称为演示数据；搜索与清空在 Figma 基础样式上补充实际交互。
 
 `Select` 从包入口导出，基于 TDesign React。支持受控和非受控选择、分组禁用项、标签移除、键盘选择和展开控制；单选清空返回 `null`，多选清空返回 `[]`。字段、浮层和选项提供 combobox/listbox 语义。控件高度为 24 / 32 / 40 px，选项行高按 Figma 展示区采用 22 / 28 / 36 px，圆角、品牌色和聚焦环复用 HIS 变量。多选只绘制一层边框。
 
-`UI-PC/Components/数据录入/HysSelect/` 保存组件源码、类型、样式、示例、SVG 与来源映射。`npm run gallery:offline` 生成内嵌样式、脚本和资源的 `HIS-Select-Preview.html`，也更新包含现有 Button、DatePicker、Switch、Dropdown、Pagination 和 Cascader 的完整展厅。
+`UI-PC/Components/数据录入/HysSelect/` 保存组件源码、类型、样式、示例、SVG 与来源映射。`npm run gallery:offline` 生成内嵌样式、脚本和资源的 `HIS-Select-Preview.html`，同时更新包含全部已实现组件的 `HIS-Gallery.html`。
 
 ## Figma 核查
 

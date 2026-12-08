@@ -1,0 +1,42 @@
+.his-input-field{--input-height:32px;--input-font:14px;--input-line:22px;--input-padding:8px;--input-width:240px;--input-border:var(--his-border);inline-size:var(--input-width);max-inline-size:100%;min-inline-size:0;color:var(--his-ink);font-family:var(--his-fontFamily)}
+.his-input-field[data-size=small]{--input-height:24px;--input-font:12px;--input-line:20px;--input-width:224px}
+.his-input-field[data-size=large]{--input-height:40px;--input-font:16px;--input-line:24px;--input-padding:12px;--input-width:262px}
+.his-input-field[data-status=success]{--input-border:var(--his-inputSuccess)}
+.his-input-field[data-status=warning]{--input-border:var(--his-inputWarning)}
+.his-input-field[data-status=error]{--input-border:var(--his-buttonDanger)}
+.his-input-control,.his-input-field .t-input{box-sizing:border-box;display:flex;align-items:center;gap:8px;inline-size:100%;block-size:var(--input-height);min-block-size:0;padding:0 var(--input-padding);background:var(--his-surface);border:1px solid var(--input-border);border-radius:var(--his-radius);font:400 var(--input-font)/var(--input-line) var(--his-fontFamily);box-shadow:none;transition:border-color .15s,box-shadow .15s}
+.his-input-field .t-input__wrap{inline-size:100%}
+.his-input-control>input,.his-input-field .t-input__inner{box-sizing:border-box;display:block;min-inline-size:0;inline-size:100%;block-size:100%;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:var(--his-ink);font:inherit;text-overflow:ellipsis}
+/* The rounded outer control owns the focus ring; avoid a second ring on the inner field. */
+.his-input-control>input:focus-visible,.his-input-field .t-input__inner:focus-visible{outline:0;outline-offset:0}
+.his-input-field input::placeholder,.his-input-field textarea::placeholder{color:var(--his-placeholder);opacity:1}
+.his-input-field .t-input__prefix,.his-input-field .t-input__suffix{margin:0;display:flex;align-items:center;flex-shrink:0}
+.his-input-control:hover,.his-input-field .t-input:hover,.his-textarea-field textarea:hover{border-color:var(--his-brand)}
+.his-input-control:focus-within,.his-input-field .t-input.t-is-focused,.his-textarea-field textarea:focus{border-color:var(--his-brand);box-shadow:0 0 0 2px var(--his-inputFocus);outline:0}
+.his-input-field[data-status]:not([data-status=default]) .his-input-control,.his-input-field[data-status]:not([data-status=default]) .t-input{border-color:var(--input-border)}
+.his-input-field[data-disabled=true] .his-input-control,.his-input-field[data-disabled=true] .t-input,.his-input-field[data-disabled=true] textarea{background:var(--his-disabledSurface);border-color:var(--his-border);box-shadow:none;cursor:not-allowed}
+.his-input-field[data-disabled=true] input,.his-input-field[data-disabled=true] input::placeholder,.his-input-field[data-disabled=true] textarea{color:var(--his-inkDisabled);-webkit-text-fill-color:var(--his-inkDisabled);cursor:not-allowed}
+.his-input-field[data-borderless=true] .his-input-control,.his-input-field[data-borderless=true] .t-input{border-color:transparent;border-radius:3px}
+.his-input-glyph{display:block;inline-size:16px;block-size:16px;flex-shrink:0}
+.his-input-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.his-input-action{display:flex;align-items:center;justify-content:center;flex-shrink:0;inline-size:20px;block-size:22px;padding:0;border:0;border-radius:3px;background:transparent;cursor:pointer}
+.his-input-action:hover{background:var(--his-buttonSurfaceHover)}
+.his-input-action:focus-visible{outline:2px solid var(--his-brand);outline-offset:1px}
+.his-input-action:disabled{opacity:.4;cursor:not-allowed}
+.his-input-tips,.his-input-count{margin:0;color:var(--his-placeholder);font:400 12px/20px var(--his-fontFamily);overflow-wrap:anywhere}
+.his-input-meta{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.his-input-count{margin-inline-start:auto;white-space:nowrap}
+.his-input-group{display:flex;inline-size:400px;max-inline-size:100%;min-inline-size:0;gap:0;align-items:start}
+.his-input-group>.his-input-field{flex:1;inline-size:0}
+.his-input-group>.his-input-field:first-child{flex:0 0 64px}
+.his-input-group:not([data-separate=true])>.his-input-field+.his-input-field{margin-inline-start:-1px}
+.his-input-group[data-separate=true]{gap:8px}
+.his-input-group .his-input-field:focus-within{position:relative;z-index:1}
+.his-textarea-field{--input-width:400px}
+.his-textarea-control{position:relative}
+.his-textarea-field textarea{box-sizing:border-box;display:block;inline-size:100%;min-block-size:54px;padding:5px 8px;border:1px solid var(--input-border);border-radius:6px;background:var(--his-surface);color:var(--his-ink);font:400 14px/22px var(--his-fontFamily);resize:vertical;outline:0}
+.his-textarea-field textarea::-webkit-resizer{display:none}
+.his-textarea-field[data-autosize=true] textarea{min-block-size:32px;resize:none}
+.his-textarea-field .t-textarea{min-inline-size:0}
+.his-textarea-resizer{position:absolute;pointer-events:none;right:.646445px;bottom:.646445px;inline-size:8.70711px;block-size:8.70711px}
+@media(prefers-reduced-motion:reduce){.his-input-control,.his-input-field .t-input{transition:none}}

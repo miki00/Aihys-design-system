@@ -134,4 +134,6 @@ export { Dropdown } from './UI-PC/Components/导航组件/HysDropdown/index.js';
 export { Pagination } from './UI-PC/Components/导航组件/HysPagination/index.js';
 export { Cascader } from './UI-PC/Components/数据录入/HysCascader/index.js';
 
+export { Input, InputGroup, Textarea } from './UI-PC/Components/数据录入/HysInput/index.js';
+export { Link } from './UI-PC/Components/通用组件/HysLink/index.js';
 export { Select } from './UI-PC/Components/数据录入/HysSelect/index.js';

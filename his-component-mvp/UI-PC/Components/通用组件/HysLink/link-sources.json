@@ -1,0 +1,123 @@
+{
+  "source": "https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=69043-216748",
+  "componentSet": "69043:216869",
+  "variantCount": 480,
+  "paletteNodes": [
+    {
+      "id": "22709:33763",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=primary 主要, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:35669",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=primary 主要, state 状态=hover 悬停, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:36059",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=primary 主要, state 状态=active 点击, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:36447",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=primary 主要, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=true"
+    },
+    {
+      "id": "22709:36449",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=default 默认, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=true"
+    },
+    {
+      "id": "22709:36061",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=default 默认, state 状态=active 点击, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:35671",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=default 默认, state 状态=hover 悬停, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:33765",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=default 默认, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:36451",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=danger 危险, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=true"
+    },
+    {
+      "id": "22709:36063",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=danger 危险, state 状态=active 点击, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:35673",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=danger 危险, state 状态=hover 悬停, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "22709:33767",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=danger 危险, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "69051:218872",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=warning 警告, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=true"
+    },
+    {
+      "id": "69051:218874",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=warning 警告, state 状态=active 点击, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "69051:218876",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=warning 警告, state 状态=hover 悬停, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "69051:218878",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=warning 警告, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "69051:219640",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=success 成功, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=true"
+    },
+    {
+      "id": "69051:219642",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=success 成功, state 状态=active 点击, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "69051:219644",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=success 成功, state 状态=hover 悬停, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    },
+    {
+      "id": "69051:219646",
+      "name": "size 尺寸=medium 中尺寸, theme 主题=success 成功, state 状态=normal 默认, prefixIcon 前置图标=false, suffixIcon 后置图标=false, underline 下划线=false, disabled 禁用=false"
+    }
+  ],
+  "icons": [
+    {
+      "nodeId": "69046:216999",
+      "size": "small",
+      "files": [
+        "assets/link-small.svg",
+        "assets/jump-small.svg"
+      ],
+      "dimensions": 14,
+      "usage": "Original Figma SVG as a CSS alpha mask; currentColor supplies the verified theme/state color."
+    },
+    {
+      "nodeId": "69046:217011",
+      "size": "medium",
+      "files": [
+        "assets/link-medium.svg",
+        "assets/jump-medium.svg"
+      ],
+      "dimensions": 16,
+      "usage": "Original Figma SVG as a CSS alpha mask; currentColor supplies the verified theme/state color."
+    },
+    {
+      "nodeId": "69046:217023",
+      "size": "large",
+      "files": [
+        "assets/link-large.svg",
+        "assets/jump-large.svg"
+      ],
+      "dimensions": 18,
+      "usage": "Original Figma SVG as a CSS alpha mask; currentColor supplies the verified theme/state color."
+    }
+  ],
+  "underlineNodes": [
+    "69051:220392",
+    "69051:220393"
+  ]
+}

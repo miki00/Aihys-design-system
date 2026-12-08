@@ -36,5 +36,9 @@ export type { PaginationProps, PaginationPageInfo } from './UI-PC/Components/导
 export { Cascader } from './UI-PC/Components/数据录入/HysCascader/index.js';
 export type { CascaderProps } from './UI-PC/Components/数据录入/HysCascader/index.js';
 
+export { Input, InputGroup, Textarea } from './UI-PC/Components/数据录入/HysInput/index.js';
+export type { InputProps, InputGroupProps, TextareaProps, InputRef } from './UI-PC/Components/数据录入/HysInput/index.js';
+export { Link } from './UI-PC/Components/通用组件/HysLink/index.js';
+export type { LinkProps } from './UI-PC/Components/通用组件/HysLink/index.js';
 export { Select } from './UI-PC/Components/数据录入/HysSelect/index.js';
 export type { SelectProps, SelectValue, SelectOption, SelectOptionGroup, SelectRef } from './UI-PC/Components/数据录入/HysSelect/index.js';

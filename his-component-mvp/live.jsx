@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import dayjs from 'dayjs';
 import './styles.css';
-import { Button, DatePicker, Switch, Select } from './components.js';
+import { Button, DatePicker, Switch, Input, InputGroup, Textarea, Link, Select } from './components.js';
 import { selectOptions } from './UI-PC/Components/数据录入/HysSelect/select-examples.js';
 import { buttonLoadingDemoDuration } from './UI-PC/Components/通用组件/HysButton/button-examples.js';
 
@@ -72,6 +72,37 @@ window.HISLiveSwitchExamples = (container, samples) => {
   return () => root.unmount();
 };
 window.HISLiveGalleryExamples = mountGalleryExamples;
+function LiveInput({ example, id }) {
+  const { label, kind, node, fields, separate, ...props } = example;
+  if (kind === 'group') return <InputGroup separate={separate} aria-label={label}>
+    {fields.map((field, index) => <Input key={field} id={id + '-' + index} aria-label={field} placeholder={field} />)}
+  </InputGroup>;
+  const Field = kind === 'textarea' ? Textarea : Input;
+  return <Field {...props} id={id} aria-label={label} />;
+}
+
+window.HISLiveInputExamples = (container, samples) => {
+  const hosts = Array.from(container.querySelectorAll('[data-input-sample]'));
+  const root = createRoot(document.createElement('div'));
+  const portals = hosts.map((host, index) => {
+    const id = host.dataset.inputId;
+    host.replaceChildren();
+    return createPortal(<LiveInput example={samples[index]} id={id} />, host, String(index));
+  });
+  root.render(portals);
+  return () => root.unmount();
+};
+window.HISLiveLinkExamples = (container, samples) => {
+  const hosts = Array.from(container.querySelectorAll('[data-link-sample]'));
+  const root = createRoot(document.createElement('div'));
+  const portals = hosts.map((host, index) => {
+    const { label, caption, node, ...props } = samples[index];
+    host.replaceChildren();
+    return createPortal(<Link {...props} href="#HysLink/usage">{label}</Link>, host, String(index));
+  });
+  root.render(portals);
+  return () => root.unmount();
+};
 window.HISLiveSelectExamples = (container, samples) => {
   const hosts = Array.from(container.querySelectorAll('[data-select-sample]'));
   const root = createRoot(document.createElement('div'));

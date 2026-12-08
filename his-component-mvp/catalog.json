@@ -197,6 +197,279 @@
       ]
     },
     {
+      "id": "input",
+      "export": "Input",
+      "name": "输入框",
+      "group": "输入",
+      "directoryName": "HysInput",
+      "summary": "用于文本信息录入，支持基础输入、密码、组合输入和多行文本。",
+      "figmaNode": "24929:36227",
+      "scope": "浅色 · 三种尺寸 · 基础、密码、组合、多行文本",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "25406:43065",
+          "description": "等待输入内容。"
+        },
+        {
+          "id": "filled",
+          "label": "已填写",
+          "node": "26871:84583",
+          "description": "显示已填写的内容。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "25406:43072",
+          "description": "移入时显示品牌色边框。"
+        },
+        {
+          "id": "focus",
+          "label": "聚焦",
+          "node": "25406:43085",
+          "description": "输入时显示品牌色边框与 2 px 聚焦光晕。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "25406:43106",
+          "description": "字段不可编辑。"
+        }
+      ],
+      "rules": [
+        [
+          "基础录入",
+          "单行内容使用 Input；较长描述使用 Textarea。每个字段保留清楚的标签，占位文案用于提供示例。"
+        ],
+        [
+          "清空与密码",
+          "可清空字段使用 clearable。密码默认隐藏，可切换显隐；清空后焦点回到输入框。"
+        ],
+        [
+          "禁用与只读",
+          "条件不满足时使用 disabled 并说明原因；允许聚焦和复制但不可编辑时使用 readOnly。"
+        ],
+        [
+          "组合输入",
+          "相关字段可使用 InputGroup 组合，每个字段需有独立标签。separate 用于 8 px 间距的分隔组合。"
+        ],
+        [
+          "提示与状态",
+          "输入要求用 tips 就近说明。success、warning、error 配合文字提示表达含义，错误时保留已输入内容。"
+        ],
+        [
+          "尺寸与交互",
+          "small / medium / large 分别为 24 / 32 / 40 px；默认中尺寸。悬停和聚焦通过真实交互查看，支持键盘 Tab 导航。"
+        ]
+      ],
+      "props": [
+        [
+          "value / defaultValue",
+          "string",
+          "— / 空字符串",
+          "受控值与非受控初始值。"
+        ],
+        [
+          "onChange",
+          "(value: string, context?) => void",
+          "—",
+          "输入或清空时返回字符串。"
+        ],
+        [
+          "id / aria-label / aria-describedby",
+          "string",
+          "—",
+          "关联标签与补充说明。"
+        ],
+        [
+          "placeholder",
+          "string",
+          "—",
+          "空值时显示的示例或提示。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "'medium'",
+          "高度分别为 24、32、40 px。"
+        ],
+        [
+          "disabled / readOnly",
+          "boolean",
+          "false",
+          "禁用编辑，或允许聚焦复制的只读状态。"
+        ],
+        [
+          "clearable",
+          "boolean",
+          "false",
+          "有值且可编辑时显示清空按钮。"
+        ],
+        [
+          "type",
+          "'text' | 'password' | 'tel' | 'url' | 'search'",
+          "'text'",
+          "密码类型带显隐按钮。"
+        ],
+        [
+          "prefixIcon / suffixIcon",
+          "ReactNode；prefixIcon 也支持 'user' | 'lock'",
+          "—",
+          "图标或业务传入的图标元素。"
+        ],
+        [
+          "status",
+          "'default' | 'success' | 'warning' | 'error'",
+          "'default'",
+          "主题边框状态；error 设置 aria-invalid。"
+        ],
+        [
+          "tips / borderless",
+          "string / boolean",
+          "— / false",
+          "额外提示语与无边框样式。"
+        ],
+        [
+          "ref",
+          "InputRef",
+          "—",
+          "提供 focus() 与 blur()。"
+        ]
+      ]
+    },
+    {
+      "id": "link",
+      "export": "Link",
+      "name": "链接",
+      "group": "通用",
+      "directoryName": "HysLink",
+      "summary": "用于页面跳转、查看详情或打开相关资源，支持文字、图标和下划线样式。",
+      "figmaNode": "69043:216748",
+      "scope": "浅色 · 5 种主题 · 3 档尺寸 · 前后置图标 · 下划线",
+      "designMatrix": "UI-PC/Components/通用组件/HysLink/link-design.js",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "22709:33763",
+          "description": "显示可访问的链接，等待用户操作。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "22709:35669",
+          "description": "指针移入时按主题改变文字与图标颜色。"
+        },
+        {
+          "id": "active",
+          "label": "按下",
+          "node": "22709:36059",
+          "description": "按住链接时显示主题按下颜色。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "22709:36447",
+          "description": "移除跳转地址，禁止跳转并从 Tab 顺序中移除。"
+        },
+        {
+          "id": "focus",
+          "label": "键盘聚焦",
+          "source": "browser",
+          "description": "Tab 聚焦时显示与圆角一致的焦点提示。"
+        }
+      ],
+      "rules": [
+        [
+          "跳转用途",
+          "Link 用于进入页面、查看详情和打开资源；保存、提交等操作使用 Button。链接文案说明目标，避免只写“点击这里”。"
+        ],
+        [
+          "主题与层级",
+          "主要主题用于强调入口，默认主题适合常规导航；危险、警告和成功主题配合明确文案表达业务语义。"
+        ],
+        [
+          "下划线与图标",
+          "正文中的链接可用 underline 加强识别。前置图标可提示链接类型，后置跳转图标可提示打开资源，图标与文字共用点击区域。"
+        ],
+        [
+          "禁用状态",
+          "不可访问时设置 disabled，并就近说明原因。禁用链接不保留 href，不响应跳转，不进入 Tab 顺序。"
+        ],
+        [
+          "新窗口",
+          "需要保留当前页面时设置 target=\"_blank\"，使用明确文案提示。组件自动补充 noopener 和 noreferrer。"
+        ],
+        [
+          "键盘与尺寸",
+          "支持 Tab 聚焦与 Enter 跳转。small、medium、large 分别为 12 / 20、14 / 22、16 / 24 px 的字号与行高。"
+        ]
+      ],
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "—",
+          "说明跳转目标的链接文案。"
+        ],
+        [
+          "href / target / rel",
+          "string",
+          "—",
+          "原生跳转地址、打开方式与关系；新窗口自动补充安全关系值。"
+        ],
+        [
+          "theme",
+          "'primary' | 'default' | 'danger' | 'warning' | 'success'",
+          "'primary'",
+          "主要、默认、危险、警告和成功五种主题。"
+        ],
+        [
+          "size",
+          "'small' | 'medium' | 'large'",
+          "'medium'",
+          "字号 / 行高为 12 / 20、14 / 22、16 / 24 px。"
+        ],
+        [
+          "underline",
+          "boolean",
+          "false",
+          "在链接文字下显示下划线。"
+        ],
+        [
+          "prefixIcon / suffixIcon",
+          "ReactNode | 'link' | 'jump'",
+          "—",
+          "传入业务图标，或使用来自 Figma 的内置链接、跳转图标。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "false",
+          "禁用跳转与点击回调，移除 href 和 Tab 焦点。"
+        ],
+        [
+          "onClick",
+          "MouseEventHandler<HTMLAnchorElement>",
+          "—",
+          "链接被激活时触发，disabled 时不触发。"
+        ],
+        [
+          "aria-label / tabIndex",
+          "string / number",
+          "—",
+          "原生可访问名称和键盘顺序；禁用时 tabIndex 固定为 -1。"
+        ],
+        [
+          "ref",
+          "Ref<HTMLAnchorElement>",
+          "—",
+          "指向原生链接，可调用 focus()。"
+        ]
+      ]
+    },
+    {
       "id": "select",
       "export": "Select",
       "name": "选择器",

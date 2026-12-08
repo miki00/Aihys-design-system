@@ -15,7 +15,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 })[character]);
 const figmaLink = (node) => figma + '?node-id=' + node.replace(':', '-');
 const sections = { states: '状态演示', usage: '使用规范', code: '代码与 API' };
-const exampleGroups = { button: buttonExamples, switch: switchExamples, select: selectExamples, ...galleryComponentExamples };
+const exampleGroups = { button: buttonExamples, switch: switchExamples, input: inputExamples, link: linkExamples, select: selectExamples, ...galleryComponentExamples };
 
 function componentSections(id) {
   return [
@@ -250,6 +250,8 @@ function renderComponent(component, entry, tab) {
   const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
     '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
   const id = component.id;
+  if (id === 'input') return renderInputPage(component, heading, source);
+  if (id === 'link') return renderLinkPage(component, heading, source);
   if (id === 'select') return renderSelectPage(component, heading, source);
   if (Object.hasOwn(exampleGroups, id)) {
     const [examples, exampleCode] = id === 'button' ? [renderButtonExamples(), basicButtonCode]
@@ -627,6 +629,20 @@ function route(event) {
     mount(content, page === 'tokens' ? renderTokens() : renderStart());
   }
   if (!component) return;
+  if (component.id === 'input') {
+    const samples = inputExamples.flatMap(({ examples }) => examples);
+    unmountLive = typeof window.HISLiveInputExamples === 'function'
+      ? window.HISLiveInputExamples(content, samples) : mountOfflineInputs(content);
+    componentOutline = mountComponentOutline(content, component.id);
+    componentOutline?.reveal(active);
+    return;
+  }
+  if (component.id === 'link') {
+    unmountLive = window.HISLiveLinkExamples?.(content, linkExamples.flatMap(({ examples }) => examples));
+    componentOutline = mountComponentOutline(content, component.id);
+    componentOutline?.reveal(active);
+    return;
+  }
   if (component.id === 'select') {
     const samples = selectExamples.flatMap(({ examples }) => examples);
     unmountLive = typeof window.HISLiveSelectExamples === 'function'

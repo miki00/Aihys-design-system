@@ -17,6 +17,7 @@ const switchRoot = componentRoot + '/数据录入/HysSwitch';
 test('catalog entries have code exports, Figma evidence, rules and unique state IDs', () => {
   const roots = [buttonRoot, switchRoot, ...[
     '导航组件/HysDropdown', '导航组件/HysPagination', '数据录入/HysCascader', '数据录入/HysSelect',
+    '数据录入/HysInput', '通用组件/HysLink',
   ].map((path) => componentRoot + '/' + path)];
   const modules = read('components.js') + roots.map((root) => read(root + '/index.js')).join('\n');
   const types = read('components.d.ts') + roots.map((root) => read(root + '/index.d.ts')).join('\n');
@@ -161,6 +162,7 @@ test('the directory matches disk and the gallery opens documented and empty entr
           },
           setAttribute(name, value) { this.attributes.set(name, value); },
           removeAttribute(name) { this.attributes.delete(name); },
+          removeEventListener(event) { searchListeners.delete(event); },
           getBoundingClientRect() { return { top: sectionPositions.get(selector) ?? 500, bottom: 68 }; },
           scrollIntoView() { scrolledTo = selector; },
           focus() { this.focused = true; },
@@ -240,6 +242,19 @@ test('the directory matches disk and the gallery opens documented and empty entr
     assert.match(content.innerHTML, /data-gallery-sample/);
     assert.match(content.innerHTML, /使用规范[\s\S]+组件 API/);
     assert.equal(scrolledTo, '#' + component.toLowerCase() + '-code');
+  }
+
+  for (const [name, label] of [['Input', '输入框'], ['Link', '链接']]) {
+    location.hash = '#Hys' + name + '/code';
+    listeners.get('hashchange')({ type: 'hashchange' });
+    const id = name.toLowerCase();
+    assert.match(content.innerHTML, new RegExp('<h1>' + name + ' ' + label + '</h1>'));
+    assert.match(content.innerHTML, new RegExp('data-' + id + '-sample'));
+    assert.equal(scrolledTo, '#' + id + '-code');
+    if (id === 'input') {
+      assert.match(content.innerHTML, /分隔组合/);
+      assert.doesNotMatch(content.innerHTML, /紧凑组合|三个输入框/);
+    }
   }
 
   location.hash = '#HysSwitch/code';

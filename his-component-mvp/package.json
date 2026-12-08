@@ -16,6 +16,8 @@
     "UI-PC/Components/数据录入/HysCascader",
     "catalog.json",
     "README.md",
+    "UI-PC/Components/数据录入/HysInput",
+    "UI-PC/Components/通用组件/HysLink",
     "UI-PC/Components/数据录入/HysSelect"
   ],
   "exports": {
