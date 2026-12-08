@@ -5,8 +5,13 @@ import { tokens } from '../../../../tokens.js';
 let nextFieldId = 0;
 const inputTheme = Object.fromEntries(Object.entries(tokens).map(([key, value]) =>
   ['--his-' + key, typeof value === 'number' ? value + 'px' : value]));
-const assets = Object.fromEntries(['user', 'lock', 'browse', 'clear', 'resizer'].map((key) =>
-  [key, new URL('./assets/' + key + '.svg', import.meta.url).href]));
+const assets = {
+  user: new URL('./assets/user.svg', import.meta.url).href,
+  lock: new URL('./assets/lock.svg', import.meta.url).href,
+  browse: new URL('./assets/browse.svg', import.meta.url).href,
+  clear: new URL('./assets/clear.svg', import.meta.url).href,
+  resizer: new URL('./assets/resizer.svg', import.meta.url).href,
+};
 const glyph = (name) => h('img', { src: assets[name], alt: '', className: 'his-input-glyph' });
 
 export const Input = forwardRef(function Input({
