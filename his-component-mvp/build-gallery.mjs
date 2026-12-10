@@ -6,6 +6,8 @@ const componentRoot = 'UI-PC/Components';
 const buttonRoot = componentRoot + '/通用组件/HysButton';
 const buttonStyle = buttonRoot + '/button.css';
 const switchRoot = componentRoot + '/数据录入/HysSwitch';
+const dateExamples = await read('UI-PC/Components/数据录入/HysDatePicker/date-examples.js');
+const tabsExamples = await read('UI-PC/Components/导航组件/HysTabs/tabs-examples.js');
 const inputRoot = componentRoot + '/数据录入/HysInput';
 const [inputCSS, inputExamples, inputGallery] = await Promise.all([
   inputRoot + '/input.css', inputRoot + '/input-examples.js', 'input-gallery.js',
@@ -60,7 +62,7 @@ const script = 'const HIS_TOKENS = ' + literal(tokens) + ';\n' +
   'const HIS_INPUT_ASSETS = ' + literal(inputAssets) + ';\n' +
   'const HIS_LINK_ASSETS = ' + literal(linkAssets) + ';\n' +
   'const HIS_SELECT_ASSETS = ' + literal(selectAssets) + ';\n' +
-  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, galleryExamples, inputExamples, linkModule, linkExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + inputGallery + '\n' + linkGallery + '\n' + selectGallery + '\n' + js;
+  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, tabsExamples, dateExamples, galleryExamples, inputExamples, linkModule, linkExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + inputGallery + '\n' + linkGallery + '\n' + selectGallery + '\n' + js;
 async function buildStandaloneExamples() {
   const { build } = await import('vite');
   const { fileURLToPath } = await import('node:url');

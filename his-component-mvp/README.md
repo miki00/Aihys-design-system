@@ -1,6 +1,6 @@
 # HIS 组件展厅 MVP
 
-TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton、HysDatePicker、HysSwitch、HysDropdown、HysPagination、HysCascader、HysInput、HysLink 和 HysSelect 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
+TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton、HysDatePicker、HysSwitch、HysDropdown、HysPagination、HysCascader、HysInput、HysLink、HysSelect 和 HysTabs 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
 
 ## 打开和验收
 
@@ -85,6 +85,14 @@ export function AppointmentFilters() {
 `Select` 从包入口导出，基于 TDesign React。支持受控和非受控选择、分组禁用项、标签移除、键盘选择和展开控制；单选清空返回 `null`，多选清空返回 `[]`。字段、浮层和选项提供 combobox/listbox 语义。控件高度为 24 / 32 / 40 px，选项行高按 Figma 展示区采用 22 / 28 / 36 px，圆角、品牌色和聚焦环复用 HIS 变量。多选只绘制一层边框。
 
 `UI-PC/Components/数据录入/HysSelect/` 保存组件源码、类型、样式、示例、SVG 与来源映射。`npm run gallery:offline` 生成内嵌样式、脚本和资源的 `HIS-Select-Preview.html`，同时更新包含全部已实现组件的 `HIS-Gallery.html`。
+
+## HysDatePicker 日期选择器
+
+展厅包含单日期、年／月／周、日期时间、区间、多日期、禁用、三档尺寸与中英文示例。包入口的 `DatePicker` 接收 Dayjs 单日期值，其他类型示范 TDesign React 的对应模式。
+
+## HysTabs 选项卡
+
+展厅展示默认和卡片主题、图标、增减、滚动、禁用、顶部和左侧布局，以及 48 / 64 px 两档尺寸。用 `items` 提供唯一值与内容，用 `value` 和 `onChange` 接入受控选择。[Figma 选项卡示例](https://www.figma.com/design/kEXFj9LhzsyvzwgcpqVwcK?node-id=35336-319495)
 
 ## Figma 核查
 

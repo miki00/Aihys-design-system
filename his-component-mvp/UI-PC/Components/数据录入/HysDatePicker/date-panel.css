@@ -1,0 +1,94 @@
+.his-date-input {
+  inline-size: 240px;
+  max-inline-size: 100%;
+}
+.his-date-input--small { inline-size: 208px; }
+.his-date-input--large, .his-date-input--multiple { inline-size: 280px; }
+.his-date-input--time-range { inline-size: 360px; }
+.his-date-input .t-select-input,
+.his-date-input .t-input__wrap { inline-size: 100%; }
+.his-date-input .t-input.t-is-focused,
+.his-date-input .t-range-input.t-is-focused { border-color: var(--td-brand-color); }
+.his-date-input .t-input__inner:focus-visible,
+.his-date-input .t-range-input input:focus-visible { outline: 0; }
+
+.his-date-glyph,
+.his-date-popup .his-date-glyph,
+.his-date-input .his-date-glyph {
+  display: block;
+  flex: none;
+  inline-size: auto;
+  block-size: auto;
+}
+
+.his-date-popup.t-date-picker__panel-container > .t-popup__content,
+.his-date-popup.t-date-range-picker__panel-container > .t-popup__content,
+.his-date-inline-panel {
+  border-radius: var(--td-radius-medium);
+  border: 1px solid var(--td-component-stroke);
+  box-shadow: 0 3px 14px 2px rgba(21,24,25,.05), 0 8px 10px 1px rgba(21,24,25,.06), 0 5px 5px -3px rgba(21,24,25,.10);
+}
+
+.his-date-popup.t-date-picker__panel-container > .t-popup__content,
+.his-date-popup.t-date-range-picker__panel-container > .t-popup__content {
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 24px);
+  min-inline-size: min(280px, calc(100vw - 24px));
+  overflow-y: visible;
+}
+.his-date-inline-panel {
+  box-sizing: border-box;
+  inline-size: min(282px, 100%);
+  background: var(--td-bg-color-container);
+}
+
+.his-date-popup .t-date-picker__header {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  gap: 8px;
+}
+.his-date-popup .t-date-picker__header-controller {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+}
+.his-date-popup .t-date-picker__header-controller-year { order: -1; }
+.his-date-popup .t-pagination-mini { display: contents; }
+.his-date-popup .t-pagination-mini__prev { grid-column: 1; grid-row: 1; }
+.his-date-popup .t-pagination-mini__next { grid-column: 3; grid-row: 1; }
+.his-date-popup .t-pagination-mini__current { display: none; }
+
+.his-date-popup :is(.t-date-picker__panel-date, .t-date-picker__panel-week) .t-date-picker__cell-inner {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.his-date-popup .t-date-picker__table-header-cell,
+.his-date-popup .t-date-picker__table th {
+  color: var(--td-text-color-placeholder);
+  background: transparent;
+}
+.his-date-popup .t-date-picker__header .t-fake-arrow {
+  background: url('./assets/down.svg') center / auto no-repeat;
+}
+.his-date-popup .t-date-picker__header .t-fake-arrow path { opacity: 0; }
+.his-date-popup .t-date-picker__cell:focus-visible { outline: 0; }
+.his-date-popup .t-date-picker__cell:focus-visible .t-date-picker__cell-inner {
+  outline: 2px solid var(--td-brand-color-active);
+  outline-offset: 1px;
+}
+.his-date-popup :is(.t-date-picker__panel-time, .t-date-range-picker__panel-time) {
+  border-inline-start: 0;
+  background: url('./assets/time-divider.svg') repeat-y left top;
+}
+.his-date-popup .t-date-picker__panel-date,
+.his-date-popup .t-date-picker__panel-week,
+.his-date-popup .t-date-picker__panel-month,
+.his-date-popup .t-date-picker__panel-year {
+  min-inline-size: min(280px, calc(100vw - 26px));
+}
+
+@media (max-width: 620px) {
+  .his-date-popup--wide :is(.t-date-picker__panel-content, .t-date-range-picker__panel-content, .t-date-range-picker__panel-content-wrapper) {
+    overflow-x: auto;
+  }
+}

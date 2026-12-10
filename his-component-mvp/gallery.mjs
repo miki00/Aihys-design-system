@@ -26,8 +26,6 @@ function componentSections(id) {
     { id: 'code', title: sections.code, anchor: id + '-code' },
   ];
 }
-const settings = { locale: 'zh-CN', state: 'default' };
-const runtime = () => typeof window.HISLiveDemo === 'function';
 const mount = (container, html) => { container.innerHTML = html; };
 const componentLink = (name) => '#' + name + (documented.has(name) ? '/states' : '');
 const table = (columns, rows) => '<div class="table-wrap"><table><thead><tr>' +
@@ -210,28 +208,6 @@ function buttonExampleCode({ examples }) {
     '\n    </div>\n  );\n}';
 }
 
-function dateCode() {
-  const state = settings.state === 'disabled' ? '\n      disabled' :
-    settings.state === 'selected' ? "\n      defaultValue={dayjs('2026-12-15')}" :
-    settings.state === 'restricted' ? '\n      disabledDate={(date) => date.day() === 0 || date.day() === 6}' :
-    settings.state === 'open' ? '\n      open' : '';
-  const needsDayjs = settings.state === 'selected';
-  return "import { DatePicker } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n" +
-    (needsDayjs ? "import dayjs from 'dayjs';\n" : '') +
-    '\nexport function Example() {\n  return (\n    <DatePicker\n      aria-label="就诊日期"\n      locale="' +
-    settings.locale + '"' + state + '\n      onChange={(_, date) => console.log(date)}\n    />\n  );\n}';
-}
-
-function datePreviewPanel(component) {
-  const stateButtons = component.states.map((state) => '<button type="button" data-state-id="' + state.id +
-    '" aria-pressed="' + (settings.state === state.id) + '">' + state.label + '</button>').join('');
-  return '<section class="panel"><div class="panel-toolbar"><h2>交互预览</h2><div class="state-list" aria-label="组件状态">' +
-    stateButtons + '</div></div><div id="canvas" class="canvas"><div id="demo" class="demo"></div></div>' +
-    '<div class="preview-footer"><span id="state-description"></span><a id="state-source" target="_blank" rel="noreferrer">Figma 状态 ↗</a></div></section>' +
-    '<div class="controls"><label class="control">日历语言<select id="control-locale"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label></div>' +
-    '<section class="section"><h2>当前示例代码</h2><div id="state-code">' + codeBlock(dateCode()) + '</div></section>';
-}
-
 function componentBreadcrumb(entry) {
   return '<p class="breadcrumb">UI-PC / Components / ' + escapeHtml(entry.group) + '</p>';
 }
@@ -245,7 +221,7 @@ function renderComponentApi(component) {
   return table(['属性','类型','默认值','说明'], component.props);
 }
 
-function renderComponent(component, entry, tab) {
+function renderComponent(component, entry) {
   const heading = componentBreadcrumb(entry) + '<h1>' + escapeHtml(entry.label) + '</h1>';
   const source = '<a class="source" href="' + figmaLink(component.figmaNode) +
     '" target="_blank" rel="noreferrer">打开 Figma 组件 ↗</a>';
@@ -265,16 +241,16 @@ function renderComponent(component, entry, tab) {
       '<section class="section button-doc-section" aria-labelledby="' + id + '-code"><h2 id="' + id +
       '-code" tabindex="-1">' + sections.code + '</h2>' +
       '<h3>React 示例</h3>' + codeBlock(exampleCode) +
-      '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) + '</section></div></div>';
+      '<h3 class="button-api-title">组件 API</h3>' + renderComponentApi(component) +
+      (id === 'date-picker' ? '<h3 class="button-api-title">扩展示例参数</h3>' +
+        table(['参数 / 组件', '用法'], [
+          ['mode', 'TDesign DatePicker 可设置 year、month 或 week。'],
+          ['enableTimePicker', '在日期选择中增加时分秒，确认后提交。'],
+          ['multiple', '选择多个日期，结果为日期数组。'],
+          ['DateRangePicker', '选择起止值。加 enableTimePicker 可选择日期时间区间。'],
+        ]) : '') + '</section></div></div>';
   }
-  const tabs = Object.entries(sections).map(([key, label]) => '<a href="#' + entry.name + '/' + key +
-    '"' + (key === tab ? ' aria-current="true"' : '') + '>' + label + '</a>').join('');
-  const header = heading + '<p class="intro">' + component.summary + '</p><p class="scope">' + component.scope +
-    '</p>' + source + '<nav class="tabs" aria-label="组件文档">' + tabs + '</nav>';
-  if (tab === 'usage') return header + renderRules(component);
-  if (tab === 'code') return header + '<h2>React 示例</h2>' + codeBlock(dateCode()) +
-    '<section class="section"><h2>组件 API</h2>' + renderComponentApi(component) + '</section>';
-  return header + datePreviewPanel(component);
+  return heading + renderRules(component);
 }
 
 function renderPlaceholder(entry) {
@@ -359,8 +335,11 @@ function mountOfflineSwitchExamples(container) {
   return () => { container.onclick = null; };
 }
 
-function galleryComponentCode(component, { examples }) {
+function galleryComponentCode(component, group) {
+  if (component.id === 'date-picker') return dateExampleCode(group);
+  const { examples } = group;
   const name = component.export;
+  if (name === 'Tabs' && examples.some(({ addable }) => addable)) return tabsEditableCode;
   const lines = examples.map(({ sampleLabel, withIcon, withPrefix, ...props }) => {
     if (withIcon) props.items = props.items.map((item) => ({ ...item, icon: null }));
     const pairs = Object.entries(props).filter(([key]) => key !== 'label' || name !== 'Dropdown');
@@ -486,128 +465,11 @@ function mountOfflineButtonLoading(container) {
   return () => clearTimeout(timer);
 }
 
-function renderDate(container) {
-  const english = settings.locale === 'en-US';
-  const locale = settings.locale;
-  const restricted = settings.state === 'restricted';
-  const disabled = settings.state === 'disabled';
-  const today = new Date();
-  const dateKey = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0')).join('-');
-  const label = (date) => date.toLocaleDateString(locale, { month:'long', year:'numeric', day:'numeric' });
-  const chosen = new Date(2026, 11, 15);
-  let visible = new Date(2026, 11, 1);
-  let selected = settings.state === 'selected' ? chosen : null;
-  let open = settings.state === 'open' || restricted;
-  const isUnselectable = (date) => restricted && (date.getDay() === 0 || date.getDay() === 6);
-
-  function display(focus) {
-    const placeholder = english ? 'Select date' : '请选择日期';
-    mount(container, '<div class="his-date-field"><button class="his-date-trigger" data-empty="' + !selected + '" aria-expanded="' +
-      open + '" aria-controls="calendar-panel" type="button"' + (disabled ? ' disabled' : '') + '><span>' +
-      (selected ? dateKey(selected) : placeholder) + '</span><i class="calendar-icon" aria-hidden="true"></i></button></div>' +
-      '<div id="calendar-panel"' + (open ? ' class="calendar"' : ' hidden') + '></div>' +
-      (selected && !disabled ? '<button type="button" class="date-clear">' + (english ? 'Clear date' : '清空日期') + '</button>' : '') +
-      '<p class="result" role="status">' + (selected ? '已选 ' + dateKey(selected) : (restricted ? '周六、周日不可选' : '')) + '</p>');
-    $('#canvas').dataset.tall = open;
-    const trigger = $('.his-date-trigger', container);
-    trigger.onclick = () => { open = !open; display(open ? 'date' : 'trigger'); };
-    trigger.onkeydown = (event) => {
-      if (event.key === 'ArrowDown' && !disabled) { event.preventDefault(); open = true; display('date'); }
-    };
-    const clear = $('.date-clear', container);
-    if (clear) clear.onclick = () => { selected = null; display('trigger'); };
-    if (open) paintCalendar(focus);
-    if (focus === 'trigger') trigger.focus();
-  }
-
-  function paintCalendar(focus) {
-    const year = visible.getFullYear();
-    const month = visible.getMonth();
-    const monthStart = new Date(year, month, 1);
-    const offset = (monthStart.getDay() + (english ? 0 : 6)) % 7;
-    const week = english ? ['Su','Mo','Tu','We','Th','Fr','Sa'] : ['一','二','三','四','五','六','日'];
-    const monthText = (index) => new Date(year, index).toLocaleDateString(locale, { month:'short' });
-    const panel = $('#calendar-panel', container);
-    const options = (items, active, naming) => items.map((item) => '<option value="' + item + '"' +
-      (active === item ? ' selected' : '') + '>' + escapeHtml(naming(item)) + '</option>').join('');
-    const rows = Array.from({ length: 6 }, (_, row) => '<tr>' + Array.from({ length: 7 }, (_, column) => {
-      const date = new Date(year, month, row * 7 + column - offset + 1);
-      const key = dateKey(date);
-      return '<td role="gridcell" aria-selected="' + (selected !== null && dateKey(selected) === key) +
-        '"><button type="button" tabindex="-1" class="calendar-day" aria-label="' + label(date) + '" data-date="' + key +
-        '" data-outside="' + (date.getMonth() !== month) + '"' + (dateKey(today) === key ? ' aria-current="date"' : '') +
-        (isUnselectable(date) ? ' disabled' : '') + '>' + date.getDate() + '</button></td>';
-    }).join('') + '</tr>').join('');
-    mount(panel, '<div class="calendar-header"><button type="button" data-step="-1" aria-label="' +
-      (english ? 'Previous month' : '上个月') + '">‹</button><select data-pick="year" aria-label="' +
-      (english ? 'Year' : '年份') + '">' + options(Array.from({ length: 41 }, (_, i) => year - 20 + i), year, String) +
-      '</select><select data-pick="month" aria-label="' + (english ? 'Month' : '月份') + '">' +
-      options(Array.from({ length: 12 }, (_, i) => i), month, monthText) + '</select><button type="button" data-step="1" aria-label="' +
-      (english ? 'Next month' : '下个月') + '">›</button></div><table role="grid" aria-label="' +
-      (english ? 'Calendar' : '日历') + '"><thead><tr>' + week.map((day) => '<th scope="col">' + day +
-      '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>');
-    const parse = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
-    const dateButton = (key) => panel.querySelector('[data-date="' + key + '"]:not(:disabled)');
-    const preferred = typeof focus === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(focus) ? dateButton(focus) : null;
-    const firstEnabled = preferred || (selected && dateButton(dateKey(selected))) ||
-      dateButton(dateKey(today)) || $('.calendar-day[data-outside=false]:not(:disabled)', panel);
-    if (firstEnabled) firstEnabled.tabIndex = 0;
-    for (const button of panel.querySelectorAll('[data-step]')) {
-      button.onclick = () => { visible = new Date(year, month + Number(button.dataset.step), 1); display(button.dataset.step); };
-    }
-    $('[data-pick=year]', panel).onchange = (event) => { visible = new Date(Number(event.target.value), month, 1); display('year'); };
-    $('[data-pick=month]', panel).onchange = (event) => { visible = new Date(year, Number(event.target.value), 1); display('month'); };
-    panel.onclick = (event) => {
-      const button = event.target.closest('[data-date]');
-      if (button && !button.disabled) { selected = parse(button.dataset.date); open = false; display('trigger'); }
-    };
-    panel.onkeydown = (event) => {
-      if (event.key === 'Escape') { open = false; display('trigger'); return; }
-      const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[event.key];
-      if (!step || !event.target.dataset.date) return;
-      event.preventDefault();
-      const target = parse(event.target.dataset.date);
-      target.setDate(target.getDate() + step);
-      for (let i = 0; i < 7 && isUnselectable(target); i++) target.setDate(target.getDate() + Math.sign(step));
-      visible = new Date(target.getFullYear(), target.getMonth(), 1);
-      display(dateKey(target));
-    };
-    if (focus === 'date' || preferred) firstEnabled?.focus();
-    if (focus === '-1' || focus === '1') $('[data-step="' + focus + '"]', panel)?.focus();
-    if (focus === 'year' || focus === 'month') $('[data-pick="' + focus + '"]', panel)?.focus();
-  }
-  display();
-}
-
-function renderDateDemo(component) {
-  unmountLive?.();
-  unmountLive = undefined;
-  const state = component.states.find((entry) => entry.id === settings.state);
-  const node = state.node;
-  const stateSource = $('#state-source');
-  $('#state-description').textContent = state.description;
-  stateSource.hidden = !node;
-  if (node) stateSource.href = figmaLink(node);
-  else stateSource.removeAttribute('href');
-  $('#canvas').dataset.tall = state.id !== 'disabled';
-  for (const control of document.querySelectorAll('[data-state-id]')) {
-    control.setAttribute('aria-pressed', String(control.dataset.stateId === settings.state));
-  }
-  if (runtime()) {
-    unmountLive = window.HISLiveDemo($('#demo'), component.id, { ...settings });
-  } else {
-    renderDate($('#demo'));
-  }
-  mount($('#state-code'), codeBlock(dateCode()));
-}
-
 function route(event) {
   const [requested, active] = location.hash.slice(1).split('/');
   const entry = directoryEntries.get(requested) ??
     directoryEntries.get(components.find((item) => item.id === requested)?.directoryName);
   const component = documented.get(entry?.name);
-  const tab = Object.hasOwn(sections, active) ? active : 'states';
   const next = entry?.name ?? (requested === 'tokens' ? 'tokens' : 'start');
   if (event?.type === 'hashchange' && next === page && componentOutline) {
     if (!componentOutline.reveal(active)) window.scrollTo({ top: 0 });
@@ -617,14 +479,13 @@ function route(event) {
   unmountLive = undefined;
   componentOutline?.dispose();
   componentOutline = undefined;
-  if (next !== page) settings.state = 'default';
   page = next;
   renderNavigation();
   const title = entry ? entry.label + ' · HIS 组件展厅' : 'HIS 组件展厅';
   document.title = title;
   const content = $('#content');
   if (entry) {
-    mount(content, component ? renderComponent(component, entry, tab) : renderPlaceholder(entry));
+    mount(content, component ? renderComponent(component, entry) : renderPlaceholder(entry));
   } else {
     mount(content, page === 'tokens' ? renderTokens() : renderStart());
   }
@@ -676,15 +537,6 @@ function route(event) {
     componentOutline?.reveal(active);
     return;
   }
-  if (tab !== 'states') return;
-  const locale = $('#control-locale');
-  if (locale) locale.value = settings.locale;
-  content.querySelector('.state-list').onclick = (event) => {
-    const button = event.target.closest('[data-state-id]');
-    if (button) { settings.state = button.dataset.stateId; renderDateDemo(component); }
-  };
-  locale?.addEventListener('change', (event) => { settings.locale = event.target.value; renderDateDemo(component); });
-  renderDateDemo(component);
 }
 
 const sidebar = $('#gallery-sidebar');

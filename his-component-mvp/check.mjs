@@ -17,7 +17,7 @@ const switchRoot = componentRoot + '/数据录入/HysSwitch';
 test('catalog entries have code exports, Figma evidence, rules and unique state IDs', () => {
   const roots = [buttonRoot, switchRoot, ...[
     '导航组件/HysDropdown', '导航组件/HysPagination', '数据录入/HysCascader', '数据录入/HysSelect',
-    '数据录入/HysInput', '通用组件/HysLink',
+    '数据录入/HysInput', '通用组件/HysLink', '导航组件/HysTabs',
   ].map((path) => componentRoot + '/' + path)];
   const modules = read('components.js') + roots.map((root) => read(root + '/index.js')).join('\n');
   const types = read('components.d.ts') + roots.map((root) => read(root + '/index.d.ts')).join('\n');
@@ -226,15 +226,17 @@ test('the directory matches disk and the gallery opens documented and empty entr
     assert.match(content.innerHTML, /<h1>(?:Button 按钮|DatePicker 日期选择器)<\/h1>/);
     assert.match(content.innerHTML, /React 示例/);
     assert.doesNotMatch(content.innerHTML, /组件内容待补充/);
-    if (route.toLowerCase().includes('datepicker') || route.includes('date-picker')) {
-      assert.doesNotMatch(content.innerHTML, /button-outline/);
-      assert.equal(listeners.has('scroll'), false);
+    assert.match(content.innerHTML, /button-outline/);
+    const dateRoute = route.toLowerCase().includes('datepicker') || route.includes('date-picker');
+    assert.equal(scrolledTo, dateRoute ? '#date-picker-code' : '#button-code');
+    if (dateRoute) {
+      assert.match(content.innerHTML, /年、月、周选择[\s\S]+区间选择[\s\S]+多日期选择/);
+      assert.match(content.innerHTML, /扩展示例参数/);
     }
   }
-  assert.equal(scrolledTo, '#button-code');
 
   for (const [component, heading] of [
-    ['Dropdown', '下拉菜单'], ['Pagination', '分页'], ['Cascader', '级联选择器'],
+    ['Dropdown', '下拉菜单'], ['Pagination', '分页'], ['Cascader', '级联选择器'], ['Tabs', '选项卡'],
   ]) {
     location.hash = '#Hys' + component + '/code';
     listeners.get('hashchange')({ type: 'hashchange' });

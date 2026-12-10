@@ -2,40 +2,26 @@ import { createElement, forwardRef, useCallback, useEffect, useImperativeHandle,
 import dayjs from 'dayjs';
 import { ConfigProvider, DatePicker as TDesignDatePicker } from 'tdesign-react';
 import enUSModule from 'tdesign-react/cjs/locale/en_US.js';
-import { tokens } from './tokens.js';
+import { dateCalendar, dateIcons, dateTheme } from './UI-PC/Components/数据录入/HysDatePicker/date-appearance.js';
+import { connectDateGrid, focusDateGrid } from './UI-PC/Components/数据录入/HysDatePicker/date-grid.js';
 
 export { Button } from './UI-PC/Components/通用组件/HysButton/index.js';
 
 const dateFormat = 'YYYY-MM-DD';
+let nextDateCalendar = 0;
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const enUS = enUSModule.default || enUSModule;
 const dateLocales = {
   'zh-CN': { firstDayOfWeek: 1, placeholder: '请选择日期' },
   'en-US': { firstDayOfWeek: 7, placeholder: 'Select date', globalConfig: enUS },
 };
-const dateTheme = {
-  '--td-brand-color': tokens.brand,
-  '--td-brand-color-hover': tokens.brandHover,
-  '--td-brand-color-active': tokens.brandActive,
-  '--td-brand-color-light': tokens.brandLight,
-  '--td-text-color-primary': tokens.ink,
-  '--td-text-color-secondary': tokens.secondary,
-  '--td-text-color-placeholder': tokens.placeholder,
-  '--td-text-color-disabled': tokens.inkDisabled,
-  '--td-border-level-2-color': tokens.border,
-  '--td-bg-color-container': tokens.surface,
-  '--td-bg-color-container-disabled': tokens.disabledSurface,
-  '--td-radius-default': tokens.radius + 'px',
-  '--td-radius-medium': tokens.popupRadius + 'px',
-  '--td-comp-size-m': tokens.controlHeight + 'px',
-  '--td-font-body-medium': tokens.fontSize + 'px/' + tokens.lineHeight + 'px ' + tokens.fontFamily,
-};
-
 export const DatePicker = forwardRef(function DatePicker({
   locale = 'zh-CN', id, 'aria-label': ariaLabel, value, defaultValue, defaultPickerValue, onChange,
-  disabled, disabledDate, allowClear = true, placeholder, open, onOpenChange,
+  disabled, disabledDate, allowClear = true, placeholder, open, onOpenChange, size = 'medium',
 }, ref) {
   const root = useRef(null);
+  const focusOnOpen = useRef(false);
+  const [calendarClass] = useState(() => 'his-date-calendar-' + ++nextDateCalendar);
   const [selected, setSelected] = useState(() => defaultValue || null);
   const [opened, setOpened] = useState(false);
   const [initialPanelDate, clearInitialPanelDate] = useState(() => (
@@ -79,11 +65,37 @@ export const DatePicker = forwardRef(function DatePicker({
     },
   }), []);
 
-  function changeOpen(next) {
+  const changeOpen = useCallback((next) => {
     if (next === requestedOpen || (disabled && next)) return;
     if (open === undefined) setOpened(next);
     if (onOpenChange) onOpenChange(next);
-  }
+  }, [disabled, onOpenChange, open, requestedOpen]);
+
+  useClientLayoutEffect(() => {
+    if (!visible) return;
+    let disconnect;
+    function focusInput() {
+      root.current?.querySelector('input')?.focus();
+    }
+    function attachGrid() {
+      const panel = document.querySelector('.' + calendarClass);
+      if (!panel?.querySelector('table')) return;
+      observer.disconnect();
+      disconnect = connectDateGrid(panel, () => {
+        changeOpen(false);
+        focusInput();
+      }, focusInput);
+      if (focusOnOpen.current) focusDateGrid(panel);
+      focusOnOpen.current = false;
+    }
+    const observer = new MutationObserver(attachGrid);
+    attachGrid();
+    if (!disconnect) observer.observe(document.body, { subtree: true, childList: true });
+    return () => {
+      observer.disconnect();
+      disconnect?.();
+    };
+  }, [calendarClass, changeOpen, visible]);
 
   function changeDate(next) {
     const date = next === '' || next == null ? null : dayjs(next);
@@ -94,13 +106,16 @@ export const DatePicker = forwardRef(function DatePicker({
 
   function onKeydown(_value, { e }) {
     if (e.key === 'Escape' && visible) changeOpen(false);
-    if (e.key === 'ArrowDown' && !visible) {
-      e.preventDefault();
+    if (e.key !== 'ArrowDown' || disabled) return;
+    e.preventDefault();
+    if (visible) focusDateGrid(document.querySelector('.' + calendarClass));
+    else {
+      focusOnOpen.current = true;
       changeOpen(true);
     }
   }
 
-  return createElement(ConfigProvider, { globalConfig: language.globalConfig, notSet: true },
+  return createElement(ConfigProvider, { globalConfig: { ...language.globalConfig, icon: dateIcons }, notSet: true },
     createElement(TDesignDatePicker, {
       ref: attachRoot,
       mode: 'date',
@@ -118,10 +133,12 @@ export const DatePicker = forwardRef(function DatePicker({
       clearable: allowClear,
       allowInput: true,
       inputProps: { onKeydown },
-      className: 'his-date-input',
+      className: 'his-date-input his-date-input--' + size,
+      size,
+      suffixIcon: dateCalendar(size, visible, disabled),
       style: dateTheme,
       popupProps: {
-        overlayClassName: 'his-date-popup',
+        overlayClassName: 'his-date-popup ' + calendarClass,
         overlayStyle: dateTheme,
         visible,
         onVisibleChange: changeOpen,
@@ -136,4 +153,5 @@ export { Cascader } from './UI-PC/Components/数据录入/HysCascader/index.js';
 
 export { Input, InputGroup, Textarea } from './UI-PC/Components/数据录入/HysInput/index.js';
 export { Link } from './UI-PC/Components/通用组件/HysLink/index.js';
+export { Tabs } from './UI-PC/Components/导航组件/HysTabs/index.js';
 export { Select } from './UI-PC/Components/数据录入/HysSelect/index.js';

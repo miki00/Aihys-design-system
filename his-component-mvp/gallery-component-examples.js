@@ -1,3 +1,7 @@
+import { tabsExamples } from './UI-PC/Components/导航组件/HysTabs/tabs-examples.js';
+
+import { dateExamples } from './UI-PC/Components/数据录入/HysDatePicker/date-examples.js';
+
 const dropdownItems = [
   { value: 'detail', label: '查看详情' },
   { value: 'edit', label: '编辑记录' },
@@ -35,6 +39,7 @@ const cascaderDepth = [
 ];
 
 export const galleryComponentExamples = {
+  'date-picker': dateExamples,
   dropdown: [
     { id: 'basic', title: '基础下拉菜单', examples: [{ items: dropdownItems, label: '更多操作' }] },
     { id: 'icon', title: '图标下拉菜单', examples: [{ items: dropdownItems, withIcon: true, label: '工作台操作' }] },
@@ -50,6 +55,7 @@ export const galleryComponentExamples = {
       { value: 'disabled', label: '编辑锁定记录', disabled: true },
     ], label: '记录操作' }, { items: dropdownItems, label: '禁用菜单', disabled: true }] },
   ],
+  tabs: tabsExamples,
   pagination: [
     { id: 'basic', title: '基础分页', examples: [{ total: 101, 'aria-label': '基础分页' }] },
     { id: 'total', title: '带数据总量的分页', examples: [{ total: 101, showTotal: true, 'aria-label': '带数据总量的分页' }] },

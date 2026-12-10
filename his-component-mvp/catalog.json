@@ -42,9 +42,9 @@
     {
       "id": "date-picker", "export": "DatePicker", "name": "日期选择器", "group": "输入",
       "directoryName": "HysDatePicker",
-      "summary": "选择一个自然日，适用于日期筛选、排班和日期信息录入。",
+      "summary": "用于日期录入、筛选和排班，涵盖单日、年、月、周、日期时间、区间和多日期。",
       "figmaNode": "30345:106262",
-      "scope": "浅色 · 单日期 · 中尺寸 · 无页脚",
+      "scope": "单日期封装 · 年、月、周、日期时间、区间和多日期示例 · 三档尺寸",
       "states": [
         {"id":"default", "label":"默认", "node":"36058:296424", "description":"日期尚未填写。"},
         {"id":"open", "label":"展开", "node":"37035:305085", "description":"展示单日期面板。"},
@@ -53,7 +53,8 @@
         {"id":"restricted", "label":"限制日期", "node":"36381:297693", "description":"按业务规则禁用部分日期。"}
       ],
       "rules": [
-        ["选择单日", "用于就诊日期、排班日期或单日查询。日期区间和时分秒有独立的 Figma 规范。"],
+        ["选择合适粒度", "单日期适合就诊日期和排班录入。统计周期可按年、月或周选择，起止筛选使用区间。"],
+        ["日期和时间", "需要明确到时分秒时使用日期时间选择。多个离散日期用多日期选择。扩展示例使用 TDesign React。"],
         ["禁用与限制", "整个字段不可改用 disabled。仅限制部分日期用 disabledDate。"],
         ["表单与查询", "表单可受控绑定 Dayjs；向按自然日查询的接口传 dateString，清空返回 null 和空字符串。"],
         ["本地化", "中文周一开头，表头显示「一 二 三 四 五 六 日」。英文周日开头，两种语言均显示 YYYY-MM-DD。"]
@@ -63,6 +64,7 @@
         ["id / aria-label","string","—","关联外部标签，或提供可访问名称。"],
         ["value / defaultValue","Dayjs | null / Dayjs","—","分别用于受控值与非受控初始值。"],
         ["defaultPickerValue","Dayjs","—","空值展开时的面板起始日期。"],
+        ["size","'small' | 'medium' | 'large'","'medium'","控制输入框高度为 24、32 或 40 px，日历面板尺寸不随输入框变化。"],
         ["onChange","(value: Dayjs | null, dateString: string) => void","—","提交或清空日期时触发。"],
         ["disabled","boolean","false","禁用整个字段。"],
         ["disabledDate","(date: Dayjs) => boolean","—","对返回 true 的日期禁用选择。"],
@@ -466,6 +468,132 @@
           "Ref<HTMLAnchorElement>",
           "—",
           "指向原生链接，可调用 focus()。"
+        ]
+      ]
+    },
+    {
+      "id": "tabs",
+      "export": "Tabs",
+      "name": "选项卡",
+      "group": "导航",
+      "directoryName": "HysTabs",
+      "summary": "在同一页面内切换关联内容，例如查看同一就诊记录的基本信息、医嘱与费用。",
+      "figmaNode": "35336:295539",
+      "scope": "默认和卡片主题 · 顶部和左侧布局 · 图标、增减和滚动 · 48 / 64 px",
+      "states": [
+        {
+          "id": "default",
+          "label": "默认",
+          "node": "35336:295707",
+          "description": "未选中项可选择。"
+        },
+        {
+          "id": "selected",
+          "label": "选中",
+          "node": "35336:295713",
+          "description": "选中项使用品牌色，展示对应面板。"
+        },
+        {
+          "id": "hover",
+          "label": "悬停",
+          "node": "35336:295709",
+          "description": "在可用项上悬停时显示浅色背景。"
+        },
+        {
+          "id": "active",
+          "label": "按下",
+          "node": "35336:295711",
+          "description": "按住时加深底色，释放后切换。"
+        },
+        {
+          "id": "disabled",
+          "label": "禁用",
+          "node": "35336:295715",
+          "description": "降低对比度，跳过鼠标和键盘选择。"
+        },
+        {
+          "id": "focus",
+          "label": "键盘聚焦",
+          "source": "browser",
+          "description": "Tab 进入选中项，方向键切换可用项。"
+        }
+      ],
+      "rules": [
+        [
+          "使用场景",
+          "同一对象的关联内容适合用选项卡。选项卡标签用简短、可区分的名称。"
+        ],
+        [
+          "主题和位置",
+          "默认主题通过品牌色指示条标记选中。卡片主题用白色卡片表示当前内容。支持顶部或左侧布局。"
+        ],
+        [
+          "切换和禁用",
+          "使用方向键切换可用项，Home 和 End 跳到首尾。禁用项保留原有顺序。"
+        ],
+        [
+          "增减选项",
+          "通过回调更新选项列表。关闭当前项后切换到相邻可用项，聚焦时也可使用 Delete 关闭可移除项。"
+        ],
+        [
+          "滚动和尺寸",
+          "顶部选项超出可用宽度时显示左右滚动按钮。中尺寸 48 px，大尺寸 64 px。"
+        ]
+      ],
+      "props": [
+        [
+          "items",
+          "TabsItem[]",
+          "—",
+          "每项提供唯一 value、label 与 content，可配置 icon、disabled 或 removable。"
+        ],
+        [
+          "value / defaultValue",
+          "string",
+          "第一个可用项",
+          "受控选中值 / 非受控初始值。"
+        ],
+        [
+          "onChange",
+          "(value: string) => void",
+          "—",
+          "用户切换到新选项时触发。"
+        ],
+        [
+          "theme",
+          "'normal' | 'card'",
+          "'normal'",
+          "默认主题或卡片主题。"
+        ],
+        [
+          "placement",
+          "'top' | 'left'",
+          "'top'",
+          "在内容顶部或左侧展示标签。"
+        ],
+        [
+          "size",
+          "'medium' | 'large'",
+          "'medium'",
+          "标签高度 48 或 64 px。"
+        ],
+        [
+          "addable / onAdd",
+          "boolean / () => void",
+          "false / —",
+          "提供回调后可用添加按钮，由调用方写入新选项。"
+        ],
+        [
+          "onRemove",
+          "(value: string) => void",
+          "—",
+          "可移除项请求关闭时返回该选项的 value。"
+        ],
+        [
+          "aria-label / id",
+          "string",
+          "选项卡 / 自动生成",
+          "分组的可访问名称和用于关联标签与面板的 ID。"
         ]
       ]
     },

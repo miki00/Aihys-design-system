@@ -2,9 +2,8 @@ import { mountGalleryExamples } from './gallery-components.jsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import dayjs from 'dayjs';
 import './styles.css';
-import { Button, DatePicker, Switch, Input, InputGroup, Textarea, Link, Select } from './components.js';
+import { Button, Switch, Input, InputGroup, Textarea, Link, Select } from './components.js';
 import { selectOptions } from './UI-PC/Components/数据录入/HysSelect/select-examples.js';
 import { buttonLoadingDemoDuration } from './UI-PC/Components/通用组件/HysButton/button-examples.js';
 
@@ -21,34 +20,6 @@ function LiveButton({ label, button, glyphUrl, iconOnly, disabled, loading, demo
     {iconOnly ? undefined : running ? '加载中' : label}
   </Button>;
 }
-
-function LiveDate({ state, locale }) {
-  const initialDate = dayjs('2026-12-15');
-  const [value, setValue] = useState(state === 'selected' ? initialDate : null);
-  const [open, setOpen] = useState(state === 'open' || state === 'restricted');
-  const disabled = state === 'disabled';
-  const restricted = state === 'restricted';
-  return <>
-    <DatePicker
-      aria-label={locale === 'en-US' ? 'Appointment date' : '就诊日期'}
-      locale={locale}
-      value={value}
-      defaultPickerValue={initialDate}
-      disabled={disabled}
-      disabledDate={restricted ? (date) => date.day() === 0 || date.day() === 6 : undefined}
-      open={open}
-      onOpenChange={setOpen}
-      onChange={setValue}
-    />
-    <p role="status" className="result">{value ? '已选 ' + value.format('YYYY-MM-DD') : restricted ? '周六、周日不可选' : ''}</p>
-  </>;
-}
-
-window.HISLiveDemo = (container, _id, settings) => {
-  const root = createRoot(container);
-  root.render(<LiveDate {...settings} />);
-  return () => root.unmount();
-};
 
 window.HISLiveButtonExamples = (container, samples) => {
   const hosts = Array.from(container.querySelectorAll('[data-button-sample]'));
