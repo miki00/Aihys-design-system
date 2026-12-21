@@ -45,3 +45,5 @@ export { Tabs } from './UI-PC/Components/导航组件/HysTabs/index.js';
 export type { TabsProps, TabsItem } from './UI-PC/Components/导航组件/HysTabs/index.js';
 export { Select } from './UI-PC/Components/数据录入/HysSelect/index.js';
 export type { SelectProps, SelectValue, SelectOption, SelectOptionGroup, SelectRef } from './UI-PC/Components/数据录入/HysSelect/index.js';
+
+export { Table, type TableProps } from './UI-PC/Components/数据展示/HysTable/index.js';

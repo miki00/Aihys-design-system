@@ -1,3 +1,4 @@
+import { tableExamples } from './UI-PC/Components/数据展示/HysTable/table-examples.js';
 import { tabsExamples } from './UI-PC/Components/导航组件/HysTabs/tabs-examples.js';
 
 import { dateExamples } from './UI-PC/Components/数据录入/HysDatePicker/date-examples.js';
@@ -40,6 +41,7 @@ const cascaderDepth = [
 
 export const galleryComponentExamples = {
   'date-picker': dateExamples,
+  table: tableExamples,
   dropdown: [
     { id: 'basic', title: '基础下拉菜单', examples: [{ items: dropdownItems, label: '更多操作' }] },
     { id: 'icon', title: '图标下拉菜单', examples: [{ items: dropdownItems, withIcon: true, label: '工作台操作' }] },

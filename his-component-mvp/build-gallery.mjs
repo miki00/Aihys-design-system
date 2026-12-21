@@ -6,6 +6,7 @@ const componentRoot = 'UI-PC/Components';
 const buttonRoot = componentRoot + '/通用组件/HysButton';
 const buttonStyle = buttonRoot + '/button.css';
 const switchRoot = componentRoot + '/数据录入/HysSwitch';
+const tableExamples = await read('UI-PC/Components/数据展示/HysTable/table-examples.js');
 const dateExamples = await read('UI-PC/Components/数据录入/HysDatePicker/date-examples.js');
 const tabsExamples = await read('UI-PC/Components/导航组件/HysTabs/tabs-examples.js');
 const inputRoot = componentRoot + '/数据录入/HysInput';
@@ -62,7 +63,7 @@ const script = 'const HIS_TOKENS = ' + literal(tokens) + ';\n' +
   'const HIS_INPUT_ASSETS = ' + literal(inputAssets) + ';\n' +
   'const HIS_LINK_ASSETS = ' + literal(linkAssets) + ';\n' +
   'const HIS_SELECT_ASSETS = ' + literal(selectAssets) + ';\n' +
-  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, tabsExamples, dateExamples, galleryExamples, inputExamples, linkModule, linkExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + inputGallery + '\n' + linkGallery + '\n' + selectGallery + '\n' + js;
+  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, tabsExamples, dateExamples, tableExamples, galleryExamples, inputExamples, linkModule, linkExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + inputGallery + '\n' + linkGallery + '\n' + selectGallery + '\n' + js;
 async function buildStandaloneExamples() {
   const { build } = await import('vite');
   const { fileURLToPath } = await import('node:url');
@@ -107,4 +108,6 @@ if (!react) {
   const preview = entry.replace('<script>\n', '<script>\nif (!location.hash) location.hash = "HysSelect/states";\n');
   await writeFile(new URL('HIS-Select-Preview.html', import.meta.url), preview);
   console.log('Built HIS-Select-Preview.html');
+  await writeFile(new URL('HIS-Table-Preview.html', import.meta.url), entry.replace('<script>\n', '<script>\nif (!location.hash) location.hash = \"HysTable/states\";\n'));
+  console.log('Built HIS-Table-Preview.html');
 }

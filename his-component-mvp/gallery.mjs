@@ -337,6 +337,7 @@ function mountOfflineSwitchExamples(container) {
 
 function galleryComponentCode(component, group) {
   if (component.id === 'date-picker') return dateExampleCode(group);
+  if (component.id === 'table') return tableExampleCode(group);
   const { examples } = group;
   const name = component.export;
   if (name === 'Tabs' && examples.some(({ addable }) => addable)) return tabsEditableCode;

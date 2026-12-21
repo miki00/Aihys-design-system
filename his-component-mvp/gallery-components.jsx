@@ -6,6 +6,7 @@ import { Pagination } from './UI-PC/Components/导航组件/HysPagination/index.
 import { Cascader } from './UI-PC/Components/数据录入/HysCascader/index.js';
 import { Tabs } from './UI-PC/Components/导航组件/HysTabs/index.js';
 import { DatePickerSample } from './UI-PC/Components/数据录入/HysDatePicker/date-gallery.jsx';
+import { TableSample } from './UI-PC/Components/数据展示/HysTable/table-gallery.jsx';
 import './styles.css';
 
 function DropdownSample({ label, items, withIcon, ...props }) {
@@ -48,7 +49,7 @@ function TabsSample({ items: initialItems, addable, defaultValue, ...props }) {
     onChange={setActive} onAdd={addTab} onRemove={removeTab} />;
 }
 
-const components = { dropdown: DropdownSample, pagination: Pagination, cascader: CascaderSample, tabs: TabsSample, 'date-picker': DatePickerSample };
+const components = { dropdown: DropdownSample, pagination: Pagination, cascader: CascaderSample, tabs: TabsSample, 'date-picker': DatePickerSample, table: TableSample };
 
 export function mountGalleryExamples(container, id, samples) {
   const hosts = Array.from(container.querySelectorAll('[data-gallery-sample]'));
@@ -56,7 +57,7 @@ export function mountGalleryExamples(container, id, samples) {
   const Component = components[id];
   root.render(hosts.map((host, index) => {
     const { sampleLabel, ...props } = samples[index];
-    if (id === 'date-picker') props.sampleLabel = sampleLabel;
+    if (id === 'date-picker' || id === 'table') props.sampleLabel = sampleLabel;
     return createPortal(<Component {...props} />, host, String(index));
   }));
   return () => root.unmount();

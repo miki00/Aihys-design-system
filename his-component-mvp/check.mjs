@@ -17,7 +17,7 @@ const switchRoot = componentRoot + '/数据录入/HysSwitch';
 test('catalog entries have code exports, Figma evidence, rules and unique state IDs', () => {
   const roots = [buttonRoot, switchRoot, ...[
     '导航组件/HysDropdown', '导航组件/HysPagination', '数据录入/HysCascader', '数据录入/HysSelect',
-    '数据录入/HysInput', '通用组件/HysLink', '导航组件/HysTabs',
+    '数据录入/HysInput', '通用组件/HysLink', '导航组件/HysTabs', '数据展示/HysTable',
   ].map((path) => componentRoot + '/' + path)];
   const modules = read('components.js') + roots.map((root) => read(root + '/index.js')).join('\n');
   const types = read('components.d.ts') + roots.map((root) => read(root + '/index.d.ts')).join('\n');
