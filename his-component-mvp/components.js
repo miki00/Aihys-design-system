@@ -157,3 +157,4 @@ export { Tabs } from './UI-PC/Components/导航组件/HysTabs/index.js';
 export { Select } from './UI-PC/Components/数据录入/HysSelect/index.js';
 
 export { Table } from './UI-PC/Components/数据展示/HysTable/index.js';
+export { Collapse } from './UI-PC/Components/交互反馈/HysCollapse/index.jsx';

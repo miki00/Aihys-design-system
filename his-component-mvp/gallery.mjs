@@ -338,6 +338,17 @@ function mountOfflineSwitchExamples(container) {
 function galleryComponentCode(component, group) {
   if (component.id === 'date-picker') return dateExampleCode(group);
   if (component.id === 'table') return tableExampleCode(group);
+  if (component.id === 'collapse') {
+    const sample = group.examples[0];
+    const items = sample.selector === 'count' ? sample.items.slice(0, 2) : sample.items;
+    const lines = ['<Collapse', '  items={' + JSON.stringify(items, null, 2).replace(/\n/g, '\n  ') + '}'];
+    for (const key of ['placement', 'borderless', 'accordion', 'disabled']) {
+      if (sample[key] !== undefined) lines.push('  ' + key + (typeof sample[key] === 'boolean' ? (sample[key] ? '' : '={false}') : '=' + JSON.stringify(sample[key])));
+    }
+    lines.push('/>');
+    return "import { Collapse } from '@aihys/his-ui';\nimport '@aihys/his-ui/styles.css';\n\n" +
+      'export function Example() {\n  return (\n    ' + lines.join('\n    ') + '\n  );\n}';
+  }
   const { examples } = group;
   const name = component.export;
   if (name === 'Tabs' && examples.some(({ addable }) => addable)) return tabsEditableCode;
@@ -364,8 +375,8 @@ function galleryComponentCode(component, group) {
 function renderGalleryComponentExamples(component) {
   return exampleGroups[component.id].map((group) => {
     const anchor = component.id + '-example-' + group.id;
-    const hosts = group.examples.map(({ sampleLabel }) => '<div class="gallery-component-sample">' +
-      (sampleLabel ? '<span class="gallery-sample-label">' + escapeHtml(sampleLabel) + '</span>' : '') +
+    const hosts = group.examples.map(({ sampleLabel, selector }) => '<div class="gallery-component-sample">' +
+      (sampleLabel && !selector ? '<span class="gallery-sample-label">' + escapeHtml(sampleLabel) + '</span>' : '') +
       '<div data-gallery-sample></div></div>').join('');
     return '<section class="section button-example" aria-labelledby="' + anchor + '">' +
       '<h2 id="' + anchor + '" tabindex="-1">' + escapeHtml(group.title) + '</h2>' +
@@ -543,9 +554,18 @@ function route(event) {
 const sidebar = $('#gallery-sidebar');
 const sidebarToggle = $('#sidebar-toggle');
 const search = $('#search');
+const searchClear = $('#search-clear');
+const searchShortcut = $('#search-shortcut');
+
+function updateSearch() {
+  const hasValue = search.value.length > 0;
+  searchClear.hidden = !hasValue;
+  searchShortcut.hidden = hasValue;
+  renderNavigation();
+}
 
 function setSidebarExpanded(expanded) {
-  const label = expanded ? '收起组件目录' : '展开组件目录';
+  const label = expanded ? '隐藏左侧导航' : '显示左侧导航';
   sidebar.hidden = !expanded;
   $('.layout').dataset.sidebarCollapsed = String(!expanded);
   sidebarToggle.setAttribute('aria-expanded', String(expanded));
@@ -554,7 +574,12 @@ function setSidebarExpanded(expanded) {
 }
 
 sidebarToggle.addEventListener('click', () => setSidebarExpanded(sidebar.hidden));
-search.addEventListener('input', renderNavigation);
+search.addEventListener('input', updateSearch);
+searchClear.addEventListener('click', () => {
+  search.value = '';
+  updateSearch();
+  search.focus();
+});
 document.addEventListener('keydown', (event) => {
   if (event.key === '/' && !event.metaKey && !event.ctrlKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) {
     event.preventDefault();

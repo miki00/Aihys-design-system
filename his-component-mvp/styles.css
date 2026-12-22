@@ -1,3 +1,4 @@
+@import "./UI-PC/Components/交互反馈/HysCollapse/collapse.css";
 @import "./UI-PC/Components/数据展示/HysTable/table.css";
 @import "tdesign-react/es/style/index.css";
 @import "./UI-PC/Components/数据录入/HysDatePicker/date-panel.css";

@@ -1207,6 +1207,45 @@
       ]
     },
     {
+      "id": "collapse",
+      "export": "Collapse",
+      "implementation": "UI-PC/Components/交互反馈/HysCollapse/index.jsx",
+      "types": "UI-PC/Components/交互反馈/HysCollapse/index.d.ts",
+      "styles": "UI-PC/Components/交互反馈/HysCollapse/collapse.css",
+      "name": "折叠面板",
+      "group": "交互反馈",
+      "directoryName": "HysCollapse",
+      "summary": "按需展开病历摘要、就诊详情等分组信息，在同一页面内控制信息密度。",
+      "figmaNode": "27782:86747",
+      "scope": "浅色 · 2 / 4 / 6 / 8 个面板 · 左 / 右 / 无展开图标 · 有边框 / 无边框",
+      "designMatrix": "UI-PC/Components/交互反馈/HysCollapse/collapse-design.js",
+      "states": [
+        { "id": "default", "label": "收起", "node": "27782:86747", "description": "面板标题保持可见，激活后展开对应内容。" },
+        { "id": "expanded", "label": "展开", "node": "27782:86747", "description": "展示面板内容，图标按配置方向与展开状态旋转。" },
+        { "id": "disabled", "label": "禁用", "node": "27782:86747", "description": "禁用面板不响应鼠标或键盘操作。" },
+        { "id": "focus", "label": "键盘聚焦", "source": "browser", "description": "Tab 聚焦标题按钮时显示浏览器实现的焦点环。" }
+      ],
+      "rules": [
+        ["信息分组", "将相关内容放在同一面板中，例如患者基本资料、诊断、医嘱与缴费详情。标题准确说明内容，不将无关字段混在一个面板内。"],
+        ["默认展开", "优先展开最常用或当前任务必需的信息；低频详情可默认收起。重要告警不能只藏在折叠内容中。"],
+        ["单开与多开", "内容互斥时使用 accordion，同一时刻只保留一个展开项；需要并列比较时使用独立多开面板。"],
+        ["展开图标", "展开图标靠左或靠右时保持标题对齐一致。无图标时仍需给标题区域明确的交互提示与可访问状态。"],
+        ["边框样式", "需要区分独立内容区时使用边框；同一容器中已有分组层级时可选无边框，避免重复描边。"],
+        ["内容与状态", "标题提供可见名称；禁用项保留标题并说明不可用原因。使用按钮语义、aria-expanded 和 aria-controls 表达展开关系。"]
+      ],
+      "props": [
+        ["items", "CollapseItem[]", "必填", "面板数组；每项需提供唯一 value、title 和 content，可选 disabled 与 defaultExpanded。"],
+        ["value / defaultValue", "string | string[]", "—", "受控展开项标识或非受控初始展开项。"],
+        ["accordion", "boolean", "false", "单开模式；开启后同一时刻最多展开一项。"],
+        ["placement", "'left' | 'right' | 'none'", "'right'", "展开指示图标放在标题左侧、右侧或隐藏。"],
+        ["borderless", "boolean", "false", "移除面板外边框，保留面板之间的内容层级。"],
+        ["onChange", "(value: string | string[]) => void", "—", "展开状态改变时返回当前展开项。"],
+        ["disabled", "boolean", "false", "禁用整个折叠面板。单项可在 item 上单独设置。"],
+        ["id / aria-label", "string", "自动生成 / 折叠面板", "设置容器标识和分组可访问名称。"],
+        ["className / style", "string / CSSProperties", "—", "透传容器样式类名与内联样式。"]
+      ]
+    },
+    {
       "id": "table",
       "directoryName": "HysTable",
       "export": "Table",

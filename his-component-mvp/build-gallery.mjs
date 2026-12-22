@@ -6,6 +6,10 @@ const componentRoot = 'UI-PC/Components';
 const buttonRoot = componentRoot + '/通用组件/HysButton';
 const buttonStyle = buttonRoot + '/button.css';
 const switchRoot = componentRoot + '/数据录入/HysSwitch';
+const collapseRoot = componentRoot + '/交互反馈/HysCollapse';
+const [collapseCSS, collapseModule, collapseExamples] = await Promise.all([
+  collapseRoot + '/collapse.css', collapseRoot + '/collapse-design.js', collapseRoot + '/collapse-examples.js',
+].map(read));
 const tableExamples = await read('UI-PC/Components/数据展示/HysTable/table-examples.js');
 const dateExamples = await read('UI-PC/Components/数据录入/HysDatePicker/date-examples.js');
 const tabsExamples = await read('UI-PC/Components/导航组件/HysTabs/tabs-examples.js');
@@ -63,7 +67,7 @@ const script = 'const HIS_TOKENS = ' + literal(tokens) + ';\n' +
   'const HIS_INPUT_ASSETS = ' + literal(inputAssets) + ';\n' +
   'const HIS_LINK_ASSETS = ' + literal(linkAssets) + ';\n' +
   'const HIS_SELECT_ASSETS = ' + literal(selectAssets) + ';\n' +
-  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, tabsExamples, dateExamples, tableExamples, galleryExamples, inputExamples, linkModule, linkExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + inputGallery + '\n' + linkGallery + '\n' + selectGallery + '\n' + js;
+  'const tokens = HIS_TOKENS;\n' + [buttonModule, buttonExamples, switchExamples, tabsExamples, dateExamples, tableExamples, collapseModule, collapseExamples, galleryExamples, inputExamples, linkModule, linkExamples, selectModule, selectExamples].map(inlineModule).join('\n') + '\n' + inputGallery + '\n' + linkGallery + '\n' + selectGallery + '\n' + js;
 async function buildStandaloneExamples() {
   const { build } = await import('vite');
   const { fileURLToPath } = await import('node:url');
@@ -97,7 +101,7 @@ const entry = template
   .replace('<!-- package version -->', () => 'v' + version)
   .replace('src="./aihys-logo.png"', () => logo ? 'src="data:image/png;base64,' + logo.toString('base64') + '"' : 'src="./aihys-logo.png"')
   .replace('<!-- styles -->', () => '<style>:root{' + tokenCSS + '}\n' +
-    componentCSS.replace(/^@import [^\n]+\n/gm, '') + '\n' + buttonCSS + '\n' + inputCSS + '\n' + linkCSS + '\n' + selectCSS + '\n' + embeddedSwitchCSS + '\n' + (standalone?.style ?? '') + '\n' + css + '</style>')
+    componentCSS.replace(/^@import [^\n]+\n/gm, '') + '\n' + buttonCSS + '\n' + inputCSS + '\n' + linkCSS + '\n' + selectCSS + '\n' + embeddedSwitchCSS + '\n' + collapseCSS.replace(/^@import [^\n]+\n/gm, '') + '\n' + (standalone?.style ?? '') + '\n' + css + '</style>')
   .replace('<!-- scripts -->', () => '<script>\n' + script + '\n</script>' +
     (react ? '\n<script type="module" src="./live.jsx"></script>' : '\n<script>\n' + standalone.script + '\n' + standalone.start + '\n</script>'));
 const target = react ? 'index.html' : 'HIS-Gallery.html';
@@ -110,4 +114,6 @@ if (!react) {
   console.log('Built HIS-Select-Preview.html');
   await writeFile(new URL('HIS-Table-Preview.html', import.meta.url), entry.replace('<script>\n', '<script>\nif (!location.hash) location.hash = \"HysTable/states\";\n'));
   console.log('Built HIS-Table-Preview.html');
+  await writeFile(new URL('HIS-Collapse-Preview.html', import.meta.url), entry.replace('<script>\n', '<script>\nif (!location.hash) location.hash = "HysCollapse/states";\n'));
+  console.log('Built HIS-Collapse-Preview.html');
 }

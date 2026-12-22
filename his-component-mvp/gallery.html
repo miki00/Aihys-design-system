@@ -11,13 +11,13 @@
   <header class="topbar">
     <div class="top-start">
       <a class="identity" href="#start"><img class="logo" src="./aihys-logo.png" alt="" width="34" height="34"><span>AiHYS DESIGN</span></a>
-      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="gallery-sidebar" aria-expanded="true" aria-label="收起组件目录" title="收起组件目录"><span aria-hidden="true"></span></button>
+      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="gallery-sidebar" aria-expanded="true" aria-label="隐藏左侧导航" title="隐藏左侧导航"><span class="sidebar-toggle-icon" aria-hidden="true"></span></button>
     </div>
     <div class="top-actions"><span class="version"><!-- package version --></span><a href="https://github.com/miki00/Aihys-design-system" target="_blank" rel="noreferrer">GitHub ↗</a></div>
   </header>
   <div class="layout">
     <aside id="gallery-sidebar" class="sidebar">
-      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索组件" aria-label="搜索组件"><kbd>/</kbd></label>
+      <div class="search" role="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="搜索组件" aria-label="搜索组件"><button id="search-clear" class="search-clear" type="button" aria-label="清除搜索" title="清除搜索" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.54 5.4L12 10.94l3.54-3.54 1.06 1.06L13.06 12l3.54 3.54-1.06 1.06L12 13.06 8.46 16.6 7.4 15.54 10.94 12 7.4 8.46 8.46 7.4Z"/></svg></button><kbd id="search-shortcut">/</kbd></div>
       <nav id="navigation" aria-label="组件导航"></nav>
     </aside>
     <main id="content"></main>

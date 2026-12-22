@@ -13,13 +13,14 @@ const registry = json('package.json');
 const componentRoot = 'UI-PC/Components';
 const buttonRoot = componentRoot + '/通用组件/HysButton';
 const switchRoot = componentRoot + '/数据录入/HysSwitch';
+const collapseRoot = componentRoot + '/交互反馈/HysCollapse';
 
 test('catalog entries have code exports, Figma evidence, rules and unique state IDs', () => {
   const roots = [buttonRoot, switchRoot, ...[
     '导航组件/HysDropdown', '导航组件/HysPagination', '数据录入/HysCascader', '数据录入/HysSelect',
-    '数据录入/HysInput', '通用组件/HysLink', '导航组件/HysTabs', '数据展示/HysTable',
+    '数据录入/HysInput', '通用组件/HysLink', '导航组件/HysTabs', '数据展示/HysTable', '交互反馈/HysCollapse',
   ].map((path) => componentRoot + '/' + path)];
-  const modules = read('components.js') + roots.map((root) => read(root + '/index.js')).join('\n');
+  const modules = read('components.js') + roots.map((root) => read(root + (root === collapseRoot ? '/index.jsx' : '/index.js'))).join('\n');
   const types = read('components.d.ts') + roots.map((root) => read(root + '/index.d.ts')).join('\n');
   assert.equal(catalog.package, registry.name);
   assert.equal(catalog.components.length, new Set(catalog.components.map(({ id }) => id)).size);
@@ -154,15 +155,15 @@ test('the directory matches disk and the gallery opens documented and empty entr
     querySelector(selector) {
       if (!nodes.has(selector)) {
         nodes.set(selector, {
-          value: '', hidden: false, dataset: {}, attributes: new Map(),
-          addEventListener(event, handler) { searchListeners.set(event, handler); },
+          value: '', hidden: false, dataset: {}, attributes: new Map(), eventListeners: new Map(),
+          addEventListener(event, handler) { this.eventListeners.set(event, handler); },
           querySelector(child) {
             if (child === '[data-button-demo-load]') return loadingButton;
             return document.querySelector(child);
           },
           setAttribute(name, value) { this.attributes.set(name, value); },
           removeAttribute(name) { this.attributes.delete(name); },
-          removeEventListener(event) { searchListeners.delete(event); },
+          removeEventListener(event) { this.eventListeners.delete(event); },
           getBoundingClientRect() { return { top: sectionPositions.get(selector) ?? 500, bottom: 68 }; },
           scrollIntoView() { scrolledTo = selector; },
           focus() { this.focused = true; },
@@ -182,13 +183,13 @@ test('the directory matches disk and the gallery opens documented and empty entr
   const content = nodes.get('#content');
   const sidebar = nodes.get('#gallery-sidebar');
   const toggle = nodes.get('#sidebar-toggle');
-  const toggleSidebar = searchListeners.get('click');
+  const toggleSidebar = toggle.eventListeners.get('click');
   assert.equal(sidebar.hidden, false);
   toggleSidebar();
   assert.equal(sidebar.hidden, true);
   assert.equal(nodes.get('.layout').dataset.sidebarCollapsed, 'true');
   assert.equal(toggle.attributes.get('aria-expanded'), 'false');
-  assert.equal(toggle.attributes.get('aria-label'), '展开组件目录');
+  assert.equal(toggle.attributes.get('aria-label'), '显示左侧导航');
   toggleSidebar();
   assert.equal(sidebar.hidden, false);
   assert.equal(nodes.get('.layout').dataset.sidebarCollapsed, 'false');
@@ -211,13 +212,21 @@ test('the directory matches disk and the gallery opens documented and empty entr
   assert.match(content.innerHTML, /<h1>ButtonGroup 按钮组<\/h1>.*组件内容待补充/);
   for (const query of ['BarChart', '柱状图', 'HysBarChart']) {
     nodes.get('#search').value = query;
-    searchListeners.get('input')();
+    nodes.get('#search').eventListeners.get('input')();
     assert.match(navigation.innerHTML, /<div class="nav-category" role="group" aria-label="交互反馈">.*href="#HysBarChart">BarChart 柱状图/);
     assert.doesNotMatch(navigation.innerHTML, /href="#HysButton/);
   }
+  assert.equal(nodes.get('#search-clear').hidden, false);
+  assert.equal(nodes.get('#search-shortcut').hidden, true);
+  nodes.get('#search-clear').eventListeners.get('click')();
+  assert.equal(nodes.get('#search').value, '');
+  assert.equal(nodes.get('#search').focused, true);
+  assert.equal(nodes.get('#search-clear').hidden, true);
+  assert.equal(nodes.get('#search-shortcut').hidden, false);
+  assert.match(navigation.innerHTML, /href="#HysButton/);
   for (const name of hiddenComponents) {
     nodes.get('#search').value = componentNames[name];
-    searchListeners.get('input')();
+    nodes.get('#search').eventListeners.get('input')();
     assert.match(navigation.innerHTML, /没有匹配的组件/);
   }
   for (const route of ['#HysButton/code', '#button/code', '#HysDatePicker/code', '#date-picker/code']) {
