@@ -13,7 +13,11 @@ permissions:
 jobs:
   build-and-pack:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ['16.13.1', '18.3.1']
     defaults:
       run:
         working-directory: his-component-mvp
@@ -31,17 +35,18 @@ jobs:
           consumer="$(mktemp -d)"
           cd "$consumer"
           npm init -y > /dev/null
-          npm install --no-audit --no-fund "$archive" react@18.3.1 react-dom@18.3.1 tdesign-react@1.19.0 antd@4.17.4 dayjs@1.11.21
+          npm install --no-audit --no-fund "$archive" react@${{ matrix.react }} react-dom@${{ matrix.react }} react-is@${{ matrix.react }} tdesign-react@1.19.0 antd@4.17.4 dayjs@1.11.21
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import { createElement as h } from 'react';
-          import { renderToStaticMarkup } from 'react-dom/server';
           import * as components from '@aihys/his-ui';
+          import { isValidElementType } from 'react-is';
           import { createRequire } from 'node:module';
           const require = createRequire(import.meta.url);
+          const { renderToStaticMarkup } = require('react-dom/server');
           const { Button: LegacyButton } = require('antd');
           const expected = ['Button', 'DatePicker', 'Switch', 'Dropdown', 'Tabs', 'Pagination', 'Cascader', 'Input', 'InputGroup', 'Textarea', 'Link', 'Select', 'Table', 'Collapse'];
-          for (const name of expected) assert.equal(typeof components[name], 'function', name + ' export');
+          for (const name of expected) assert.ok(isValidElementType(components[name]), name + ' export');
           const { Button, DatePicker, Switch, Dropdown, Tabs, Pagination, Cascader, Input, InputGroup, Textarea, Link, Select, Table, Collapse } = components;
           const markup = renderToStaticMarkup(h('div', null,
             h(LegacyButton, null, '原有按钮'),
@@ -74,13 +79,23 @@ jobs:
           assert.match(markup, /展开详情/);
           assert.match(markup, /aria-expanded="true"/);
           NODE
+      - name: Exercise installed component in Chromium
+        run: |
+          archive="$PWD/aihys-his-ui-$(node -p 'require("./package.json").version').tgz"
+          consumer="$(mktemp -d)"
+          cp browser-compat.html browser-compat.js browser-compat.spec.cjs playwright.compat.config.cjs "$consumer/"
+          cd "$consumer"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$archive" react@${{ matrix.react }} react-dom@${{ matrix.react }} tdesign-react@1.19.0 dayjs@1.11.21 vite@6.4.2 @playwright/test@1.51.1
+          npx playwright install --with-deps chromium
+          npx playwright test --config=playwright.compat.config.cjs --reporter=line
       - uses: actions/upload-artifact@v4
         with:
-          name: aihys-his-ui-tdesign
+          name: aihys-his-ui-tdesign-react-${{ matrix.react }}
           path: his-component-mvp/aihys-his-ui-*.tgz
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: his-react-gallery
+          name: his-react-gallery-react-${{ matrix.react }}
           path: his-component-mvp/dist/
           if-no-files-found: error
