@@ -1,6 +1,6 @@
 # HIS 组件展厅 MVP
 
-TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个组件入口。HysButton、HysDatePicker、HysSwitch、HysDropdown、HysPagination、HysCascader、HysInput、HysLink、HysSelect 和 HysTabs 可查看状态、使用条件、Figma 来源、React 示例、API 和设计变量，其余入口等待补充。
+TDesign React 试点版本 **0.2.1-tdesign.0**。`UI-PC / Components` 下有 7 个分类、86 个规划入口，其中 12 组已实现组件并接入展厅：Button、DatePicker、Switch、Dropdown、Tabs、Pagination、Cascader、Input、Link、Select、Table、Collapse；其余 74 个入口等待补充。`npm run check` 会校验目录总数、组件导出和 README 清单的一致性。
 
 ## 打开和验收
 
@@ -11,20 +11,37 @@ TDesign React 试点版本 **0.2.0-tdesign.0**。`UI-PC / Components` 下有 7 �
 | 共享部署 | 执行 `npm run build` | 将 `dist/` 交给有访问控制的静态站点。部署到子路径时可用 `npm run build -- --base=./` |
 | 重新生成离线版 | 执行 `npm run gallery:offline` | 生成可直接双击的 `HIS-Gallery.html`，无联网依赖 |
 
-本地开发使用 Node.js 20+。展厅开发使用 React 18.3.1、TDesign React 1.19.0 和 Day.js 1.11.21。离线页面与 React 展厅使用同一份状态清单和主题数据。React 展厅直接使用包中封装组件和正式样式。HIS 主题应用于组件和日期弹层。日期格式、星期顺序、尺寸和交互按 Figma 与展厅规范验收。
+本地开发使用 Node.js 20+。展厅开发使用 React 18.3.1、TDesign React 1.19.0 和 Day.js 1.11.21。`0.2.1-tdesign.0` 修复 Collapse 的标准 `.js` ESM 入口、样式集中导入与 React 16.13.1 兼容，不修改视觉规范及对外 API。离线页面与 React 展厅使用同一份状态清单和主题数据。React 展厅直接使用包中封装组件和正式样式。HIS 主题应用于组件和日期弹层。日期格式、星期顺序、尺寸和交互按 Figma 与展厅规范验收。
+
+## 已实现组件清单
+
+| 组件组 | 导出 | 主要用途 |
+| --- | --- | --- |
+| Button | `Button` | 操作触发 |
+| DatePicker | `DatePicker` | 日期录入 |
+| Switch | `Switch` | 二元开关 |
+| Dropdown | `Dropdown` | 操作菜单 |
+| Tabs | `Tabs` | 关联内容切换 |
+| Pagination | `Pagination` | 列表分页 |
+| Cascader | `Cascader` | 层级数据选择 |
+| Input | `Input`、`InputGroup`、`Textarea` | 文本录入 |
+| Link | `Link` | 页面或资源导航 |
+| Select | `Select` | 单选、多选及搜索 |
+| Table | `Table` | 结构化业务列表 |
+| Collapse | `Collapse` | 详情分组展开收起 |
 
 ## 研发安装
 
 已有安装包时，在业务项目执行以下命令。React、React DOM、TDesign React 和 Day.js 以 peer dependency 的方式接入。业务项目复用已有的 React 版本，并使用试点锁定的 TDesign React 1.19.0。
 
 ```sh
-npm install ./aihys-his-ui-0.2.0-tdesign.0.tgz tdesign-react@1.19.0
+npm install ./aihys-his-ui-0.2.1-tdesign.0.tgz tdesign-react@1.19.0
 ```
 
 团队成员也可下载仓库源码，进入 `his-component-mvp/`，运行 `npm pack` 生成同名安装包。包保留为私有。在 HIS 测试分支将新组件与原有 Ant Design 4.17 控件同屏测试，并执行该项目原有的生产构建。
 
 ```tsx
-import { Button, DatePicker } from '@aihys/his-ui';
+import { Button, Collapse, DatePicker, Table } from '@aihys/his-ui';
 import '@aihys/his-ui/styles.css';
 
 export function AppointmentFilters() {
@@ -89,6 +106,26 @@ export function AppointmentFilters() {
 ## HysDatePicker 日期选择器
 
 展厅包含单日期、年／月／周、日期时间、区间、多日期、禁用、三档尺寸与中英文示例。包入口的 `DatePicker` 接收 Dayjs 单日期值，其他类型示范 TDesign React 的对应模式。
+
+## 已实现组件
+
+当前共 12 组：Button、DatePicker、Switch、Dropdown、Tabs、Pagination、Cascader、Input、Link、Select、Table、Collapse。组件数量以 `catalog.json` 为准，86 个规划入口按 `directory.json` 的目录清单统计。
+
+## HysTable 表格
+
+`Table` 适用于就诊、检验、医嘱和费用等结构化数据，支持固定列、行选择、排序、筛选、展开、加载和空状态。服务端分页、筛选与排序由业务层根据回调请求数据。
+
+```tsx
+<Table columns={columns} data={rows} rowKey="id" />
+```
+
+## HysCollapse 折叠面板
+
+`Collapse` 用于分组展示患者摘要、诊断、医嘱和费用详情，支持单开/多开、默认展开、受控状态、禁用、图标位置和无边框。重要告警不应仅放在默认收起的面板内。
+
+```tsx
+<Collapse accordion items={[{ value: 'summary', title: '就诊摘要', content: '演示内容' }]} />
+```
 
 ## HysTabs 选项卡
 

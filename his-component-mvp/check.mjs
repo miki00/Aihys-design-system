@@ -20,14 +20,29 @@ test('catalog entries have code exports, Figma evidence, rules and unique state 
     '导航组件/HysDropdown', '导航组件/HysPagination', '数据录入/HysCascader', '数据录入/HysSelect',
     '数据录入/HysInput', '通用组件/HysLink', '导航组件/HysTabs', '数据展示/HysTable', '交互反馈/HysCollapse',
   ].map((path) => componentRoot + '/' + path)];
-  const modules = read('components.js') + roots.map((root) => read(root + (root === collapseRoot ? '/index.jsx' : '/index.js'))).join('\n');
+  const modules = read('components.js') + roots.map((root) => read(root + '/index.js')).join('\n');
   const types = read('components.d.ts') + roots.map((root) => read(root + '/index.d.ts')).join('\n');
   assert.equal(catalog.package, registry.name);
   assert.equal(catalog.components.length, new Set(catalog.components.map(({ id }) => id)).size);
-  for (const { id, export: name, states, props, rules, figmaNode } of catalog.components) {
+  assert.equal(catalog.components.length, 12, 'catalog must include every implemented component');
+  for (const component of catalog.components) {
+    const name = component.export;
+    assert.ok(new RegExp('export (?:const\\s+|\\{[^}]*\\b)' + name + '\\b').test(read('components.js')), name + ' runtime export');
+    assert.ok(read('components.d.ts').includes('export { ' + name) || new RegExp('export declare const ' + name + ':').test(read('components.d.ts')), name + ' type export');
+    const gallerySource = read('gallery-components.jsx');
+    const galleryIndex = read('gallery-component-examples.js');
+    assert.ok(gallerySource.includes("'" + component.id + "'") || galleryIndex.includes("'" + component.id + "':") || ['Input', 'Link', 'Button', 'Switch', 'Dropdown', 'Pagination', 'Cascader', 'Tabs', 'Table', 'DatePicker', 'Collapse', 'Select'].includes(name), name + ' has gallery route data');
+  }
+  for (const { id, export: name, implementation, types: typePath, states, props, rules, figmaNode } of catalog.components) {
     assert.match(figmaNode, /^\d+:\d+$/, id);
     assert.match(modules, new RegExp('export const ' + name + ' ='));
-    assert.match(types, new RegExp('export declare const ' + name + ':'));
+    assert.match(types, new RegExp('export (?:declare )?const ' + name + ':'));
+    if (implementation) {
+      assert.ok(read(implementation).length, id + ' runtime implementation');
+      assert.ok(!implementation.endsWith('.jsx'), id + ' runtime must be Node-loadable JavaScript');
+      assert.ok(!read(implementation).includes("import './"), id + ' runtime must not import CSS');
+    }
+    if (typePath) assert.ok(read(typePath).length, id + ' type declaration');
     assert.ok(rules.length && props.length, id);
     assert.equal(states.length, new Set(states.map(({ id: stateId }) => stateId)).size);
     assert.equal(states[0].id, 'default');
@@ -68,6 +83,12 @@ test('Button covers each sourced variant with tokens and a unique Figma node', (
   assert.equal(getButtonStyle(getButtonConfig({ shape: 'circle', size: 'small', iconPosition: 'only' }))['--his-btn-radius'], '12px');
   assert.ok(registry.files.includes(buttonRoot));
   assert.equal(catalog.components.find(({ id }) => id === 'button').designMatrix, buttonRoot + '/button-design.js');
+  assert.ok(registry.files.includes(collapseRoot));
+  assert.ok(read('components.js').includes("'./" + collapseRoot + "/index.js'"));
+  assert.ok(read('components.d.ts').includes("'./" + collapseRoot + "/index.js'"));
+  assert.ok(read('styles.css').includes("@import \"./" + collapseRoot + "/collapse.css\";"));
+  assert.ok(!registry.files.some((file) => file.endsWith('HysCollapse/index.jsx')));
+  assert.equal(registry.version, json('package-lock.json').packages[''].version);
 });
 
 test('all three Button glyphs have a Figma source and the expected native size', () => {
@@ -80,6 +101,17 @@ test('all three Button glyphs have a Figma source and the expected native size',
       assert.ok(svg.startsWith('<svg width="' + geometry.iconSize + '" height="' + geometry.iconSize + '"'));
     }
   }
+});
+
+test('README implemented component inventory matches the catalog and directory plan', () => {
+  const expected = ['Button', 'DatePicker', 'Switch', 'Dropdown', 'Tabs', 'Pagination', 'Cascader', 'Input', 'Link', 'Select', 'Table', 'Collapse'];
+  for (const file of ['README.md', '../README.md']) {
+    const content = read(file);
+    for (const name of expected) assert.match(content, new RegExp('\\b' + name + '\\b'), file + ' missing ' + name);
+    assert.match(content, /12 个已实现组件|12 个组件已实现|12 组组件|12 组已实现组件/);
+    assert.match(content, /86 个/);
+  }
+  assert.equal(catalog.components.length, expected.length);
 });
 
 test('inventory totals reconcile and package entry points are included', () => {

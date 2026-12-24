@@ -25,7 +25,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run gallery:offline && npm run check && npm run build -- --base=./
       - run: npm pack
-      - name: Verify installation in a fresh React project
+      - name: Verify installation and all component exports in a fresh React project
         run: |
           archive="$PWD/aihys-his-ui-$(node -p 'require("./package.json").version').tgz"
           consumer="$(mktemp -d)"
@@ -36,16 +36,30 @@ jobs:
           import assert from 'node:assert/strict';
           import { createElement as h } from 'react';
           import { renderToStaticMarkup } from 'react-dom/server';
-          import { Button, DatePicker } from '@aihys/his-ui';
+          import * as components from '@aihys/his-ui';
           import { createRequire } from 'node:module';
           const require = createRequire(import.meta.url);
           const { Button: LegacyButton } = require('antd');
+          const expected = ['Button', 'DatePicker', 'Switch', 'Dropdown', 'Tabs', 'Pagination', 'Cascader', 'Input', 'InputGroup', 'Textarea', 'Link', 'Select', 'Table', 'Collapse'];
+          for (const name of expected) assert.equal(typeof components[name], 'function', name + ' export');
+          const { Button, DatePicker, Switch, Dropdown, Tabs, Pagination, Cascader, Input, InputGroup, Textarea, Link, Select, Table, Collapse } = components;
           const markup = renderToStaticMarkup(h('div', null,
             h(LegacyButton, null, '原有按钮'),
             h(Button, { disabled: true }, '保存'),
             h(Button, { loading: true, htmlType: 'submit' }, '提交中'),
             h(DatePicker, { 'aria-label': '就诊日期' }),
             h(DatePicker, { locale: 'en-US', 'aria-label': 'Appointment date' }),
+            h(Switch, { 'aria-label': '启用' }),
+            h(Dropdown, { items: [{ value: 'view', label: '查看' }] }, '操作'),
+            h(Tabs, { items: [{ value: 'one', label: '一', content: '内容' }] }),
+            h(Pagination, { total: 10 }),
+            h(Cascader, { options: [{ value: 'clinic', label: '门诊' }] }),
+            h(Input, { placeholder: '姓名' }), h(InputGroup, null, h(Input, null)), h(Textarea, null),
+            h(Link, { href: '/visit' }, '查看就诊'),
+            h(Select, { options: [{ value: 'clinic', label: '门诊' }] }),
+            h(Table, { columns: [{ colKey: 'name', title: '姓名' }], data: [{ name: '演示' }], rowKey: 'name' }),
+            h(Collapse, { items: [{ value: 'summary', title: '就诊摘要', content: '患者详情' }] }),
+            h(Collapse, { accordion: true, defaultValue: 'summary', items: [{ value: 'summary', title: '默认展开', content: '展开详情', defaultExpanded: true }] }),
           ));
           assert.match(markup, /disabled=""/);
           assert.match(markup, /class="ant-btn[^"]*"/);
@@ -54,6 +68,11 @@ jobs:
           assert.match(markup, /保存/);
           assert.match(markup, /请选择日期/);
           assert.match(markup, /Select date/);
+          assert.match(markup, /his-collapse/);
+          assert.match(markup, /患者详情/);
+          assert.match(markup, /默认展开/);
+          assert.match(markup, /展开详情/);
+          assert.match(markup, /aria-expanded="true"/);
           NODE
       - uses: actions/upload-artifact@v4
         with:

@@ -8,7 +8,7 @@
 
 AiHYS Design System 以 Figma HIS 组件库为视觉依据，基于 TDesign React 封装组件，并通过统一展厅展示使用方式、交互状态、示例代码与 API。项目为设计、研发和验收提供共同的参考入口，也为 AI 辅助开发提供可读取的组件目录与来源信息。
 
-当前版本为 **`0.2.0-tdesign.0`**，处于 MVP 持续扩充阶段。组件目录包含 **7 个分类、86 个入口**，其中 **10 个组件已接入实现与展厅文档**。目录入口数量表示规划范围，其余组件仍待补充。
+当前版本为 **`0.2.1-tdesign.0`**，处于 MVP 持续扩充阶段。组件目录包含 **7 个分类、86 个规划入口**，其中 **12 个组件已实现并接入展厅文档**；其余 74 个入口仍待补充。
 
 ## 核心能力
 
@@ -42,8 +42,33 @@ AiHYS Design System 以 Figma HIS 组件库为视觉依据，基于 TDesign Reac
 | Input 输入框 | `Input`、`InputGroup`、`Textarea` | 基础输入、清空、密码显隐、分隔组合、多行文本、状态及三种尺寸 |
 | Link 链接 | `Link` | 五种主题、禁用、下划线、前后图标及三种尺寸 |
 | Select 选择器 | `Select` | 单选、多选、分组、搜索、清空、前置图标、禁用及三种尺寸，共 8 组展示 |
+| Table 表格 | `Table` | 固定列、选择、排序、筛选、展开、加载、空状态及自定义列；适用于就诊、检验、医嘱和费用等结构化列表 |
+| Collapse 折叠面板 | `Collapse` | 单开/多开、默认展开、受控状态、禁用、左右/无图标及无边框；适用于患者摘要、诊断、医嘱和费用详情分组 |
 
-具体属性和使用条件以展厅 API 与 `catalog.json` 为准。HIS 包的 `DatePicker` 用于单日录入，展厅使用 TDesign React 演示日期区间、日期时间等类型。
+> 已实现组件清单共 12 组；86 个规划入口由 7 个目录分类合计统计。自动检查会对照 `catalog.json` 与 README 清单，避免漏记组件。
+
+具体属性和使用条件以展厅 API 与 `catalog.json` 为准。HIS 包的 `DatePicker` 用于单日录入，展厅使用 TDesign React 演示日期区间、日期时间等类型。当前 12 组已实现组件及 README 清单由 `npm run check` 自动核对；86 个规划入口按 `directory.json` 中物理目录统计，不因实现状态改变口径。
+
+### Table 与 Collapse 接入
+
+```tsx
+import { Collapse, Table } from '@aihys/his-ui';
+import '@aihys/his-ui/styles.css';
+
+export function VisitDetails({ columns, rows }) {
+  return (
+    <>
+      <Collapse
+        accordion
+        items={[{ value: 'summary', title: '就诊摘要', content: '演示内容' }]}
+      />
+      <Table columns={columns} data={rows} rowKey="id" />
+    </>
+  );
+}
+```
+
+`Table` 面向结构化业务数据，支持分页配套、选择、排序、筛选、固定列与展开行。`Collapse` 适合把非首要的详细信息分组收纳；重要告警不应只放在默认收起的面板中。
 
 ## 快速开始
 
@@ -82,7 +107,7 @@ npm run dev
 
 ## 在业务项目中使用
 
-当前交付方式为源码和本地 `.tgz` 安装包。`package.json` 设置了 `private: true`，项目未提供 npm 公共发布流程。
+当前交付方式为源码和本地 `.tgz` 安装包。`package.json` 设置了 `private: true`，项目未提供 npm 公共发布流程。`0.2.1-tdesign.0` 修复 Collapse 的 Node.js ESM 入口和 React 16.13.1 兼容，并增强已实现组件、README 和消费项目的一致性验收；视觉样式和组件 Props 不变。
 
 在组件项目目录生成安装包：
 
@@ -90,10 +115,10 @@ npm run dev
 npm pack
 ```
 
-将生成的 `aihys-his-ui-0.2.0-tdesign.0.tgz` 复制到业务项目，再安装组件包与 peer dependencies：
+将生成的 `aihys-his-ui-0.2.1-tdesign.0.tgz` 复制到业务项目，再安装组件包与 peer dependencies：
 
 ```bash
-npm install ./aihys-his-ui-0.2.0-tdesign.0.tgz react@18.3.1 react-dom@18.3.1 tdesign-react@1.19.0 dayjs@1.11.21
+npm install ./aihys-his-ui-0.2.1-tdesign.0.tgz react@18.3.1 react-dom@18.3.1 tdesign-react@1.19.0 dayjs@1.11.21
 ```
 
 已有 React 应用应结合自身依赖管理方式接入。以下示例展示受控选择器和按钮的组合使用：

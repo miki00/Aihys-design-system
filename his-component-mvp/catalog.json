@@ -1209,7 +1209,7 @@
     {
       "id": "collapse",
       "export": "Collapse",
-      "implementation": "UI-PC/Components/交互反馈/HysCollapse/index.jsx",
+      "implementation": "UI-PC/Components/交互反馈/HysCollapse/index.js",
       "types": "UI-PC/Components/交互反馈/HysCollapse/index.d.ts",
       "styles": "UI-PC/Components/交互反馈/HysCollapse/collapse.css",
       "name": "折叠面板",

@@ -1,14 +1,16 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+
+let nextGalleryId = 0;
+const useGalleryId = React.useId ?? (() => useState(() => 'his-gallery-' + ++nextGalleryId)[0]);
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Dropdown } from './UI-PC/Components/导航组件/HysDropdown/index.js';
 import { Pagination } from './UI-PC/Components/导航组件/HysPagination/index.js';
 import { Cascader } from './UI-PC/Components/数据录入/HysCascader/index.js';
-import { Collapse } from './UI-PC/Components/交互反馈/HysCollapse/index.jsx';
+import { Collapse } from './UI-PC/Components/交互反馈/HysCollapse/index.js';
 import { Tabs } from './UI-PC/Components/导航组件/HysTabs/index.js';
 import { DatePickerSample } from './UI-PC/Components/数据录入/HysDatePicker/date-gallery.jsx';
 import { TableSample } from './UI-PC/Components/数据展示/HysTable/table-gallery.jsx';
-import './UI-PC/Components/交互反馈/HysCollapse/collapse.css';
 import './styles.css';
 
 function DropdownSample({ label, items, withIcon, ...props }) {
@@ -44,7 +46,7 @@ function TabsSample({ items: initialItems, addable, defaultValue, ...props }) {
     const index = items.findIndex((item) => item.value === value);
     const next = items.filter((item) => item.value !== value);
     setItems(next);
-    if (active === value) setActive(next[index]?.value ?? next.at(-1)?.value);
+    if (active === value) setActive(next[index]?.value ?? next[next.length - 1]?.value);
   }
 
   return <Tabs {...props} items={items} value={active} addable
@@ -63,7 +65,7 @@ const collapseDetails = [
 ];
 
 function CollapseSample({ items = [], disabled = false, accordion = false, selector, placement: initialPlacement = 'right', ...props }) {
-  const radioName = useId();
+  const radioName = useGalleryId();
   const [placement, setPlacement] = useState(initialPlacement);
   const [count, setCount] = useState(2);
   const options = selector === 'placement'
